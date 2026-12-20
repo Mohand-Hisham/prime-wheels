@@ -8,7 +8,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link to="/" className="font-display text-lg font-bold tracking-[0.25em]">
-          KINETIC
+          PRIMEWHEELS
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           <NavItem to="/browse">Browse</NavItem>

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
-      { title: "Support — Kinetic Atelier" },
+      { title: "Support — PrimeWheels" },
       { name: "description", content: "Concierge support for owners and prospective patrons." },
     ],
   }),
@@ -18,7 +18,7 @@ function SupportPage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <div className="label-eyebrow">Concierge</div>
       <h1 className="mt-3 font-display text-5xl font-bold">Support.</h1>
-      <p className="mt-4 text-muted-foreground">Speak with a Kinetic specialist. We respond within one business hour.</p>
+      <p className="mt-4 text-muted-foreground">Speak with a PrimeWheels specialist. We respond within one business hour.</p>
 
       <form
         onSubmit={(e) => {

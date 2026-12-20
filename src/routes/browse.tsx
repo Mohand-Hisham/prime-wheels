@@ -14,8 +14,8 @@ export const Route = createFileRoute("/browse")({
   }),
   head: () => ({
     meta: [
-      { title: "Browse — Kinetic Atelier" },
-      { name: "description", content: "Explore the complete Kinetic atelier inventory of electric hypercars, grand tourers, sedans and SUVs." },
+      { title: "Browse — PrimeWheels" },
+      { name: "description", content: "Explore the complete PrimeWheels inventory of electric hypercars, grand tourers, sedans and SUVs." },
     ],
   }),
   component: BrowsePage,

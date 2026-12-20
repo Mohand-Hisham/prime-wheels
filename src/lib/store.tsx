@@ -15,7 +15,7 @@ type Ctx = State & {
 };
 
 const StoreCtx = createContext<Ctx | null>(null);
-const KEY = "kinetic.store.v1";
+const KEY = "primewheels.store.v1";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ cart: [], favorites: [] });

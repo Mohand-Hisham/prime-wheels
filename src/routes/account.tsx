@@ -5,8 +5,8 @@ import { cars, formatPrice } from "@/lib/cars";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account — Kinetic" },
-      { name: "description", content: "Your Kinetic account." },
+      { title: "Account — PrimeWheels" },
+      { name: "description", content: "Your PrimeWheels account." },
     ],
   }),
   component: AccountPage,

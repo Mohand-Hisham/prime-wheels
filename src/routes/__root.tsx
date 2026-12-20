@@ -76,14 +76,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kinetic — Electric Atelier" },
-      { name: "description", content: "Kinetic Atelier — hand-assembled electric hypercars and grand tourers. Configure, compare and reserve your build." },
-      { name: "author", content: "Kinetic" },
-      { property: "og:title", content: "Kinetic — Electric Atelier" },
+      { title: "PrimeWheels — Premium Electric Cars" },
+      { name: "description", content: "PrimeWheels — hand-assembled electric hypercars and grand tourers. Configure, compare and reserve your build." },
+      { name: "author", content: "PrimeWheels" },
+      { property: "og:title", content: "PrimeWheels — Premium Electric Cars" },
       { property: "og:description", content: "Hand-assembled electric performance cars. Configure, compare, and reserve your build." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {

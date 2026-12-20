@@ -8,7 +8,7 @@ import { CarCard } from "@/components/CarCard";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Kinetic — Electric Atelier" },
+      { title: "PrimeWheels — Premium Electric Cars" },
       { name: "description", content: "Hand-assembled electric performance cars. Configure, compare, and reserve your build." },
     ],
   }),
