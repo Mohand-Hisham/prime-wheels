@@ -6,8 +6,8 @@ import { cars, formatPrice, type Car } from "@/lib/cars";
 export const Route = createFileRoute("/compare")({
   head: () => ({
     meta: [
-      { title: "Fleet Comparison — Kinetic" },
-      { name: "description", content: "Cross-examine technical specifications across the Kinetic lineup." },
+      { title: "Fleet Comparison — PrimeWheels" },
+      { name: "description", content: "Cross-examine technical specifications across the PrimeWheels lineup." },
     ],
   }),
   component: ComparePage,
@@ -29,7 +29,7 @@ function ComparePage() {
       <div className="label-eyebrow">Precision Analysis</div>
       <h1 className="mt-3 font-display text-5xl font-bold md:text-7xl">FLEET<br />COMPARISON.</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
-        Cross-examine technical specifications across the Kinetic lineup. Find your optimal performance profile.
+        Cross-examine technical specifications across the PrimeWheels lineup. Find your optimal performance profile.
       </p>
 
       <div className="mt-12 overflow-x-auto">

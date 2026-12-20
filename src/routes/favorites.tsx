@@ -6,8 +6,8 @@ import { CarCard } from "@/components/CarCard";
 export const Route = createFileRoute("/favorites")({
   head: () => ({
     meta: [
-      { title: "Saved Configurations — Kinetic" },
-      { name: "description", content: "Your saved Kinetic configurations." },
+      { title: "Saved Configurations — PrimeWheels" },
+      { name: "description", content: "Your saved PrimeWheels configurations." },
     ],
   }),
   component: FavoritesPage,

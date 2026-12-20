@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Secure Checkout — Kinetic" },
+      { title: "Secure Checkout — PrimeWheels" },
       { name: "description", content: "Review your order and complete your reservation." },
     ],
   }),
