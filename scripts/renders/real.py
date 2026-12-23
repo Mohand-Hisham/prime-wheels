@@ -160,6 +160,10 @@ HONDA = dict(
     turn=90,
     length=3.894,
     frame=4.25,
+    views={
+        "tail": dict(pos=(0, 7.6, 1.1), look=(0, 0, 0.68), lens=66),
+        "top": dict(pos=(4.25, -5.45, 5.45), look=(-0.02, 0.03, 0.38), lens=47),
+    },
     drop="Xlay3d.*|Sombra.*",
     ceiling=1.42,
     inside=cabin_views(eye=1.2, x=0.33),
@@ -224,6 +228,7 @@ MINI = dict(
     turn=0,
     length=3.054,
     frame=3.75,
+    views={"tail": dict(pos=(0, 6.7, 1.0), look=(0, 0, 0.62), lens=68)},
     roof_choice="white",
     ceiling=1.24,
     inside=cabin_views(side=-1, eye=1.03, x=0.3, back=0.12, cabin=dict(pos=(0, 0.3, 1.1))),
