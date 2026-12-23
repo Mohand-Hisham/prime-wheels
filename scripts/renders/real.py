@@ -622,6 +622,9 @@ def load_real(car_id, steer=0.0):
                     lit = b.inputs["Base Color"].links[0].from_socket
                     s.material.node_tree.links.new(lit, b.inputs["Emission Color"])
                 setp(b, rough=0.12, coat=1, coatr=0.02, emits=spec.get("screen", 0.7))
+    front = car["hubs"]["front", "left"][0][1] + 0.25
+    for o in meshes:
+        clear_headlights(o, made["lens"], front)
     if "dials" in spec:
         add_dials(**spec["dials"])
     for name, values in spec.get("tune", {}).items():
@@ -643,6 +646,20 @@ def load_real(car_id, steer=0.0):
     car["set"] = {part: fill(part) for part in slots}
     car["rim"] = bsdf(made["rim"])
     return car
+
+
+def clear_headlights(o, lens, front):
+    """Some files use window glass on the headlights. Dark windows must not turn those black."""
+    names = [s.material.name if s.material else "" for s in o.material_slots]
+    if "Glass" not in names:
+        return
+    glass = names.index("Glass")
+    M = o.matrix_world
+    ahead = [f for f in o.data.polygons if f.material_index == glass and (M @ f.center).y < front]
+    if ahead:
+        o.data.materials.append(lens)
+        for f in ahead:
+            f.material_index = len(o.data.materials) - 1
 
 
 def add_dials(picture, faces, up):

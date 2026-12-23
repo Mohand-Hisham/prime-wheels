@@ -106,10 +106,13 @@ const NONE: Rgb = [0, 0, 0];
  * pictures. This evens it out.
  */
 const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42, cabin: 0.54 };
+/** The real cars have their seats rendered from inside the cabin too, unlike the PW One. */
+const REAL_SEATS_LIGHT = 0.58;
 
 function coloursOf(build: Build, view: ViewId) {
   const r = resolveBuild(build);
-  const light = UPHOLSTERY_LIGHT[view] ?? 1;
+  const light =
+    UPHOLSTERY_LIGHT[view] ?? (view === "seats" && !r.catalog.concept ? REAL_SEATS_LIGHT : 1);
   const upholstery = (hex: string) => linear(hex).map((c) => c * light) as Rgb;
   return {
     paint: linear(r.paint.color),
