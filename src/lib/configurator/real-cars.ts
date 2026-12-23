@@ -89,7 +89,7 @@ function realCar(carId: string, details: Details): Catalog {
     wheels: [{ id: "std", name: wheel, detail: "", design: "std", price: 0, rangeDelta: 0 }],
     calipers: [],
     ...rest,
-    note: `PrimeWheels is a demo shop and is not connected to ${car.brand}. Colours on screen are close matches, and option prices are examples.`,
+    note: `PrimeWheels is a demo shop and is not connected to ${car.brand}. Colours on screen are close matches, and option prices are examples.${car.priceNote ? ` Price of the car: ${car.priceNote.charAt(0).toLowerCase()}${car.priceNote.slice(1)}` : ""}`,
   };
 }
 

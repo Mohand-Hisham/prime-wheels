@@ -18,6 +18,8 @@ export type Car = {
   powertrain: "Petrol" | "Electric" | "Plug-in hybrid";
   year: number;
   price: number;
+  /** Where the price comes from, when it is not a US list price. */
+  priceNote?: string;
   image: string;
   /** Power in hp, torque in lb-ft, 0-60 mph in seconds, top speed in mph. */
   specs: { hp: number; torque: number; zeroSixty: number; topSpeed: number };
@@ -65,6 +67,7 @@ export const cars: Car[] = [
     powertrain: "Petrol",
     year: 1999,
     price: 280000,
+    priceNote: "About what it cost new.",
     image: posterFor("pagani-zonda"),
     specs: { hp: 394, torque: 420, zeroSixty: 4.2, topSpeed: 185 },
     description:
@@ -154,6 +157,7 @@ export const cars: Car[] = [
     powertrain: "Electric",
     year: 2021,
     price: 41000,
+    priceNote: "It was never sold in the US, so this is a guide based on the UK price.",
     image: posterFor("honda-e"),
     specs: { hp: 152, torque: 232, zeroSixty: 8.3, topSpeed: 90 },
     range: 131,
@@ -177,6 +181,7 @@ export const cars: Car[] = [
     powertrain: "Petrol",
     year: 1964,
     price: 45000,
+    priceNote: "A classic has no list price, so this is our estimate.",
     image: posterFor("mini-cooper-s"),
     specs: { hp: 76, torque: 79, zeroSixty: 11.2, topSpeed: 97 },
     description:

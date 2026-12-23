@@ -114,6 +114,7 @@ function CarPage() {
             <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
               {formatPrice(car.price)}
             </div>
+            {car.priceNote && <p className="mt-2 text-sm text-muted-foreground">{car.priceNote}</p>}
 
             <Link
               to="/configure"

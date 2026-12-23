@@ -159,8 +159,8 @@ function Builder({ build }: { build: Build }) {
     [navigate],
   );
 
-  const update: Update = (patch, section) => {
-    const good = viewsFor(section);
+  const update: Update = (patch, subject) => {
+    const good = viewsFor(subject);
     if (good.length && !good.includes(view)) setView(good[0]);
     void open({ ...build, ...patch });
   };
