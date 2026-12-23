@@ -1364,6 +1364,31 @@
       "metallic": 0.2
     }
   },
+  "cars/mini-cooper-s/day/cabin": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    },
+    "grey": {
+      "leather": 0.25
+    }
+  },
   "cars/mini-cooper-s/day/driver": {
     "layers": {
       "base": [
@@ -1551,6 +1576,28 @@
       "metallic": 0.2
     }
   },
+  "cars/mini-cooper-s/day/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
   "cars/mini-cooper-s/day/side": {
     "layers": {
       "base": [
@@ -1661,6 +1708,61 @@
       "metallic": 0.2
     }
   },
+  "cars/mini-cooper-s/day/top": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        256,
+        0,
+        1312,
+        804
+      ],
+      "metallic": [
+        256,
+        0,
+        1312,
+        804
+      ],
+      "white": [
+        584,
+        0,
+        1176,
+        256
+      ],
+      "leather": [
+        528,
+        80,
+        1192,
+        408
+      ],
+      "privacy": [
+        528,
+        80,
+        1192,
+        408
+      ],
+      "std-black": [
+        744,
+        288,
+        1240,
+        760
+      ],
+      "std-bronze": [
+        744,
+        288,
+        1240,
+        760
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
   "cars/mini-cooper-s/day/wheel": {
     "layers": {
       "base": [
@@ -1696,6 +1798,31 @@
     },
     "grey": {
       "metallic": 0.2
+    }
+  },
+  "cars/nissan-gt-r/day/cabin": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    },
+    "grey": {
+      "leather": 0.25
     }
   },
   "cars/nissan-gt-r/day/driver": {
@@ -1867,6 +1994,28 @@
       "metallic": 0.2
     }
   },
+  "cars/nissan-gt-r/day/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
   "cars/nissan-gt-r/day/side": {
     "layers": {
       "base": [
@@ -1971,6 +2120,61 @@
         680,
         1112,
         728
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
+  "cars/nissan-gt-r/day/top": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        184,
+        0,
+        1384,
+        900
+      ],
+      "metallic": [
+        184,
+        0,
+        1384,
+        900
+      ],
+      "leather": [
+        256,
+        8,
+        1208,
+        736
+      ],
+      "privacy": [
+        256,
+        8,
+        1208,
+        736
+      ],
+      "std-black": [
+        696,
+        240,
+        1272,
+        792
+      ],
+      "std-bronze": [
+        696,
+        240,
+        1272,
+        792
+      ],
+      "std-caliper": [
+        696,
+        240,
+        1272,
+        792
       ]
     },
     "grey": {
@@ -2462,6 +2666,259 @@
         224,
         936,
         808
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
+  "cars/volvo-s90/day/cabin": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    },
+    "grey": {
+      "leather": 0.25,
+      "trim": 0.25
+    }
+  },
+  "cars/volvo-s90/day/driver": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
+  "cars/volvo-s90/day/front": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        104,
+        192,
+        1344,
+        740
+      ],
+      "metallic": [
+        104,
+        192,
+        1344,
+        740
+      ],
+      "leather": [
+        272,
+        240,
+        1280,
+        544
+      ],
+      "privacy": [
+        272,
+        240,
+        1280,
+        544
+      ],
+      "std-black": [
+        648,
+        448,
+        1248,
+        720
+      ],
+      "std-bronze": [
+        648,
+        448,
+        1248,
+        720
+      ],
+      "std-caliper": [
+        648,
+        448,
+        1248,
+        720
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
+  "cars/volvo-s90/day/rear": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        240,
+        120,
+        1600,
+        732
+      ],
+      "metallic": [
+        240,
+        120,
+        1600,
+        732
+      ],
+      "leather": [
+        448,
+        176,
+        1520,
+        512
+      ],
+      "privacy": [
+        448,
+        176,
+        1520,
+        512
+      ],
+      "std-black": [
+        304,
+        400,
+        880,
+        704
+      ],
+      "std-bronze": [
+        304,
+        400,
+        880,
+        704
+      ],
+      "std-caliper": [
+        304,
+        400,
+        880,
+        704
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
+  "cars/volvo-s90/day/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
+  "cars/volvo-s90/day/side": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        40,
+        176,
+        1600,
+        668
+      ],
+      "metallic": [
+        40,
+        176,
+        1600,
+        668
+      ],
+      "leather": [
+        504,
+        224,
+        1552,
+        464
+      ],
+      "privacy": [
+        504,
+        224,
+        1552,
+        464
+      ],
+      "std-black": [
+        240,
+        472,
+        1360,
+        656
+      ],
+      "std-bronze": [
+        240,
+        472,
+        1360,
+        656
+      ],
+      "std-caliper": [
+        240,
+        472,
+        1360,
+        656
       ]
     },
     "grey": {

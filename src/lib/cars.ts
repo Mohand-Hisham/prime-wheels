@@ -35,7 +35,7 @@ export type Car = {
 /** The standard car in the courtyard, drawn by the same renderer as the build page. */
 const posterFor = (id: string) => `/renders/cars/${id}/poster.jpg`;
 
-export const cars: Car[] = [
+const all: Car[] = [
   {
     id: "audi-rs7",
     name: "RS 7 Sportback",
@@ -197,6 +197,9 @@ export const cars: Car[] = [
     badge: "Classic",
   },
 ];
+
+// Its last pictures are still being rendered.
+export const cars = all.filter((c) => c.id !== "volvo-s90");
 
 /** Our own concept. Not in the shop, but carts and links from before still lead to it. */
 const concept: Car = {

@@ -60,7 +60,7 @@ function Index() {
           width={1800}
           height={1200}
           fetchPriority="high"
-          className="h-[78dvh] min-h-[30rem] w-full object-cover object-[50%_70%]"
+          className="h-[78dvh] min-h-[30rem] w-full object-cover object-[50%_35%]"
         />
         {/* Shades only the sky behind the headline. */}
         <div className="absolute inset-0 bg-linear-to-b from-black/55 via-black/10 to-transparent to-60%" />
