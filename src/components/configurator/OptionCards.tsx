@@ -1,22 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import type { Build, SectionId } from "@/lib/configurator/build";
 import { resolveBuild } from "@/lib/configurator/build";
-import {
-  batteries,
-  calipers,
-  drivetrains,
-  extras,
-  finishLabels,
-  glass,
-  paints,
-  roofs,
-  seats,
-  trims,
-  wheelFinishes,
-  wheels,
-  type PaintFinish,
-} from "@/lib/configurator/options";
+import { catalogOf, type Catalog } from "@/lib/configurator/catalog";
+import { finishLabels, type PaintFinish } from "@/lib/configurator/options";
 import { recipeFor } from "@/lib/configurator/renders";
 import type { ViewId } from "@/lib/configurator/views";
 import { CarPicture } from "./CarPicture";
@@ -26,14 +13,27 @@ export type Update = (patch: Partial<Build>, section: SectionId) => void;
 type Props = { build: Build; update: Update };
 
 /** The first view is where a change in this card shows best. The others will do as well. */
-export const sectionViews: Record<SectionId, ViewId[]> = {
-  model: ["front", "side", "rear", "top", "nose", "tail"],
-  paint: ["front", "side", "rear", "top", "nose", "tail", "wheel"],
-  roof: ["top", "side"],
-  wheels: ["wheel", "side"],
-  interior: ["seats", "driver", "cabin"],
-  extras: [],
+const sectionViews: Record<Catalog["source"], Record<SectionId, ViewId[]>> = {
+  render: {
+    model: ["front", "side", "rear", "top", "nose", "tail"],
+    paint: ["front", "side", "rear", "top", "nose", "tail", "wheel"],
+    roof: ["top", "side"],
+    wheels: ["wheel", "side"],
+    interior: ["seats", "driver", "cabin"],
+    extras: [],
+  },
+  photo: {
+    model: [],
+    paint: ["front", "nose", "wheel", "side"],
+    roof: ["side", "front"],
+    wheels: ["wheel"],
+    interior: [],
+    extras: [],
+  },
 };
+
+export const viewsFor = (section: SectionId, build: Build) =>
+  sectionViews[catalogOf(build.car).source][section];
 
 /** Where the front wheel sits in the studio close-up, for the pictures of the wheel designs. */
 const WHEEL_CROP: [number, number, number, number] = [0.29, 0.1, 0.43, 0.78];
@@ -83,9 +83,11 @@ export function OptionCards({ build, update }: Props) {
 }
 
 function ModelCard({ build, update }: Props) {
+  const { source, drivetrains, batteries } = catalogOf(build.car);
+  const photo = source === "photo";
   return (
-    <Card id="model" title="Drivetrain and battery">
-      <Group title="Model">
+    <Card id="model" title={photo ? "Version and engine" : "Drivetrain and battery"}>
+      <Group title={photo ? "Version" : "Model"}>
         <CardList
           name="drivetrain"
           options={drivetrains.map((d) => ({
@@ -96,33 +98,37 @@ function ModelCard({ build, update }: Props) {
           onSelect={(drivetrain) => update({ drivetrain }, "model")}
         />
       </Group>
-      <Group title="Battery">
-        <CardList
-          name="battery"
-          options={batteries.map((b) => ({
-            ...b,
-            detail: `${b.detail}. 10 to 80% in ${b.chargeMinutes} min at up to ${b.chargeKw} kW`,
-          }))}
-          selected={build.battery}
-          onSelect={(battery) => update({ battery }, "model")}
-        />
-      </Group>
+      {batteries.length > 0 && (
+        <Group title="Battery">
+          <CardList
+            name="battery"
+            options={batteries.map((b) => ({
+              ...b,
+              detail: `${b.detail}. 10 to 80% in ${b.chargeMinutes} min at up to ${b.chargeKw} kW`,
+            }))}
+            selected={build.battery}
+            onSelect={(battery) => update({ battery }, "model")}
+          />
+        </Group>
+      )}
     </Card>
   );
 }
 
 function PaintCard({ build, update }: Props) {
-  const { paint } = resolveBuild(build);
+  const { paint, catalog } = resolveBuild(build);
   return (
     <Card id="paint" title="Exterior colours">
       {(Object.keys(finishLabels) as PaintFinish[]).map((finish) => {
-        const options = paints.filter((p) => p.finish === finish);
+        const options = catalog.paints.filter((p) => p.finish === finish);
+        if (!options.length) return null;
+        const chosen = paint.finish === finish;
         return (
           <Group
             key={finish}
             title={finishLabels[finish]}
-            price={options[0].price}
-            value={paint.finish === finish ? paint.name : undefined}
+            price={chosen ? paint.price : Math.min(...options.map((o) => o.price))}
+            value={chosen ? paint.name : undefined}
           >
             <SwatchRow
               name="paint"
@@ -142,102 +148,125 @@ function WheelsCard({ build, update }: Props) {
   const r = resolveBuild(build);
   return (
     <Card id="wheels" title="Wheels">
-      <Group title="Design">
-        <CardList
-          name="wheel"
-          options={wheels.map((w) => ({
-            ...w,
-            picture: (
-              <CarPicture
-                recipe={recipeFor({ ...build, wheel: w.id }, "studio", "wheel", true)}
-                crop={WHEEL_CROP}
-                width={192}
-                height={192}
-                className="h-24 w-24 shrink-0 rounded-lg bg-secondary"
-              />
-            ),
-          }))}
-          selected={build.wheel}
-          onSelect={(wheel) => update({ wheel }, "wheels")}
-        />
-      </Group>
+      {r.catalog.source === "photo" ? (
+        <p className="mt-2 text-[0.9375rem] text-muted-foreground">{r.wheel.name}</p>
+      ) : (
+        <Group title="Design">
+          <CardList
+            name="wheel"
+            options={r.catalog.wheels.map((w) => ({
+              ...w,
+              picture: (
+                <CarPicture
+                  recipe={recipeFor({ ...build, wheel: w.id }, "studio", "wheel", true)}
+                  crop={WHEEL_CROP}
+                  width={192}
+                  height={192}
+                  className="h-24 w-24 shrink-0 rounded-lg bg-secondary"
+                />
+              ),
+            }))}
+            selected={build.wheel}
+            onSelect={(wheel) => update({ wheel }, "wheels")}
+          />
+        </Group>
+      )}
       <Group title="Wheel colour" price={r.wheelFinish.price} value={r.wheelFinish.name}>
         <SwatchRow
           name="wheelFinish"
           kind="gloss"
-          options={wheelFinishes}
+          options={r.catalog.wheelFinishes}
           selected={build.wheelFinish}
           onSelect={(wheelFinish) => update({ wheelFinish }, "wheels")}
         />
       </Group>
-      <Group title="Brake calipers" price={r.caliper.price} value={r.caliper.name}>
-        <SwatchRow
-          name="caliper"
-          kind="paint"
-          options={calipers}
-          selected={build.caliper}
-          onSelect={(caliper) => update({ caliper }, "wheels")}
-        />
-      </Group>
+      {r.caliper && (
+        <Group title="Brake calipers" price={r.caliper.price} value={r.caliper.name}>
+          <SwatchRow
+            name="caliper"
+            kind="paint"
+            options={r.catalog.calipers}
+            selected={build.caliper}
+            onSelect={(caliper) => update({ caliper }, "wheels")}
+          />
+        </Group>
+      )}{" "}
     </Card>
   );
 }
 
 function RoofCard({ build, update }: Props) {
-  const r = resolveBuild(build);
+  const { catalog, roof, glass } = resolveBuild(build);
+  if (!roof && !glass) return null;
   return (
-    <Card id="roof" title="Roof and glass">
-      <Group title="Roof and bonnet insert">
-        <CardList
-          name="roof"
-          options={roofs}
-          selected={build.roof}
-          onSelect={(roof) => update({ roof }, "roof")}
-        />
-      </Group>
-      <Group title="Glass" price={r.glass.price} value={r.glass.name}>
-        <SwatchRow
-          name="glass"
-          kind="glass"
-          options={glass}
-          selected={build.glass}
-          onSelect={(id) => update({ glass: id }, "roof")}
-        />
-      </Group>
+    <Card id="roof" title={roof ? "Roof and glass" : "Glass"}>
+      {roof && (
+        <Group title={catalog.source === "photo" ? "Roof" : "Roof and bonnet insert"}>
+          <CardList
+            name="roof"
+            options={catalog.roofs}
+            selected={build.roof}
+            onSelect={(id) => update({ roof: id }, "roof")}
+          />
+        </Group>
+      )}
+      {glass && (
+        <Group
+          title={catalog.source === "photo" ? "Side windows" : "Glass"}
+          price={glass.price}
+          value={glass.name}
+        >
+          <SwatchRow
+            name="glass"
+            kind="glass"
+            options={catalog.glass}
+            selected={build.glass}
+            onSelect={(id) => update({ glass: id }, "roof")}
+          />
+        </Group>
+      )}
     </Card>
   );
 }
 
 function InteriorCard({ build, update }: Props) {
-  const r = resolveBuild(build);
+  const { catalog, seat, trim } = resolveBuild(build);
+  const photo = catalog.source === "photo";
   return (
     <Card id="interior" title="Interior colours and material">
-      <Group title="Leather" price={r.seat.price} value={r.seat.name}>
-        <SwatchRow
-          name="seat"
-          kind="leather"
-          options={seats}
-          selected={build.seat}
-          onSelect={(seat) => update({ seat }, "interior")}
-        />
-        <p className="mt-3 text-sm text-muted-foreground">
-          Seat sides, dashboard, door panels and steering wheel.
-        </p>
-      </Group>
-      <Group title="Seat centres" price={r.trim.price} value={r.trim.name}>
-        <SwatchRow
-          name="trim"
-          kind="trim"
-          options={trims}
-          selected={build.trim}
-          onSelect={(trim) => update({ trim }, "interior")}
-        />
-      </Group>
+      {seat && (
+        <Group title={photo ? "Seats and trim" : "Leather"} price={seat.price} value={seat.name}>
+          <SwatchRow
+            name="seat"
+            kind="leather"
+            options={catalog.seats}
+            selected={build.seat}
+            onSelect={(id) => update({ seat: id }, "interior")}
+          />
+          <p className="mt-3 text-sm text-muted-foreground">
+            {photo
+              ? "Added to your order. The pictures show the outside of the car."
+              : "Seat sides, dashboard, door panels and steering wheel."}
+          </p>
+        </Group>
+      )}
+      {trim && (
+        <Group title="Seat centres" price={trim.price} value={trim.name}>
+          <SwatchRow
+            name="trim"
+            kind="trim"
+            options={catalog.trims}
+            selected={build.trim}
+            onSelect={(id) => update({ trim: id }, "interior")}
+          />
+        </Group>
+      )}
     </Card>
   );
 }
 
 function ExtrasCard({ build, update }: Props) {
+  const { extras } = catalogOf(build.car);
   return (
     <Card id="extras" title="Packages and technology">
       {(["Comfort", "Assistance", "Performance"] as const).map((group) => (
@@ -273,7 +302,7 @@ type Entry = {
   patch: (build: Build) => Partial<Build>;
 };
 
-type SingleKey = Exclude<keyof Build, "extras">;
+type SingleKey = Exclude<keyof Build, "extras" | "car">;
 
 function single(
   field: SingleKey,
@@ -293,23 +322,23 @@ function single(
   }));
 }
 
-const catalogue: Entry[] = [
-  ...single("drivetrain", "Drivetrain", "model", drivetrains),
-  ...single("battery", "Battery", "model", batteries),
+const searchable = (c: Catalog): Entry[] => [
+  ...single("drivetrain", c.source === "photo" ? "Version" : "Drivetrain", "model", c.drivetrains),
+  ...single("battery", "Battery", "model", c.batteries),
   ...single(
     "paint",
     "Exterior colour",
     "paint",
-    paints.map((p) => ({ ...p, detail: `${finishLabels[p.finish]} paint color` })),
+    c.paints.map((p) => ({ ...p, detail: `${finishLabels[p.finish]} paint color` })),
   ),
-  ...single("wheel", "Wheels", "wheels", wheels),
-  ...single("wheelFinish", "Wheel colour", "wheels", wheelFinishes),
-  ...single("caliper", "Brake calipers", "wheels", calipers),
-  ...single("roof", "Roof", "roof", roofs),
-  ...single("glass", "Glass", "roof", glass),
-  ...single("seat", "Leather", "interior", seats),
-  ...single("trim", "Seat centres", "interior", trims),
-  ...extras.map((e): Entry => ({
+  ...single("wheel", "Wheels", "wheels", c.wheels),
+  ...single("wheelFinish", "Wheel colour", "wheels", c.wheelFinishes),
+  ...single("caliper", "Brake calipers", "wheels", c.calipers),
+  ...single("roof", "Roof", "roof", c.roofs),
+  ...single("glass", "Glass", "roof", c.glass),
+  ...single("seat", c.source === "photo" ? "Interior" : "Leather", "interior", c.seats),
+  ...single("trim", "Seat centres", "interior", c.trims),
+  ...c.extras.map((e): Entry => ({
     key: e.id,
     category: e.group,
     name: e.name,
@@ -323,6 +352,7 @@ const catalogue: Entry[] = [
 
 function Results({ query, build, update }: Props & { query: string }) {
   const terms = query.toLowerCase().trim().split(/\s+/);
+  const catalogue = useMemo(() => searchable(catalogOf(build.car)), [build.car]);
   const found = catalogue.filter((e) => terms.every((t) => e.words.includes(t)));
   return (
     <Card title={found.length === 1 ? "1 option" : `${found.length} options`}>

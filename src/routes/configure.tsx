@@ -2,11 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { Bookmark, Camera, FolderOpen, Link2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import poster from "@/assets/pw-one-stage.jpg";
 import { getCompositor, type Crop } from "@/components/configurator/compositor";
 import { CarPicture } from "@/components/configurator/CarPicture";
 import { Card } from "@/components/configurator/controls";
-import { OptionCards, sectionViews, type Update } from "@/components/configurator/OptionCards";
+import { OptionCards, viewsFor, type Update } from "@/components/configurator/OptionCards";
 import { Stage } from "@/components/configurator/Stage";
 import {
   Dialog,
@@ -15,9 +14,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatPrice } from "@/lib/cars";
+import { cars, formatPrice } from "@/lib/cars";
 import {
+  buildName,
   buildToParams,
+  namesCar,
   parseBuild,
   priceLines,
   priceSplit,
@@ -27,7 +28,7 @@ import {
   type Build,
   type SectionId,
 } from "@/lib/configurator/build";
-import { standardEquipment } from "@/lib/configurator/options";
+import { catalogOf, posterOf } from "@/lib/configurator/catalog";
 import { RENDER_HEIGHT, RENDER_WIDTH, recipeFor } from "@/lib/configurator/renders";
 import { useSavedBuilds } from "@/lib/configurator/saved";
 import { renderScene, type Setting, type ViewId } from "@/lib/configurator/views";
@@ -35,19 +36,24 @@ import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/configure")({
   // The whole build lives in the URL, so any configuration can be shared or bookmarked.
+  // Without a car in it, this is the page where you pick one.
   validateSearch: (search: Record<string, unknown>): Record<string, string> =>
-    buildToParams(parseBuild(search)),
-  head: () => ({
-    meta: [
-      { title: "Build your PW One — PrimeWheels" },
-      {
-        name: "description",
-        content:
-          "Choose the drivetrain, paint, wheels, interior and extras of your PW One, and see every change on the car.",
-      },
-      { property: "og:image", content: poster },
-    ],
-  }),
+    namesCar(search) ? buildToParams(parseBuild(search)) : {},
+  head: ({ match }) => {
+    const catalog = namesCar(match.search) ? catalogOf(parseBuild(match.search).car) : null;
+    return {
+      meta: [
+        { title: `Build your ${catalog?.name ?? "own car"} — PrimeWheels` },
+        {
+          name: "description",
+          content: catalog
+            ? `Choose the paint, wheels, interior and extras of your ${catalog.name}, and see every change on the car.`
+            : `Pick one of ${cars.length} cars and choose its paint, wheels, interior and extras.`,
+        },
+        ...(catalog ? [{ property: "og:image", content: posterOf(catalog) }] : []),
+      ],
+    };
+  },
   component: ConfigurePage,
 });
 
@@ -77,16 +83,69 @@ async function photograph(
 
 function ConfigurePage() {
   const search = Route.useSearch();
+  const build = useMemo(() => (namesCar(search) ? parseBuild(search) : null), [search]);
+  // A new key starts over with the view and scene when another car is opened.
+  return build ? <Builder key={build.car} build={build} /> : <ChooseCar />;
+}
+
+function ChooseCar() {
+  return (
+    <div className="mx-auto max-w-[100rem] px-4 pb-8 pt-12 sm:px-6 lg:pt-16">
+      <h1 className="text-4xl font-semibold md:text-6xl">Which car do you want to build?</h1>
+      <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+        Pick one, then choose its paint, wheels, interior and extras.
+      </p>
+      <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+        {cars.map((car) => {
+          const catalog = catalogOf(car.id);
+          return (
+            <li key={car.id} className="group relative">
+              <div className="aspect-video overflow-hidden rounded-2xl bg-muted">
+                <img
+                  src={posterOf(catalog)}
+                  alt=""
+                  width={1600}
+                  height={900}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+                />
+              </div>
+              <div className="mt-4 flex items-baseline justify-between gap-4">
+                <h2 className="text-lg font-semibold">
+                  <Link to="/configure" search={{ car: car.id }}>
+                    {/* Stretches the link over the whole card. */}
+                    <span aria-hidden className="absolute inset-0 rounded-2xl" />
+                    {catalog.name}
+                  </Link>
+                </h2>
+                <span className="shrink-0 tabular-nums">
+                  <span className="text-sm text-muted-foreground">from</span>{" "}
+                  <span className="font-semibold">{formatPrice(catalog.basePrice)}</span>
+                </span>
+              </div>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {catalog.paints.length} colours, {catalog.wheelFinishes.length} wheel colours,{" "}
+                {catalog.extras.length} extras
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Builder({ build }: { build: Build }) {
   const navigate = useNavigate();
   const { addBuildToCart } = useStore();
-  const build = useMemo(() => parseBuild(search), [search]);
   const [view, setView] = useState<ViewId>("front");
   const [setting, setSetting] = useState<Setting>({ scene: "courtyard", night: false });
   const [dialog, setDialog] = useState<"data" | "load" | null>(null);
   const [adding, setAdding] = useState(false);
   const { saved, save, remove } = useSavedBuilds();
 
-  const model = resolveBuild(build).drivetrain.name;
+  const catalog = catalogOf(build.car);
+  const model = buildName(build);
   const total = totalPrice(build);
 
   const open = useCallback(
@@ -101,7 +160,7 @@ function ConfigurePage() {
   );
 
   const update: Update = (patch, section) => {
-    const good = sectionViews[section];
+    const good = viewsFor(section, build);
     if (good.length && !good.includes(view)) setView(good[0]);
     void open({ ...build, ...patch });
   };
@@ -115,9 +174,15 @@ function ConfigurePage() {
     setAdding(true);
     addBuildToCart(
       build,
-      await photograph(build, "front", { scene: "courtyard", night: false }, 780, CART_CROP),
+      await photograph(
+        build,
+        "front",
+        { scene: "courtyard", night: false },
+        780,
+        catalog.source === "render" ? CART_CROP : undefined,
+      ),
     );
-    toast.success("Your PW One is in the cart");
+    toast.success(`Your ${catalog.name} is in the cart`);
     void navigate({ to: "/checkout" });
   };
 
@@ -135,7 +200,7 @@ function ConfigurePage() {
     if (!url) return void toast.error("The picture could not be made. Try again in a moment.");
     const a = document.createElement("a");
     a.href = url;
-    a.download = "my-pw-one.jpg";
+    a.download = `my-${build.car}.jpg`;
     a.click();
   };
 
@@ -209,16 +274,25 @@ function ConfigurePage() {
             <h1 className="flex flex-wrap items-center gap-x-2.5 text-3xl font-normal lg:text-[2rem]">
               {model}
               <span className="rounded-full bg-secondary px-2.5 py-1 text-sm tracking-normal">
-                2027
+                {catalog.year}
               </span>
             </h1>
-            <button
-              type="button"
-              onClick={() => setDialog("data")}
-              className="mt-1.5 text-[0.9375rem] underline underline-offset-4 hover:text-highlight"
-            >
-              Technical data and standard equipment
-            </button>
+            <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+              <button
+                type="button"
+                onClick={() => setDialog("data")}
+                className="underline underline-offset-4 hover:text-highlight"
+              >
+                Technical data and standard equipment
+              </button>
+              <Link
+                to="/configure"
+                search={{}}
+                className="underline underline-offset-4 hover:text-highlight"
+              >
+                Change car
+              </Link>
+            </div>
           </div>
           <OptionCards build={build} update={update} />
           <Summary
@@ -267,9 +341,10 @@ function ConfigurePage() {
                           className="aspect-video bg-secondary"
                         />
                         <span className="block p-4">
-                          <span className="block font-medium">{r.drivetrain.name}</span>
+                          <span className="block font-medium">{buildName(s.build)}</span>
                           <span className="block text-sm text-muted-foreground">
-                            {r.paint.name}, {r.wheel.name}
+                            {r.paint.name},{" "}
+                            {r.catalog.source === "photo" ? r.drivetrain.name : r.wheel.name}
                           </span>
                           <span className="mt-1 block text-sm tabular-nums">
                             {formatPrice(totalPrice(s.build))}
@@ -279,7 +354,7 @@ function ConfigurePage() {
                       <button
                         type="button"
                         onClick={() => remove(s.id)}
-                        aria-label={`Delete ${r.drivetrain.name} in ${r.paint.name}`}
+                        aria-label={`Delete ${buildName(s.build)} in ${r.paint.name}`}
                         className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-md hover:bg-border"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -294,14 +369,13 @@ function ConfigurePage() {
               <DialogHeader>
                 <DialogTitle className="text-2xl">{model}</DialogTitle>
                 <DialogDescription>
-                  Technical data for the options you have chosen. The PW One is a concept made for
-                  this demo, so its figures and prices are fictional.
+                  Technical data for the options you have chosen. {catalog.note}
                 </DialogDescription>
               </DialogHeader>
               <TechnicalData build={build} />
               <h3 className="mt-4 text-lg font-semibold">Standard equipment</h3>
               <div className="grid gap-6 sm:grid-cols-3">
-                {standardEquipment.map((g) => (
+                {catalog.standardEquipment.map((g) => (
                   <div key={g.group}>
                     <h4 className="font-medium">{g.group}</h4>
                     <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
@@ -327,9 +401,11 @@ function TechnicalData({ build }: { build: Build }) {
     ["Torque", `${data.torque} lb-ft`],
     ["0–60 mph", `${data.zeroSixty.toFixed(1)} s`],
     ["Top speed", `${data.topSpeed} mph`],
-    ["Range", `${data.range} mi`],
-    ["Charging, 10–80%", `${data.chargeMinutes} min`],
-    ["Peak charging", `${data.chargeKw} kW`],
+    ...(data.range ? ([["Range", `${data.range} mi`]] as [string, string][]) : []),
+    ...(data.chargeMinutes
+      ? ([["Charging, 10–80%", `${data.chargeMinutes} min`]] as [string, string][])
+      : []),
+    ...(data.chargeKw ? ([["Peak charging", `${data.chargeKw} kW`]] as [string, string][]) : []),
     ["Weight", `${data.weight.toLocaleString("en-US")} lb`],
   ];
   return (
@@ -423,7 +499,7 @@ function Summary({
         </button>
       </div>
       <p className="mt-5 text-sm text-muted-foreground">
-        The PW One is a concept made for this demo. Prices and performance are fictional.{" "}
+        {catalogOf(build.car).note}{" "}
         <Link to="/support" className="underline underline-offset-4 hover:text-highlight">
           Ask a question
         </Link>

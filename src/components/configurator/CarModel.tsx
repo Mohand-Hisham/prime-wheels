@@ -147,7 +147,18 @@ export function CarModel({
   const invalidate = useThree((s) => s.invalidate);
   const car = useMemo(() => prepareCar(scene), [scene]);
   const mirrorRef = useRef<THREE.Group>(null);
-  const choice = useMemo(() => resolveBuild(build), [build]);
+  const choice = useMemo(() => {
+    // The 3D model is the PW One, which has a choice in every list.
+    const r = resolveBuild(build);
+    return {
+      ...r,
+      roof: r.roof!,
+      glass: r.glass!,
+      caliper: r.caliper!,
+      seat: r.seat!,
+      trim: r.trim!,
+    };
+  }, [build]);
 
   const targets = useMemo(
     () => ({

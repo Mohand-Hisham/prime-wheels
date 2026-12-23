@@ -35,41 +35,11 @@ export type Car = {
   description: string;
   highlights: string[];
   badge?: string;
-  /** Can be built in the 3D configurator. */
-  configurable?: boolean;
+  /** Our own design rather than a real car. */
+  concept?: boolean;
 };
 
 export const cars: Car[] = [
-  {
-    id: CONFIGURABLE_CAR_ID,
-    name: "PW One",
-    tagline: "Our own concept, built the way you want it",
-    brand: "PrimeWheels",
-    category: "Coupe",
-    powertrain: "Electric",
-    year: 2027,
-    price: BASE_PRICE,
-    image: pwOne,
-    specs: {
-      hp: drivetrains[0].hp,
-      torque: drivetrains[0].torque,
-      zeroSixty: drivetrains[0].zeroSixty,
-      topSpeed: drivetrains[0].topSpeed,
-    },
-    range: batteries[0].range,
-    description:
-      "A mid-size electric coupe concept. Choose the drivetrain, paint, wheels, brakes and interior in 3D, and watch the price and performance change with every choice.",
-    highlights: [
-      "13 paints in four finishes",
-      "Three wheel designs",
-      "Up to 871 hp",
-      "Up to 413 miles of range",
-      "Leather in six colours",
-      "Seven optional extras",
-    ],
-    badge: "Build yours",
-    configurable: true,
-  },
   {
     id: "porsche-911-gt3",
     name: "911 GT3",
@@ -270,6 +240,36 @@ export const cars: Car[] = [
     ],
     badge: "Best value",
   },
+  {
+    id: CONFIGURABLE_CAR_ID,
+    name: "PW One",
+    tagline: "Our own concept, built the way you want it",
+    brand: "PrimeWheels",
+    category: "Coupe",
+    powertrain: "Electric",
+    year: 2027,
+    price: BASE_PRICE,
+    image: pwOne,
+    specs: {
+      hp: drivetrains[0].hp,
+      torque: drivetrains[0].torque,
+      zeroSixty: drivetrains[0].zeroSixty,
+      topSpeed: drivetrains[0].topSpeed,
+    },
+    range: batteries[0].range,
+    description:
+      "A mid-size electric coupe concept. Choose the drivetrain, paint, wheels, brakes and interior in 3D, and watch the price and performance change with every choice.",
+    highlights: [
+      "13 paints in four finishes",
+      "Three wheel designs",
+      "Up to 871 hp",
+      "Up to 413 miles of range",
+      "Leather in six colours",
+      "Seven optional extras",
+    ],
+    badge: "Concept",
+    concept: true,
+  },
 ];
 
 export const brands = [...new Set(cars.map((c) => c.brand))];
@@ -279,7 +279,7 @@ export const maxCarPrice = 300_000;
 export const getCar = (id: string) => cars.find((c) => c.id === id);
 
 /** "Porsche 911 GT3", but not "PrimeWheels PW One". */
-export const fullName = (car: Car) => (car.configurable ? car.name : `${car.brand} ${car.name}`);
+export const fullName = (car: Car) => (car.concept ? car.name : `${car.brand} ${car.name}`);
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",

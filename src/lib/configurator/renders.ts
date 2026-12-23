@@ -1,5 +1,6 @@
 import type { Build } from "./build";
 import { resolveBuild } from "./build";
+import photos from "./photos.json";
 import manifest from "./renders.json";
 import type { RenderScene, ViewId } from "./views";
 
@@ -12,14 +13,15 @@ import type { RenderScene, ViewId } from "./views";
  * undoes the film curve, mixes the layers in linear light, and applies the curve again. The
  * result matches a direct render of that build, in any colour.
  *
- * scripts/renders holds the Blender scripts that produce the layers.
+ * scripts/renders holds the Blender scripts that produce the layers of the PW One. The real cars
+ * use the same kind of layers, split out of a photograph by scripts/photos.
  */
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
 /** `grey` lists the layers rendered with a darker grey than usual, to keep detail in the sun. */
 type ViewEntry = { layers: Record<string, Box>; grey?: Record<string, number> };
 
-const entries = manifest as unknown as Record<string, ViewEntry>;
+const entries = { ...manifest, ...photos } as unknown as Record<string, ViewEntry>;
 
 export const RENDER_WIDTH = 1600;
 export const RENDER_HEIGHT = 900;
@@ -84,11 +86,11 @@ function slotsFor(build: Build, available: Record<string, unknown>) {
     mask: "mask",
     wheel: `${r.wheel.design}-${r.wheelFinish.id}`,
     caliper: `${r.wheel.design}-caliper`,
-    caliperBase: `${r.wheel.design}-silver`,
-    roof: r.roof.surface === "carbon" ? "carbon" : undefined,
+    caliperBase: `${r.wheel.design}-${r.wheel.design === "std" ? "standard" : "silver"}`,
+    roof: r.roof?.surface === "carbon" ? "carbon" : undefined,
     leather: "leather",
     trim: "trim",
-    privacy: r.glass.id === "privacy" ? "privacy" : undefined,
+    privacy: r.glass?.id === "privacy" ? "privacy" : undefined,
   };
   return Object.entries(slots).filter(
     (e): e is [LayerSlot, string] => !!e[1] && (e[1] in available || e[1] === "mask"),
@@ -96,6 +98,7 @@ function slotsFor(build: Build, available: Record<string, unknown>) {
 }
 
 const FULL: Box = [0, 0, 1, 1];
+const NONE: Rgb = [0, 0, 0];
 
 /**
  * These views are exposed for a dark cabin, so upholstery comes out brighter than in the other
@@ -110,21 +113,22 @@ function coloursOf(build: Build, view: ViewId) {
   return {
     paint: linear(r.paint.color),
     blend: r.paint.finish === "pearl" ? 0.5 : 0,
-    roof: r.roof.surface,
-    caliper: linear(r.caliper.color),
-    leather: upholstery(r.seat.color),
-    trim: upholstery(r.trim.color),
-    privacy: r.glass.id === "privacy",
+    roof: r.roof?.surface ?? "body",
+    caliper: r.caliper ? linear(r.caliper.color) : NONE,
+    leather: r.seat ? upholstery(r.seat.color) : NONE,
+    trim: r.trim ? upholstery(r.trim.color) : NONE,
+    privacy: r.glass?.id === "privacy",
   };
 }
 
 /** Everything the compositor needs to draw a build. `small` reads the preview-size atlas. */
 export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small = false): Recipe {
-  const folder = `${scene}/${view}`;
+  const photo = resolveBuild(build).catalog.source === "photo";
+  const folder = photo ? `cars/${build.car}/${view}` : `${scene}/${view}`;
   const entry = entries[folder];
   if (!entry) throw new Error(`No renders for ${folder}`);
   const names = Object.keys(entry.layers);
-  const hasMask = "base" in entry.layers && "blade-silver" in entry.layers;
+  const hasMask = photo || ("base" in entry.layers && "blade-silver" in entry.layers);
   const layers: Recipe["layers"] = {};
 
   for (const [slot, name] of slotsFor(build, entry.layers)) {
@@ -179,16 +183,15 @@ export function chipRecipe({ kind, color, finish }: Chip): Recipe {
     layers.base = strip(url, 2, 0);
     layers.paint = strip(url, 2, 1);
   }
-  const none: Rgb = [0, 0, 0];
   return {
     key: `chip-${kind}-${color}-${finish}`,
     layers,
     paint: linear(color),
     blend: finish === "pearl" ? 0.5 : 0,
     roof: "body",
-    caliper: none,
-    leather: none,
-    trim: none,
+    caliper: NONE,
+    leather: NONE,
+    trim: NONE,
     privacy: false,
   };
 }

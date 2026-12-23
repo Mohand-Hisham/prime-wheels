@@ -6,3 +6,5 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+src/lib/configurator/photos.json
+src/lib/configurator/renders.json

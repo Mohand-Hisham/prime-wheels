@@ -1,20 +1,9 @@
-import {
-  BASE_PRICE,
-  batteries,
-  calipers,
-  drivetrains,
-  extras,
-  finishLabels,
-  glass,
-  paints,
-  roofs,
-  seats,
-  trims,
-  wheelFinishes,
-  wheels,
-} from "./options";
+import { catalogOf, catalogs, type Catalog } from "./catalog";
+import { CONFIGURABLE_CAR_ID, finishLabels } from "./options";
 
+/** One choice from each list. Lists the car does not have are left empty. */
 export type Build = {
+  car: string;
   drivetrain: string;
   battery: string;
   paint: string;
@@ -28,43 +17,43 @@ export type Build = {
   extras: string[];
 };
 
-export const defaultBuild: Build = {
-  drivetrain: "rwd",
-  battery: "standard",
-  paint: "carmine",
-  roof: "black",
-  glass: "clear",
-  wheel: "blade",
-  wheelFinish: "silver",
-  caliper: "black",
-  seat: "black",
-  trim: "black",
-  extras: [],
-};
+type SingleKey = Exclude<keyof Build, "extras" | "car">;
 
-type SingleKey = Exclude<keyof Build, "extras">;
+const lists = {
+  drivetrain: "drivetrains",
+  battery: "batteries",
+  paint: "paints",
+  roof: "roofs",
+  glass: "glass",
+  wheel: "wheels",
+  wheelFinish: "wheelFinishes",
+  caliper: "calipers",
+  seat: "seats",
+  trim: "trims",
+} as const satisfies Record<SingleKey, keyof Catalog>;
 
-const catalogs = {
-  drivetrain: drivetrains,
-  battery: batteries,
-  paint: paints,
-  roof: roofs,
-  glass,
-  wheel: wheels,
-  wheelFinish: wheelFinishes,
-  caliper: calipers,
-  seat: seats,
-  trim: trims,
-} satisfies Record<SingleKey, { id: string }[]>;
+const singleKeys = Object.keys(lists) as SingleKey[];
 
-const singleKeys = Object.keys(catalogs) as SingleKey[];
+export function defaultBuild(car: string): Build {
+  const catalog = catalogOf(car);
+  const build = { car: catalog.carId, extras: [] as string[] } as Build;
+  for (const key of singleKeys) build[key] = catalog[lists[key]][0]?.id ?? "";
+  if (catalog.defaults?.paint) build.paint = catalog.defaults.paint;
+  return build;
+}
 
-/** Accepts anything (URL params, old localStorage) and always returns a valid build. */
+/**
+ * Accepts anything (URL params, old localStorage) and always returns a valid build.
+ * Builds without a car were saved when only the PW One could be built.
+ */
 export function parseBuild(input: unknown): Build {
   const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const build: Build = { ...defaultBuild, extras: [] };
+  const car =
+    typeof raw.car === "string" && Object.hasOwn(catalogs, raw.car) ? raw.car : CONFIGURABLE_CAR_ID;
+  const catalog = catalogOf(car);
+  const build = defaultBuild(car);
   for (const key of singleKeys) {
-    if (catalogs[key].some((o) => o.id === raw[key])) build[key] = raw[key] as string;
+    if (catalog[lists[key]].some((o) => o.id === raw[key])) build[key] = raw[key] as string;
   }
   const picked =
     typeof raw.extras === "string"
@@ -72,37 +61,51 @@ export function parseBuild(input: unknown): Build {
       : Array.isArray(raw.extras)
         ? raw.extras
         : [];
-  build.extras = extras.filter((e) => picked.includes(e.id)).map((e) => e.id);
+  build.extras = catalog.extras.filter((e) => picked.includes(e.id)).map((e) => e.id);
   return build;
 }
 
-/** Only the choices that differ from the default, so share links stay short. */
+/** Whether URL params name a car, or are an older link to a PW One build. */
+export const namesCar = (raw: Record<string, unknown>) =>
+  (typeof raw.car === "string" && Object.hasOwn(catalogs, raw.car)) ||
+  (raw.car === undefined && [...singleKeys, "extras"].some((k) => k in raw));
+
+/** The car and the choices that differ from its default, so share links stay short. */
 export function buildToParams(build: Build): Record<string, string> {
-  const params: Record<string, string> = {};
+  const standard = defaultBuild(build.car);
+  const params: Record<string, string> = { car: build.car };
   for (const key of singleKeys) {
-    if (build[key] !== defaultBuild[key]) params[key] = build[key];
+    if (build[key] !== standard[key]) params[key] = build[key];
   }
   if (build.extras.length) params.extras = build.extras.join(".");
   return params;
 }
 
-const find = <T extends { id: string }>(list: T[], id: string): T =>
-  list.find((o) => o.id === id) ?? list[0];
-
 export function resolveBuild(build: Build) {
+  const c = catalogOf(build.car);
+  const find = <T extends { id: string }>(list: T[], id: string): T | undefined =>
+    list.find((o) => o.id === id) ?? list[0];
   return {
-    drivetrain: find(drivetrains, build.drivetrain),
-    battery: find(batteries, build.battery),
-    paint: find(paints, build.paint),
-    roof: find(roofs, build.roof),
-    glass: find(glass, build.glass),
-    wheel: find(wheels, build.wheel),
-    wheelFinish: find(wheelFinishes, build.wheelFinish),
-    caliper: find(calipers, build.caliper),
-    seat: find(seats, build.seat),
-    trim: find(trims, build.trim),
-    extras: extras.filter((e) => build.extras.includes(e.id)),
+    catalog: c,
+    // Every car has these three.
+    drivetrain: find(c.drivetrains, build.drivetrain)!,
+    paint: find(c.paints, build.paint)!,
+    wheel: find(c.wheels, build.wheel)!,
+    wheelFinish: find(c.wheelFinishes, build.wheelFinish)!,
+    battery: find(c.batteries, build.battery),
+    roof: find(c.roofs, build.roof),
+    glass: find(c.glass, build.glass),
+    caliper: find(c.calipers, build.caliper),
+    seat: find(c.seats, build.seat),
+    trim: find(c.trims, build.trim),
+    extras: c.extras.filter((e) => build.extras.includes(e.id)),
   };
+}
+
+/** What to call the car: "PW One S", "BMW M5 Competition", "Porsche 911 GT3". */
+export function buildName(build: Build) {
+  const { catalog, drivetrain } = resolveBuild(build);
+  return catalog.source === "render" ? drivetrain.name : catalog.name;
 }
 
 export type PriceLine = {
@@ -117,14 +120,21 @@ export type SectionId = "model" | "paint" | "roof" | "wheels" | "interior" | "ex
 
 export function priceLines(build: Build): PriceLine[] {
   const r = resolveBuild(build);
-  return [
+  const photo = r.catalog.source === "photo";
+  const lines: (PriceLine | false | undefined)[] = [
     {
       section: "model",
       label: "Model",
-      value: r.drivetrain.name,
-      price: BASE_PRICE + r.drivetrain.price,
+      value: photo ? r.catalog.name : r.drivetrain.name,
+      price: r.catalog.basePrice + (photo ? 0 : r.drivetrain.price),
     },
-    {
+    photo && {
+      section: "model",
+      label: "Version",
+      value: r.drivetrain.name,
+      price: r.drivetrain.price,
+    },
+    r.battery && {
       section: "model",
       label: "Battery",
       value: `${r.battery.name}, ${r.battery.detail}`,
@@ -136,8 +146,8 @@ export function priceLines(build: Build): PriceLine[] {
       value: `${r.paint.name}, ${finishLabels[r.paint.finish].toLowerCase()}`,
       price: r.paint.price,
     },
-    { section: "roof", label: "Roof", value: r.roof.name, price: r.roof.price },
-    { section: "roof", label: "Glass", value: r.glass.name, price: r.glass.price },
+    r.roof && { section: "roof", label: "Roof", value: r.roof.name, price: r.roof.price },
+    r.glass && { section: "roof", label: "Glass", value: r.glass.name, price: r.glass.price },
     { section: "wheels", label: "Wheels", value: r.wheel.name, price: r.wheel.price },
     {
       section: "wheels",
@@ -145,9 +155,24 @@ export function priceLines(build: Build): PriceLine[] {
       value: r.wheelFinish.name,
       price: r.wheelFinish.price,
     },
-    { section: "wheels", label: "Brake calipers", value: r.caliper.name, price: r.caliper.price },
-    { section: "interior", label: "Leather", value: r.seat.name, price: r.seat.price },
-    { section: "interior", label: "Seat centres", value: r.trim.name, price: r.trim.price },
+    r.caliper && {
+      section: "wheels",
+      label: "Brake calipers",
+      value: r.caliper.name,
+      price: r.caliper.price,
+    },
+    r.seat && {
+      section: "interior",
+      label: photo ? "Interior" : "Leather",
+      value: r.seat.name,
+      price: r.seat.price,
+    },
+    r.trim && {
+      section: "interior",
+      label: "Seat centres",
+      value: r.trim.name,
+      price: r.trim.price,
+    },
     ...r.extras.map((e) => ({
       section: "extras" as const,
       label: e.group,
@@ -155,12 +180,14 @@ export function priceLines(build: Build): PriceLine[] {
       price: e.price,
     })),
   ];
+  return lines.filter((l): l is PriceLine => !!l);
 }
 
 /** The base car on its own, then everything added to it. */
 export function priceSplit(build: Build) {
   const total = totalPrice(build);
-  const base = BASE_PRICE + resolveBuild(build).drivetrain.price;
+  const { catalog, drivetrain } = resolveBuild(build);
+  const base = catalog.basePrice + drivetrain.price;
   return { base, equipment: total - base, total };
 }
 
@@ -171,10 +198,11 @@ export type TechnicalData = {
   torque: number;
   zeroSixty: number;
   topSpeed: number;
-  range: number;
   weight: number;
-  chargeMinutes: number;
-  chargeKw: number;
+  /** Electric cars only. */
+  range?: number;
+  chargeMinutes?: number;
+  chargeKw?: number;
 };
 
 export function technicalData(build: Build): TechnicalData {
@@ -186,9 +214,15 @@ export function technicalData(build: Build): TechnicalData {
     torque: r.drivetrain.torque,
     zeroSixty: Math.round((r.drivetrain.zeroSixty + sum((e) => e.zeroSixtyDelta)) * 10) / 10,
     topSpeed: r.drivetrain.topSpeed + sum((e) => e.topSpeedDelta),
-    range: r.battery.range + r.drivetrain.rangeDelta + r.wheel.rangeDelta,
-    weight: r.drivetrain.weight + r.battery.weight + r.roof.weightDelta + sum((e) => e.weightDelta),
-    chargeMinutes: r.battery.chargeMinutes,
-    chargeKw: r.battery.chargeKw,
+    weight:
+      r.drivetrain.weight +
+      (r.battery?.weight ?? 0) +
+      (r.roof?.weightDelta ?? 0) +
+      sum((e) => e.weightDelta),
+    range: r.battery
+      ? r.battery.range + r.drivetrain.rangeDelta + r.wheel.rangeDelta
+      : r.drivetrain.range,
+    chargeMinutes: r.battery?.chargeMinutes ?? r.drivetrain.chargeMinutes,
+    chargeKw: r.battery?.chargeKw ?? r.drivetrain.chargeKw,
   };
 }

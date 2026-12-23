@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Trash2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { cars, formatPrice, fullName } from "@/lib/cars";
-import { buildToParams, resolveBuild } from "@/lib/configurator/build";
+import { buildName, buildToParams, resolveBuild, type Build } from "@/lib/configurator/build";
 import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
@@ -16,9 +16,25 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
+/** The choices that matter most, in one line. */
+function describe(build: Build) {
+  const r = resolveBuild(build);
+  const photo = r.catalog.source === "photo";
+  return [
+    photo && r.drivetrain.name,
+    r.paint.name,
+    photo ? `${r.wheelFinish.name} wheels` : r.wheel.name,
+    r.roof?.id === "black" && photo && "Gloss black roof",
+    r.seat && (photo ? r.seat.name : `${r.seat.name} leather`),
+    r.battery?.name,
+    ...r.extras.map((e) => e.name),
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 function CheckoutPage() {
-  const { cart, removeFromCart, clearCart, cartPrice, build, buildImage } = useStore();
-  const configured = build && resolveBuild(build);
+  const { cart, removeFromCart, clearCart, cartPrice, builds } = useStore();
   const [placed, setPlaced] = useState(false);
   const items = cart.map((id) => cars.find((c) => c.id === id)!).filter(Boolean);
   const subtotal = items.reduce((s, c) => s + cartPrice(c.id), 0);
@@ -79,29 +95,23 @@ function CheckoutPage() {
               className="flex gap-5 border-t border-border py-6 first:border-0 first:pt-0"
             >
               <img
-                src={(c.configurable && buildImage) || c.image}
+                src={builds[c.id]?.image || c.image}
                 alt={fullName(c)}
                 className="aspect-[3/2] w-32 self-start rounded-md object-cover sm:w-52"
               />
               <div className="flex flex-1 flex-col justify-between">
                 <div>
                   <div className="text-lg font-semibold">
-                    {c.configurable && configured ? configured.drivetrain.name : fullName(c)}
+                    {builds[c.id] ? buildName(builds[c.id].build) : fullName(c)}
                   </div>
-                  {c.configurable && build && configured ? (
+                  {builds[c.id] ? (
                     <>
                       <div className="mt-1 text-sm text-muted-foreground">
-                        {[
-                          configured.paint.name,
-                          configured.wheel.name,
-                          `${configured.seat.name} leather`,
-                          configured.battery.name,
-                          ...configured.extras.map((e) => e.name),
-                        ].join(", ")}
+                        {describe(builds[c.id].build)}
                       </div>
                       <Link
                         to="/configure"
-                        search={buildToParams(build)}
+                        search={buildToParams(builds[c.id].build)}
                         className="mt-2 inline-block text-sm text-highlight underline-offset-4 hover:underline"
                       >
                         Edit build

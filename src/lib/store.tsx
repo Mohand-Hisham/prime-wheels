@@ -1,14 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getCar } from "@/lib/cars";
 import { parseBuild, totalPrice, type Build } from "@/lib/configurator/build";
-import { CONFIGURABLE_CAR_ID } from "@/lib/configurator/options";
 
 type State = {
   cart: string[]; // car ids
   favorites: string[];
-  /** The configured PW One in the cart, with a picture of it taken from the 3D view. */
-  build: Build | null;
-  buildImage: string | null;
+  /** Configured cars in the cart by car id, each with a picture of the build. */
+  builds: Record<string, { build: Build; image: string | null }>;
 };
 
 type Ctx = State & {
@@ -25,20 +23,27 @@ type Ctx = State & {
 
 const StoreCtx = createContext<Ctx | null>(null);
 const KEY = "primewheels.store.v1";
-const empty: State = { cart: [], favorites: [], build: null, buildImage: null };
+const empty: State = { cart: [], favorites: [], builds: {} };
 
 /** Reads saved data defensively: cars can leave the catalog between visits. */
 function restore(raw: string): State {
-  const saved = JSON.parse(raw) as Partial<State>;
+  const saved = JSON.parse(raw) as Partial<State> & { build?: unknown; buildImage?: unknown };
   const known = (ids: unknown) =>
     Array.isArray(ids)
       ? ids.filter((id): id is string => typeof id === "string" && !!getCar(id))
       : [];
+  const builds: State["builds"] = {};
+  // Before the other cars could be built there was a single build, in fields of its own.
+  const old = saved.build ? [{ build: saved.build, image: saved.buildImage }] : [];
+  for (const entry of [...old, ...Object.values(saved.builds ?? {})]) {
+    if (!entry?.build) continue;
+    const build = parseBuild(entry.build);
+    builds[build.car] = { build, image: typeof entry.image === "string" ? entry.image : null };
+  }
   return {
     cart: known(saved.cart),
     favorites: known(saved.favorites),
-    build: saved.build ? parseBuild(saved.build) : null,
-    buildImage: typeof saved.buildImage === "string" ? saved.buildImage : null,
+    builds,
   };
 }
 
@@ -70,9 +75,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value: Ctx = {
     ...state,
     addToCart: (id) => setState((s) => ({ ...s, cart: withCar(s.cart, id) })),
-    addBuildToCart: (build, buildImage) =>
-      setState((s) => ({ ...s, build, buildImage, cart: withCar(s.cart, CONFIGURABLE_CAR_ID) })),
-    removeFromCart: (id) => setState((s) => ({ ...s, cart: s.cart.filter((x) => x !== id) })),
+    addBuildToCart: (build, image) =>
+      setState((s) => ({
+        ...s,
+        builds: { ...s.builds, [build.car]: { build, image } },
+        cart: withCar(s.cart, build.car),
+      })),
+    removeFromCart: (id) =>
+      setState((s) => {
+        const { [id]: _removed, ...builds } = s.builds;
+        return { ...s, builds, cart: s.cart.filter((x) => x !== id) };
+      }),
     toggleFavorite: (id) =>
       setState((s) => ({
         ...s,
@@ -80,13 +93,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ? s.favorites.filter((x) => x !== id)
           : [...s.favorites, id],
       })),
-    clearCart: () => setState((s) => ({ ...s, cart: [], build: null, buildImage: null })),
+    clearCart: () => setState((s) => ({ ...s, cart: [], builds: {} })),
     isFavorite: (id) => state.favorites.includes(id),
     inCart: (id) => state.cart.includes(id),
     cartPrice: (id) =>
-      id === CONFIGURABLE_CAR_ID && state.build
-        ? totalPrice(state.build)
-        : (getCar(id)?.price ?? 0),
+      state.builds[id] ? totalPrice(state.builds[id].build) : (getCar(id)?.price ?? 0),
   };
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;

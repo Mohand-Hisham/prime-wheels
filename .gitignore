@@ -33,4 +33,5 @@ dist-ssr
 
 # Blender inputs and raw renders
 scripts/renders/work
+scripts/photos/work
 __pycache__

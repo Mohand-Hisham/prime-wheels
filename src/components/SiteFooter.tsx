@@ -7,7 +7,7 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <div className="text-lg font-bold tracking-[0.2em]">PRIMEWHEELS</div>
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-            Modern performance and luxury cars, and one you can build yourself.
+            Modern performance and luxury cars, built the way you want them.
           </p>
         </div>
         <FooterCol

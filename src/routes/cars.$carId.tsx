@@ -110,26 +110,24 @@ function CarPage() {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-lg bg-secondary p-7">
-            <div className="text-sm text-muted-foreground">
-              {car.configurable ? "Starting price" : "Price"}
-            </div>
+            <div className="text-sm text-muted-foreground">Price from</div>
             <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
               {formatPrice(car.price)}
             </div>
 
-            {car.configurable ? (
-              <Link
-                to="/configure"
-                className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
-              >
-                Build yours in 3D
-              </Link>
-            ) : (
+            <Link
+              to="/configure"
+              search={{ car: car.id }}
+              className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
+            >
+              Build yours
+            </Link>
+            {!car.concept && (
               <button
                 type="button"
                 onClick={onAdd}
                 disabled={inCart(car.id)}
-                className="mt-6 h-12 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 disabled:opacity-55"
+                className="mt-2.5 h-12 w-full rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-55"
               >
                 {inCart(car.id) ? "In your cart" : "Add to cart"}
               </button>

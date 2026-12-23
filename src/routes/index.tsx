@@ -2,9 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 import heroImage from "@/assets/porsche-911-gt3.jpg";
-import buildImage from "@/assets/pw-one.jpg";
 import { brands, cars, categories, formatPrice, getCar, maxCarPrice } from "@/lib/cars";
-import { BASE_PRICE } from "@/lib/configurator/options";
 import { CarCard } from "@/components/CarCard";
 
 export const Route = createFileRoute("/")({
@@ -14,7 +12,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Browse, compare and order modern cars from Porsche, BMW, Audi, Tesla and more, or build your own in 3D.",
+          "Browse, compare and order modern cars from Porsche, BMW, Audi, Tesla and more, and build yours in the colours you want.",
       },
     ],
   }),
@@ -135,8 +133,8 @@ function Index() {
           <div className="px-6 py-14 lg:py-20 lg:pl-16 xl:pl-28">
             <h2 className="text-4xl font-semibold md:text-5xl">Build it before you buy it</h2>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Change the paint, wheels, brakes and leather of the PW One, and see your car from ten
-              angles as you go. Then walk around it in 3D, open the doors and sit inside.
+              Every car here can be yours in another colour. Choose the paint, wheels, brakes, roof,
+              interior and extras, and see the car and the price change as you go.
             </p>
             <Link
               to="/configure"
@@ -145,16 +143,15 @@ function Index() {
               Start building
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <p className="mt-4 text-sm text-muted-foreground">From {formatPrice(BASE_PRICE)}</p>
           </div>
           <Link to="/configure" tabIndex={-1} aria-hidden className="block">
             <img
-              src={buildImage}
+              src="/renders/cars/home.jpg"
               alt=""
               loading="lazy"
-              width={1800}
-              height={1200}
-              className="aspect-[3/2] w-full object-cover lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]"
+              width={1600}
+              height={900}
+              className="aspect-video w-full object-cover lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]"
             />
           </Link>
         </div>

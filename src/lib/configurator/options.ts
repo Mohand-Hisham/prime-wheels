@@ -21,7 +21,8 @@ export type Wheel = {
   id: string;
   name: string;
   detail: string;
-  design: "blade" | "aero" | "mesh";
+  /** "std" is the wheel in the photograph of a real car. */
+  design: "blade" | "aero" | "mesh" | "std";
   price: number;
   rangeDelta: number;
 };
@@ -49,6 +50,10 @@ export type Drivetrain = {
   weight: number;
   /** Miles lost compared with the most efficient drivetrain. */
   rangeDelta: number;
+  /** Electric cars without a choice of battery. */
+  range?: number;
+  chargeMinutes?: number;
+  chargeKw?: number;
 };
 
 export type Battery = {
