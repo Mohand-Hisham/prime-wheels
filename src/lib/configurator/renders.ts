@@ -16,13 +16,14 @@ import type { RenderScene, ViewId } from "./views";
  */
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
-type ViewEntry = { layers: Record<string, Box> };
+/** `grey` lists the layers rendered with a darker grey than usual, to keep detail in the sun. */
+type ViewEntry = { layers: Record<string, Box>; grey?: Record<string, number> };
 
 const entries = manifest as unknown as Record<string, ViewEntry>;
 
 export const RENDER_WIDTH = 1600;
 export const RENDER_HEIGHT = 900;
-/** Reflectance of the light grey used for the reference layers. */
+/** Reflectance of the light grey used for the reference layers, unless a layer has its own. */
 export const REFERENCE = 0.7;
 
 export const layerNames = [
@@ -45,6 +46,7 @@ export type Layer = {
   url: string;
   box: Box;
   map: [sx: number, sy: number, ox: number, oy: number];
+  grey?: number;
 };
 
 export type Recipe = {
@@ -97,10 +99,9 @@ const FULL: Box = [0, 0, 1, 1];
 
 /**
  * These views are exposed for a dark cabin, so upholstery comes out brighter than in the other
- * pictures. This evens it out. The cabin's layers were rendered with darker grey upholstery,
- * which is why its number is above 1.
+ * pictures. This evens it out.
  */
-const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42, cabin: 1.5 };
+const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42, cabin: 0.54 };
 
 function coloursOf(build: Build, view: ViewId) {
   const r = resolveBuild(build);
@@ -128,6 +129,7 @@ export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small 
 
   for (const [slot, name] of slotsFor(build, entry.layers)) {
     const isMask = name === "mask";
+    const grey = entry.grey?.[name];
     if (isMask && !entry.layers.carbon && !hasMask) continue;
     if (small) {
       const rows = names.length + 1;
@@ -136,6 +138,7 @@ export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small 
         url: `/renders/${folder}/thumb.webp`,
         box: FULL,
         map: [1, 1 / rows, 0, row / rows],
+        grey,
       };
     } else {
       const [x0, y0, x1, y1] = isMask ? [0, 0, RENDER_WIDTH, RENDER_HEIGHT] : entry.layers[name];
@@ -144,6 +147,7 @@ export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small 
         url: `/renders/${folder}/${name}.webp`,
         box: [x0 / RENDER_WIDTH, y0 / RENDER_HEIGHT, x1 / RENDER_WIDTH, y1 / RENDER_HEIGHT],
         map: [1 / w, 1 / h, -x0 / RENDER_WIDTH / w, -y0 / RENDER_HEIGHT / h],
+        grey,
       };
     }
   }

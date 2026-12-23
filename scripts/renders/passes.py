@@ -10,9 +10,10 @@ OUT = S + "out/"
 P = 0.7
 W, H = 1600, 900
 EV = {"driver": 1.0, "cabin": 0.55, "seats": 0.3}
-# Sun falls straight on the seat in this view, so light grey upholstery would lose its detail.
-# UPHOLSTERY_LIGHT in src/lib/configurator/renders.ts makes up for the darker grey.
+# Where the sun falls straight on a surface, light grey burns out and the layer loses its detail.
+# Those layers use a darker grey. It goes in meta.json so the app can make up for it.
 UPHOLSTERY = {"cabin": 0.25}
+METALLIC = {"day": 0.2}
 
 
 def enc(a, ev):
@@ -152,6 +153,7 @@ def job(scene, view, spp=26, thr=0.06, test=False):
     inside = view in ("driver", "cabin")
     ev = EV.get(view, {"day": 0.2, "night": 0.25, "studio": 0}[scene])
     grey = UPHOLSTERY.get(view, P)
+    shiny = METALLIC.get(scene, P)
     if os.path.exists(d + "meta.json") and not test:
         return
     car = build(scene, view)
@@ -236,7 +238,7 @@ def job(scene, view, spp=26, thr=0.06, test=False):
         paint(P, SOL, 0)
         go("solid", cr)
         feather("solid")
-        paint(P, MET)
+        paint(shiny, MET)
         go("metallic", cr)
         feather("metallic")
         if test:
@@ -310,6 +312,10 @@ def job(scene, view, spp=26, thr=0.06, test=False):
             (0, len(names) * th),
         )
     A.save(d + "thumb.webp", quality=84, method=6)
+    greys = {"metallic": shiny, "leather": grey, "trim": grey}
+    greys = {n: v for n, v in greys.items() if n in L and v != P}
+    if greys:
+        meta["grey"] = greys
     json.dump(meta, open(d + "meta.json", "w"))
     print("DONE", scene, view, round(time.time() - t0), flush=True)
 

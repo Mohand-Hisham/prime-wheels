@@ -22,7 +22,7 @@ const float TOE = 0.42;
 in vec2 uv;
 out vec4 color;
 uniform vec4 view;
-${layerNames.map((n) => `uniform sampler2D t_${n}; uniform vec4 box_${n}; uniform vec4 map_${n}; uniform bool has_${n};`).join("\n")}
+${layerNames.map((n) => `uniform sampler2D t_${n}; uniform vec4 box_${n}; uniform vec4 map_${n}; uniform bool has_${n}; uniform float grey_${n};`).join("\n")}
 uniform vec3 paint, caliper, leather, trim;
 uniform float blend;
 uniform int roof;
@@ -61,7 +61,7 @@ ${layerNames
 vec3 added(vec3 pale, vec3 dark, float low, float high) {
   vec3 d = max(pale - dark, 0.0);
   float share = dot(d, vec3(1.0)) / (dot(dark, vec3(1.0)) + 0.02);
-  return d * smoothstep(low, high, share) / ${REFERENCE.toFixed(2)};
+  return d * smoothstep(low, high, share);
 }
 
 void main() {
@@ -70,20 +70,21 @@ void main() {
   vec3 mask = has_mask ? fetch(t_mask, box_mask, map_mask, p) : vec3(0.0);
 
   vec3 under = paintBaseAt(p, base);
-  vec3 a = paintAt(p, under);
-  vec3 b = paint2At(p, a);
-  vec3 car = under + paint * (mix(a, b, blend) - under) / ${REFERENCE.toFixed(2)};
+  // Paint only ever adds light. Compression can say otherwise in the middle of a glint.
+  vec3 a = max(paintAt(p, under) - under, 0.0) / grey_paint;
+  vec3 b = has_paint2 ? max(paint2At(p, under) - under, 0.0) / grey_paint2 : a;
+  vec3 car = under + paint * mix(a, b, blend);
 
   if (roof == 1) car = mix(car, base, mask.g);
   if (roof == 2) car = mix(car, roofAt(p, base), mask.g);
   if (privacy) car = mix(car, privacyAt(p, car), mask.b);
-  else car += leather * added(leatherAt(p, base), base, 0.03, 0.12);
-  car += trim * added(trimAt(p, base), base, 0.03, 0.12);
+  else car += leather * added(leatherAt(p, base), base, 0.03, 0.12) / grey_leather;
+  car += trim * added(trimAt(p, base), base, 0.03, 0.12) / grey_trim;
 
   if (mask.r > 0.0) {
     vec3 still = caliperBaseAt(p, base);
     vec3 wheel = wheelAt(p, car);
-    wheel += caliper * added(caliperAt(p, still), still, 0.12, 0.45);
+    wheel += caliper * added(caliperAt(p, still), still, 0.12, 0.45) / grey_caliper;
     car = mix(car, wheel, mask.r);
   }
   color = vec4(encode(car), 1.0);
@@ -201,6 +202,7 @@ class Compositor {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.uniform1i(this.at(`t_${slot}`), unit);
       gl.uniform1i(this.at(`has_${slot}`), layer ? 1 : 0);
+      gl.uniform1f(this.at(`grey_${slot}`), layer?.grey ?? REFERENCE);
       if (!layer) return void gl.bindTexture(gl.TEXTURE_2D, this.blank);
       const texture = this.textures.get(layer.url)!;
       // Move it to the end of the queue, so the least recently used layer goes first.
