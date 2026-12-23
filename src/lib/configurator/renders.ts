@@ -95,15 +95,23 @@ function slotsFor(build: Build, available: Record<string, unknown>) {
 
 const FULL: Box = [0, 0, 1, 1];
 
-function coloursOf(build: Build) {
+/**
+ * The driver's view is exposed for a dark cabin, so pale upholstery would burn out to white.
+ * This brings it back to the brightness it has in the other pictures.
+ */
+const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42 };
+
+function coloursOf(build: Build, view: ViewId) {
   const r = resolveBuild(build);
+  const light = UPHOLSTERY_LIGHT[view] ?? 1;
+  const upholstery = (hex: string) => linear(hex).map((c) => c * light) as Rgb;
   return {
     paint: linear(r.paint.color),
     blend: r.paint.finish === "pearl" ? 0.5 : 0,
     roof: r.roof.surface,
     caliper: linear(r.caliper.color),
-    leather: linear(r.seat.color),
-    trim: linear(r.trim.color),
+    leather: upholstery(r.seat.color),
+    trim: upholstery(r.trim.color),
     privacy: r.glass.id === "privacy",
   };
 }
@@ -139,7 +147,7 @@ export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small 
     }
   }
 
-  const colours = coloursOf(build);
+  const colours = coloursOf(build, view);
   const urls = Object.values(layers).map((l) => l.url);
   return { key: JSON.stringify([folder, small, urls, colours]), layers, ...colours };
 }
