@@ -81,7 +81,7 @@ function Index() {
               to="/configure"
               className="inline-flex h-12 items-center rounded-md bg-black px-6 text-sm font-semibold transition-colors hover:bg-black/80"
             >
-              Build your own in 3D
+              Build your own
             </Link>
           </div>
         </div>
@@ -135,8 +135,8 @@ function Index() {
           <div className="px-6 py-14 lg:py-20 lg:pl-16 xl:pl-28">
             <h2 className="text-4xl font-semibold md:text-5xl">Build it before you buy it</h2>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Walk around the PW One in 3D, open the doors and sit inside. Change the paint, wheels,
-              brakes and leather, and see the price and performance update as you go.
+              Change the paint, wheels, brakes and leather of the PW One, and see your car from ten
+              angles as you go. Then walk around it in 3D, open the doors and sit inside.
             </p>
             <Link
               to="/configure"

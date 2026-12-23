@@ -56,7 +56,7 @@ function CheckoutPage() {
     return (
       <div className="mx-auto max-w-2xl px-6 py-32 text-center">
         <h1 className="text-4xl font-semibold">Your cart is empty</h1>
-        <p className="mt-3 text-muted-foreground">Pick a car, or build your own in 3D.</p>
+        <p className="mt-3 text-muted-foreground">Pick a car, or build your own.</p>
         <Link
           to="/browse"
           className="mt-8 inline-block rounded-md bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground"

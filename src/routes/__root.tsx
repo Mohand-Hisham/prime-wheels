@@ -3,7 +3,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useLocation,
   useRouter,
   HeadContent,
   Scripts,
@@ -121,8 +120,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  // The configurator fills the window, so it goes without the footer.
-  const fullScreen = useLocation({ select: (l) => l.pathname.startsWith("/configure") });
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -132,7 +129,7 @@ function RootComponent() {
           <main className="flex-1">
             <Outlet />
           </main>
-          {!fullScreen && <SiteFooter />}
+          <SiteFooter />
         </div>
         <Toaster />
       </StoreProvider>

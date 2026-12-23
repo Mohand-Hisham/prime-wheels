@@ -3,17 +3,14 @@ import {
   Suspense,
   useCallback,
   useEffect,
-  useImperativeHandle,
   useRef,
   useState,
   type ReactNode,
-  type Ref,
 } from "react";
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, CameraControlsImpl, useProgress } from "@react-three/drei";
 import type { Build } from "@/lib/configurator/build";
-import { isInside, type ViewId } from "@/lib/configurator/views";
 import { CarModel } from "./CarModel";
 import { Studio, type StudioMode } from "./Studio";
 
@@ -22,47 +19,33 @@ const { ACTION } = CameraControlsImpl;
 type Vec3 = [number, number, number];
 type View = { position: Vec3; target: Vec3; fov: number };
 
-const views: Record<ViewId, View> = {
-  front: { position: [3.5, 1.45, 5.5], target: [0, 0.5, 0.1], fov: 30 },
-  side: { position: [7.2, 1.05, 0.15], target: [0, 0.52, 0.15], fov: 30 },
-  rear: { position: [-3.6, 1.7, -5.2], target: [0, 0.5, -0.1], fov: 30 },
-  top: { position: [2.9, 6.3, 4.1], target: [0, 0.4, 0.2], fov: 30 },
-  wheel: { position: [3.15, 0.72, -2.75], target: [0.92, 0.42, -1.22], fov: 28 },
-  seats: { position: [0.3, 1.0, 0.98], target: [0.24, 0.93, 0.8], fov: 74 },
-  driver: { position: [0, 0.92, 0.4], target: [0, 0.83, 0.62], fov: 72 },
-};
+const outsideView: View = { position: [4.2, 1.3, 5.6], target: [0, 0.5, 0.1], fov: 27 };
+const insideView: View = { position: [0, 0.92, 0.4], target: [0, 0.83, 0.62], fov: 72 };
 
-export type CarViewerHandle = {
-  /** Renders the car from the front three-quarter view and returns a small JPEG data URL. */
-  snapshot: (width?: number, height?: number) => string | null;
-};
-
-function CameraRig({ view, nudge }: { view: ViewId; nudge: number }) {
+function CameraRig({ inside }: { inside: boolean }) {
   const controls = useRef<CameraControls>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / s.size.height);
-  const previous = useRef<ViewId | null>(null);
+  const previous = useRef<boolean | null>(null);
 
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
-    const { position, target, fov } = views[view];
-    const inside = isInside(view);
+    const { position, target, fov } = inside ? insideView : outsideView;
     // Cutting through the bodywork looks wrong, so going in or out of the cabin is a cut.
-    const cut =
-      previous.current === null || isInside(previous.current) !== inside || prefersReducedMotion();
-    previous.current = view;
+    const cut = previous.current !== inside || prefersReducedMotion();
+    previous.current = inside;
 
     camera.fov = fov;
     camera.near = inside ? 0.02 : 0.1;
     camera.updateProjectionMatrix();
 
     // Step back on narrow screens so the whole car stays in the frame.
-    const fit = inside || view === "wheel" ? 1 : Math.max(1, 1.5 / Math.max(aspect, 0.4));
+    const fit = inside ? 1 : Math.max(1, 1.5 / Math.max(aspect, 0.4));
     const p = position.map((v, i) => target[i] + (v - target[i]) * fit) as Vec3;
 
-    c.minDistance = inside ? 0.05 : view === "wheel" ? 1.3 : 3.4;
+    c.minDistance = inside ? 0.05 : 3.4;
     c.maxDistance = inside ? 0.6 : 9 * Math.max(1, fit);
     c.minPolarAngle = inside ? 0.7 : 0.25;
     c.maxPolarAngle = inside ? 2.1 : 1.53;
@@ -72,8 +55,7 @@ function CameraRig({ view, nudge }: { view: ViewId; nudge: number }) {
     c.draggingSmoothTime = 0.12;
     void c.setLookAt(...p, ...target, !cut);
     invalidate();
-    // `nudge` re-runs this when the same view is picked again after the buyer has moved around.
-  }, [view, nudge, aspect, camera, invalidate]);
+  }, [inside, aspect, camera, invalidate]);
 
   return (
     <CameraControls
@@ -93,42 +75,6 @@ function CameraRig({ view, nudge }: { view: ViewId; nudge: number }) {
       }}
     />
   );
-}
-
-function Snapshotter({ handle }: { handle: Ref<CarViewerHandle> }) {
-  const { gl, scene, camera, invalidate } = useThree();
-  useImperativeHandle(
-    handle,
-    () => ({
-      snapshot(width = 640, height = 400) {
-        const shot = new THREE.PerspectiveCamera(30, width / height, 0.1, 60);
-        shot.position.set(...views.front.position);
-        shot.lookAt(...views.front.target);
-        const target = new THREE.Vector2();
-        gl.getSize(target);
-        const ratio = gl.getPixelRatio();
-        try {
-          gl.setPixelRatio(1);
-          gl.setSize(width * 2, height * 2, false);
-          gl.render(scene, shot);
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          canvas.getContext("2d")!.drawImage(gl.domElement, 0, 0, width, height);
-          return canvas.toDataURL("image/jpeg", 0.86);
-        } catch {
-          return null;
-        } finally {
-          gl.setPixelRatio(ratio);
-          gl.setSize(target.x, target.y, false);
-          gl.render(scene, camera);
-          invalidate();
-        }
-      },
-    }),
-    [gl, scene, camera, invalidate],
-  );
-  return null;
 }
 
 function prefersReducedMotion() {
@@ -167,24 +113,21 @@ class ViewerBoundary extends Component<
 
 export type CarViewerProps = {
   build: Build;
-  view: ViewId;
-  nudge: number;
+  /** Looks out from the driver's seat instead of at the car. */
+  inside: boolean;
   doorsOpen: boolean;
   lightsOn: boolean;
   mode: StudioMode;
   poster: string;
-  handle: Ref<CarViewerHandle>;
 };
 
 export default function CarViewer({
   build,
-  view,
-  nudge,
+  inside,
   doorsOpen,
   lightsOn,
   mode,
   poster,
-  handle,
 }: CarViewerProps) {
   const [ready, setReady] = useState(false);
   const [bake, setBake] = useState(0);
@@ -209,7 +152,7 @@ export default function CarViewer({
         frameloop="demand"
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        camera={{ position: views.front.position, fov: 30, near: 0.1, far: 60 }}
+        camera={{ position: outsideView.position, fov: outsideView.fov, near: 0.1, far: 60 }}
         onCreated={({ gl }) => {
           // Neutral keeps paint colours true. The film-style curves shift them.
           gl.toneMapping = THREE.NeutralToneMapping;
@@ -223,12 +166,12 @@ export default function CarViewer({
             build={build}
             doorsOpen={doorsOpen}
             lightsOn={lightsOn}
-            inside={isInside(view)}
+            inside={inside}
             reflection={!compact}
             onSettled={onSettled}
           />
           {/* The studio lights barely reach the cabin, so it gets its own soft light. */}
-          {isInside(view) && (
+          {inside && (
             <>
               <ambientLight intensity={mode === "day" ? 1.6 : 0.5} />
               <pointLight position={[0, 1.04, 0.55]} intensity={0.5} decay={1.6} />
@@ -236,8 +179,7 @@ export default function CarViewer({
           )}
           <Studio mode={mode} reflective={!compact} shadowKey={`${mode}-${bake}`} />
         </Suspense>
-        <CameraRig view={view} nudge={nudge} />
-        <Snapshotter handle={handle} />
+        <CameraRig inside={inside} />
       </Canvas>
       <div
         aria-hidden={ready}

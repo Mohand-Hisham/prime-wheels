@@ -105,27 +105,63 @@ export function resolveBuild(build: Build) {
   };
 }
 
-export type PriceLine = { label: string; value: string; price: number };
+export type PriceLine = {
+  /** The card on the page where this can be changed. */
+  section: SectionId;
+  label: string;
+  value: string;
+  price: number;
+};
+
+export type SectionId = "model" | "paint" | "roof" | "wheels" | "interior" | "extras";
 
 export function priceLines(build: Build): PriceLine[] {
   const r = resolveBuild(build);
   return [
-    { label: "Model", value: r.drivetrain.name, price: BASE_PRICE + r.drivetrain.price },
-    { label: "Battery", value: `${r.battery.name}, ${r.battery.detail}`, price: r.battery.price },
     {
-      label: "Exterior",
+      section: "model",
+      label: "Model",
+      value: r.drivetrain.name,
+      price: BASE_PRICE + r.drivetrain.price,
+    },
+    {
+      section: "model",
+      label: "Battery",
+      value: `${r.battery.name}, ${r.battery.detail}`,
+      price: r.battery.price,
+    },
+    {
+      section: "paint",
+      label: "Paint",
       value: `${r.paint.name}, ${finishLabels[r.paint.finish].toLowerCase()}`,
       price: r.paint.price,
     },
-    { label: "Roof", value: r.roof.name, price: r.roof.price },
-    { label: "Glass", value: r.glass.name, price: r.glass.price },
-    { label: "Wheels", value: r.wheel.name, price: r.wheel.price },
-    { label: "Wheel finish", value: r.wheelFinish.name, price: r.wheelFinish.price },
-    { label: "Brake calipers", value: r.caliper.name, price: r.caliper.price },
-    { label: "Leather", value: r.seat.name, price: r.seat.price },
-    { label: "Seat centre and dash", value: r.trim.name, price: r.trim.price },
-    ...r.extras.map((e) => ({ label: e.group, value: e.name, price: e.price })),
+    { section: "roof", label: "Roof", value: r.roof.name, price: r.roof.price },
+    { section: "roof", label: "Glass", value: r.glass.name, price: r.glass.price },
+    { section: "wheels", label: "Wheels", value: r.wheel.name, price: r.wheel.price },
+    {
+      section: "wheels",
+      label: "Wheel finish",
+      value: r.wheelFinish.name,
+      price: r.wheelFinish.price,
+    },
+    { section: "wheels", label: "Brake calipers", value: r.caliper.name, price: r.caliper.price },
+    { section: "interior", label: "Leather", value: r.seat.name, price: r.seat.price },
+    { section: "interior", label: "Seat centres", value: r.trim.name, price: r.trim.price },
+    ...r.extras.map((e) => ({
+      section: "extras" as const,
+      label: e.group,
+      value: e.name,
+      price: e.price,
+    })),
   ];
+}
+
+/** The base car on its own, then everything added to it. */
+export function priceSplit(build: Build) {
+  const total = totalPrice(build);
+  const base = BASE_PRICE + resolveBuild(build).drivetrain.price;
+  return { base, equipment: total - base, total };
 }
 
 export const totalPrice = (build: Build) => priceLines(build).reduce((sum, l) => sum + l.price, 0);

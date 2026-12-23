@@ -301,3 +301,23 @@ export const extras: Extra[] = [
     topSpeedDelta: 8,
   },
 ];
+
+/** Included on every car, whatever is chosen. */
+export const standardEquipment: { group: string; items: string[] }[] = [
+  {
+    group: "Exterior",
+    items: ["LED light blades front and rear", "Heated door mirrors", "Flush door handles"],
+  },
+  {
+    group: "Interior",
+    items: [
+      "Central driving position",
+      "Three seats in leather",
+      "Driver display behind the wheel",
+    ],
+  },
+  {
+    group: "Technology",
+    items: ["Over-the-air updates", "Phone as key", "Emergency braking with pedestrian detection"],
+  },
+];

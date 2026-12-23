@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Blender inputs and raw renders
+scripts/renders/work
+__pycache__

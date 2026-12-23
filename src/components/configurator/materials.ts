@@ -99,7 +99,8 @@ export function createCarMaterials(source: Map<string, THREE.MeshStandardMateria
     ...base,
     normalMap: flakes,
     iridescenceIOR: 1.45,
-    iridescenceThicknessRange: [260, 420],
+    iridescenceThicknessMinimum: 260,
+    iridescenceThicknessMaximum: 420,
   });
   const gloss = new THREE.MeshPhysicalMaterial({
     ...base,
