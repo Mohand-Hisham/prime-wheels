@@ -309,18 +309,16 @@ const catalogue: Entry[] = [
   ...single("glass", "Glass", "roof", glass),
   ...single("seat", "Leather", "interior", seats),
   ...single("trim", "Seat centres", "interior", trims),
-  ...extras.map(
-    (e): Entry => ({
-      key: e.id,
-      category: e.group,
-      name: e.name,
-      words: `${e.group} ${e.name} ${e.detail}`.toLowerCase(),
-      price: e.price,
-      section: "extras",
-      chosen: (b) => b.extras.includes(e.id),
-      patch: (b) => ({ extras: toggled(b.extras, e.id) }),
-    }),
-  ),
+  ...extras.map((e): Entry => ({
+    key: e.id,
+    category: e.group,
+    name: e.name,
+    words: `${e.group} ${e.name} ${e.detail}`.toLowerCase(),
+    price: e.price,
+    section: "extras",
+    chosen: (b) => b.extras.includes(e.id),
+    patch: (b) => ({ extras: toggled(b.extras, e.id) }),
+  })),
 ];
 
 function Results({ query, build, update }: Props & { query: string }) {
