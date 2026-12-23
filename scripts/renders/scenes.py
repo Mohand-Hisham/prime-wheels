@@ -1,4 +1,5 @@
 from env import *
+from real import SPECS, load_real
 
 REF = math.atan2(-6.25, 4.55)
 # name: position, look-at, lens, wheel steer, extra backdrop turn (deg), wall distance
@@ -15,6 +16,21 @@ VIEWS = {
     "seats": dict(pos=(2.45, -1.55, 1.36), look=(0.16, 0.0, 0.57), lens=45, steer=0),
 }
 INSIDE = {"driver", "cabin", "seats"}
+# The exterior views were set up on the PW One. Longer and shorter cars
+# move the camera to match, and tall short cars set `frame` to keep their roof in the picture.
+PW_LENGTH = 4.6
+
+
+def view_of(car_id, view):
+    v = VIEWS[view]
+    if car_id == "pw-one":
+        return v
+    spec = SPECS[car_id]
+    if view in INSIDE:
+        return {"steer": 0, **spec["inside"][view]}
+    k = spec.get("frame", spec["length"]) / PW_LENGTH
+    v = {**v, "pos": tuple(k * c for c in v["pos"]), "look": tuple(k * c for c in v["look"])}
+    return {**v, **spec.get("views", {}).get(view, {})}
 
 
 def emis(name, color, s):
@@ -81,14 +97,32 @@ def wall_lights(car):
 
 def lamps(car, on):
     M = car["M"]
+    if "spec" in car:
+        setp(bsdf(M["Headlight"]), emit=(0.93, 0.97, 1), emits=on * 6)
+        setp(bsdf(M["Brakelight"]), emit=(1, 0.02, 0.012), emits=on * 4)
+        for name, (colour, power) in car["spec"].get("lamps", {}).items():
+            setp(bsdf(M[name]), emit=colour, emits=on * power)
+        return
     setp(bsdf(M["Headlight"]), color=(0.01, 0.01, 0.01), emit=(0.93, 0.97, 1), emits=on * 9)
     setp(bsdf(M["Brakelight"]), color=(0.03, 0.001, 0.001), emit=(1, 0.02, 0.012), emits=on * 5)
     setp(bsdf(M["Signallight"]), color=(0.03, 0.004, 0.001), emit=(1, 0.03, 0.01), emits=on * 2)
 
 
-def build(scene, view):
-    v = VIEWS[view]
-    car = load_car(v["steer"])
+def inside_light(car, v):
+    """Soft light under the roof, like a photographer's panel. The camera and mirrors skip it."""
+    spec = car["spec"]
+    z = spec["ceiling"]
+    for y, power in ((-0.35, 13), (0.55, 13)):
+        o = area((0, y, z), (0, y - 0.1, 0), (0.7, 0.5), power * spec.get("fill", 1))
+        o.visible_glossy = False
+    car["reflect"].default_value = (0.5, 0.5, 0.5, 1)
+    car["tint"].default_value = (0.85, 0.88, 0.88, 1)
+
+
+def build(scene, view, car_id="pw-one"):
+    v = view_of(car_id, view)
+    real = car_id != "pw-one"
+    car = load_real(car_id, v["steer"]) if real else load_car(v["steer"])
     own = set(D.objects)
     car["scene"] = scene
     if scene in ("day", "night"):
@@ -142,7 +176,7 @@ def build(scene, view):
     az = (
         math.atan2(v["pos"][1], v["pos"][0]) - REF
         if view not in INSIDE
-        else (math.radians(150) if view in ("driver", "cabin") else 0)
+        else (math.radians(150) if view in ("driver", "cabin") or real else 0)
     )
     R = Matrix.Rotation(az, 4, "Z")
     for o in env:
@@ -151,7 +185,9 @@ def build(scene, view):
     for n in w.node_tree.nodes:
         if n.type == "MAPPING":
             n.inputs["Rotation"].default_value[2] -= az
-    if view == "seats":
+    if real and view in INSIDE:
+        inside_light(car, v)
+    elif view == "seats":
         d = D.objects["BodyDoorLColor1"]
         d.matrix_world = (
             Matrix.Translation(d.matrix_world.translation)
@@ -161,7 +197,7 @@ def build(scene, view):
         )
         area((1.9, -1.2, 2.0), (0.1, -0.1, 0.4), (1.6, 0.8), 38)
         area((0, -0.2, 1.03), (0, -0.2, 0), (0.8, 0.8), 5)
-    if view in ("driver", "cabin"):
+    elif view in ("driver", "cabin"):
         area((0, -0.35, 1.06), (0, -0.55, 0), (1.0, 0.5), 26)
         area((0.75, -0.2, 0.9), (0, -1, 0.5), (0.2, 0.5), 11)
         area((-0.75, -0.2, 0.9), (0, -1, 0.5), (0.2, 0.5), 11)

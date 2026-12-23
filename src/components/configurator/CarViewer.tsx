@@ -11,7 +11,10 @@ import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, CameraControlsImpl, useProgress } from "@react-three/drei";
 import type { Build } from "@/lib/configurator/build";
+import { catalogOf } from "@/lib/configurator/catalog";
+import { modelOf, type Model } from "@/lib/configurator/models";
 import { CarModel } from "./CarModel";
+import { RealCarModel } from "./RealCarModel";
 import { Studio, type StudioMode } from "./Studio";
 
 const { ACTION } = CameraControlsImpl;
@@ -19,10 +22,18 @@ const { ACTION } = CameraControlsImpl;
 type Vec3 = [number, number, number];
 type View = { position: Vec3; target: Vec3; fov: number };
 
-const outsideView: View = { position: [4.2, 1.3, 5.6], target: [0, 0.5, 0.1], fov: 27 };
-const insideView: View = { position: [0, 0.92, 0.4], target: [0, 0.83, 0.62], fov: 72 };
+/** Set up on the PW One. Longer cars push the camera back. */
+const outsideView = ({ length }: Model): View => {
+  const k = length / 4.6;
+  return { position: [4.2 * k, 1.3 * k, 5.6 * k], target: [0, 0.5 * k, 0.1], fov: 27 };
+};
+const insideView = ({ eye: [x, y, z] }: Model): View => ({
+  position: [x, y, z],
+  target: [x, y - 0.09, z + 0.22],
+  fov: 72,
+});
 
-function CameraRig({ inside }: { inside: boolean }) {
+function CameraRig({ inside, model }: { inside: boolean; model: Model }) {
   const controls = useRef<CameraControls>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const invalidate = useThree((s) => s.invalidate);
@@ -32,7 +43,7 @@ function CameraRig({ inside }: { inside: boolean }) {
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
-    const { position, target, fov } = inside ? insideView : outsideView;
+    const { position, target, fov } = (inside ? insideView : outsideView)(model);
     // Cutting through the bodywork looks wrong, so going in or out of the cabin is a cut.
     const cut = previous.current !== inside || prefersReducedMotion();
     previous.current = inside;
@@ -45,7 +56,7 @@ function CameraRig({ inside }: { inside: boolean }) {
     const fit = inside ? 1 : Math.max(1, 1.5 / Math.max(aspect, 0.4));
     const p = position.map((v, i) => target[i] + (v - target[i]) * fit) as Vec3;
 
-    c.minDistance = inside ? 0.05 : 3.4;
+    c.minDistance = inside ? 0.05 : model.length * 0.74;
     c.maxDistance = inside ? 0.6 : 9 * Math.max(1, fit);
     c.minPolarAngle = inside ? 0.7 : 0.25;
     c.maxPolarAngle = inside ? 2.1 : 1.53;
@@ -55,7 +66,7 @@ function CameraRig({ inside }: { inside: boolean }) {
     c.draggingSmoothTime = 0.12;
     void c.setLookAt(...p, ...target, !cut);
     invalidate();
-  }, [inside, aspect, camera, invalidate]);
+  }, [inside, model, aspect, camera, invalidate]);
 
   return (
     <CameraControls
@@ -137,9 +148,14 @@ export default function CarViewer({
     setBake((n) => n + 1);
   }, []);
 
+  const { concept, name } = catalogOf(build.car);
+  const model = modelOf(build.car);
+  const Car = concept ? CarModel : RealCarModel;
+  const view = outsideView(model);
+
   const still = (
     <div className="absolute inset-0 grid place-items-center">
-      <img src={poster} alt="PW One" className="h-full w-full object-cover" />
+      <img src={poster} alt={name} className="h-full w-full object-cover" />
       <p className="absolute bottom-6 rounded-sm bg-background px-4 py-2 text-sm">
         3D view is not available in this browser. You can still choose every option.
       </p>
@@ -152,7 +168,7 @@ export default function CarViewer({
         frameloop="demand"
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        camera={{ position: outsideView.position, fov: outsideView.fov, near: 0.1, far: 60 }}
+        camera={{ position: view.position, fov: view.fov, near: 0.1, far: 60 }}
         onCreated={({ gl }) => {
           // Neutral keeps paint colours true. The film-style curves shift them.
           gl.toneMapping = THREE.NeutralToneMapping;
@@ -162,7 +178,7 @@ export default function CarViewer({
         role="img"
       >
         <Suspense fallback={null}>
-          <CarModel
+          <Car
             build={build}
             doorsOpen={doorsOpen}
             lightsOn={lightsOn}
@@ -174,12 +190,16 @@ export default function CarViewer({
           {inside && (
             <>
               <ambientLight intensity={mode === "day" ? 1.6 : 0.5} />
-              <pointLight position={[0, 1.04, 0.55]} intensity={0.5} decay={1.6} />
+              <pointLight
+                position={[0, model.eye[1] + 0.12, model.eye[2] + 0.15]}
+                intensity={0.5}
+                decay={1.6}
+              />
             </>
           )}
           <Studio mode={mode} reflective={!compact} shadowKey={`${mode}-${bake}`} />
         </Suspense>
-        <CameraRig inside={inside} />
+        <CameraRig inside={inside} model={model} />
       </Canvas>
       <div
         aria-hidden={ready}

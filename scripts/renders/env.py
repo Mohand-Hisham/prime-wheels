@@ -58,7 +58,7 @@ def box(verts, faces, c, s, R=None, bev=0):
     )
 
 
-def meshobj(name, verts, faces, mat, M=None, bevel=0):
+def meshobj(name, verts, faces, mat, M=None, bevel=0, segments=2):
     me = D.meshes.new(name)
     me.from_pydata(verts, [], faces)
     me.materials.append(mat)
@@ -69,7 +69,7 @@ def meshobj(name, verts, faces, mat, M=None, bevel=0):
     if bevel:
         m = o.modifiers.new("b", "BEVEL")
         m.width = bevel
-        m.segments = 2
+        m.segments = segments
         m.limit_method = "NONE"
     return o
 
@@ -127,7 +127,8 @@ def pavers(ang, mat, joint, W=0.27, H=0.105, ext=13, gap=0.007):
                 box(v, f, (cx, y, -0.03 + rng.uniform(-0.0018, 0.0018)), (w - gap, H - gap, 0.06))
             x += w
     R = Matrix.Rotation(ang, 4, "Z")
-    meshobj("pavers", v, f, mat, R, bevel=0.004)
+    # There are thousands of these, so rounder edges would cost gigabytes and never show.
+    meshobj("pavers", v, f, mat, R, bevel=0.004, segments=1)
     g = 50
     meshobj(
         "joint",

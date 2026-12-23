@@ -1,8 +1,9 @@
 import type { Build } from "./build";
 import { resolveBuild } from "./build";
-import photos from "./photos.json";
+import { catalogOf, type Catalog } from "./catalog";
 import manifest from "./renders.json";
-import type { RenderScene, ViewId } from "./views";
+import type { RoofOption } from "./options";
+import { views, type RenderScene, type ViewId } from "./views";
 
 /**
  * How the photoreal pictures work
@@ -13,15 +14,14 @@ import type { RenderScene, ViewId } from "./views";
  * undoes the film curve, mixes the layers in linear light, and applies the curve again. The
  * result matches a direct render of that build, in any colour.
  *
- * scripts/renders holds the Blender scripts that produce the layers of the PW One. The real cars
- * use the same kind of layers, split out of a photograph by scripts/photos.
+ * scripts/renders holds the Blender scripts that produce the layers.
  */
 
 type Box = [x0: number, y0: number, x1: number, y1: number];
 /** `grey` lists the layers rendered with a darker grey than usual, to keep detail in the sun. */
 type ViewEntry = { layers: Record<string, Box>; grey?: Record<string, number> };
 
-const entries = { ...manifest, ...photos } as unknown as Record<string, ViewEntry>;
+const entries = manifest as unknown as Record<string, ViewEntry>;
 
 export const RENDER_WIDTH = 1600;
 export const RENDER_HEIGHT = 900;
@@ -57,7 +57,7 @@ export type Recipe = {
   paint: Rgb;
   /** Share of the second paint layer. Pearl paint sits halfway between solid and metallic. */
   blend: number;
-  roof: "body" | "black" | "carbon";
+  roof: RoofOption["surface"];
   caliper: Rgb;
   leather: Rgb;
   trim: Rgb;
@@ -80,14 +80,15 @@ function slotsFor(build: Build, available: Record<string, unknown>) {
   const { finish } = r.paint;
   const slots: Partial<Record<LayerSlot, string>> = {
     base: "base",
-    paint: { solid: "solid", metallic: "metallic", pearl: "solid", matte: "matte" }[finish],
+    // Inside, the paint only shows at the edges, so there is one paint layer for every finish.
+    paint: finish !== "pearl" && finish in available ? finish : "solid",
     paint2: finish === "pearl" ? "metallic" : undefined,
     paintBase: finish === "matte" ? "mattebase" : undefined,
     mask: "mask",
     wheel: `${r.wheel.design}-${r.wheelFinish.id}`,
     caliper: `${r.wheel.design}-caliper`,
-    caliperBase: `${r.wheel.design}-${r.wheel.design === "std" ? "standard" : "silver"}`,
-    roof: r.roof?.surface === "carbon" ? "carbon" : undefined,
+    caliperBase: `${r.wheel.design}-silver`,
+    roof: r.roof?.surface,
     leather: "leather",
     trim: "trim",
     privacy: r.glass?.id === "privacy" ? "privacy" : undefined,
@@ -121,20 +122,26 @@ function coloursOf(build: Build, view: ViewId) {
   };
 }
 
+const folderOf = ({ carId, concept }: Catalog, scene: RenderScene, view: ViewId) =>
+  concept ? `${scene}/${view}` : `cars/${carId}/${scene}/${view}`;
+
+/** Whether a car has been rendered by night or in the studio, from every side. */
+export const hasScene = (catalog: Catalog, scene: RenderScene) =>
+  views.every((v) => (v.inside && scene !== "day") || folderOf(catalog, scene, v.id) in entries);
+
 /** Everything the compositor needs to draw a build. `small` reads the preview-size atlas. */
 export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small = false): Recipe {
-  const photo = resolveBuild(build).catalog.source === "photo";
-  const folder = photo ? `cars/${build.car}/${view}` : `${scene}/${view}`;
+  const folder = folderOf(catalogOf(build.car), scene, view);
   const entry = entries[folder];
   if (!entry) throw new Error(`No renders for ${folder}`);
   const names = Object.keys(entry.layers);
-  const hasMask = photo || ("base" in entry.layers && "blade-silver" in entry.layers);
+  const hasMask = ["carbon", "white", "blade-silver", "std-black"].some((n) => n in entry.layers);
   const layers: Recipe["layers"] = {};
 
   for (const [slot, name] of slotsFor(build, entry.layers)) {
     const isMask = name === "mask";
     const grey = entry.grey?.[name];
-    if (isMask && !entry.layers.carbon && !hasMask) continue;
+    if (isMask && !hasMask) continue;
     if (small) {
       const rows = names.length + 1;
       const row = isMask ? names.length : names.indexOf(name);

@@ -112,13 +112,13 @@ def masks(car):
     return a
 
 
-def project_box():
+def project_box(car):
     from bpy_extras.object_utils import world_to_camera_view as wc
 
     sc = bpy.context.scene
     xs = []
     ys = []
-    for n in (
+    for n in [o.name for o in car.get("painted", [])] or (
         "BodyHood",
         "BodyRearPanelsColor1",
         "BodyDoorLColor1",
@@ -131,7 +131,7 @@ def project_box():
     ):
         o = D.objects[n]
         me = o.data
-        for i in range(0, len(me.vertices), 3):
+        for i in range(0, len(me.vertices), 3 if len(me.vertices) < 9000 else 17):
             p = wc(sc, sc.camera, o.matrix_world @ me.vertices[i].co)
             if p.z > 0:
                 xs.append(p.x * W)
@@ -146,27 +146,43 @@ FIN = {
 }
 
 
-def job(scene, view, spp=26, thr=0.06, test=False):
+def handles(car):
+    """The PW One keeps leather, weave and brakes in one material each. Real cars bring their own."""
+    M = car["M"]
+
+    def grey(name):
+        return lambda v: setp(bsdf(M[name]), color=(v, v, v))
+
+    return car.get("set") or {
+        "leather": grey("Interior 3 Carmine"),
+        "trim": grey("Interior 2"),
+        "caliper": grey("Brake"),
+    }
+
+
+def job(scene, view, car_id="pw-one", spp=26, thr=0.06, test=False):
     t0 = time.time()
-    d = OUT + scene + "/" + view + "/"
+    real = car_id != "pw-one"
+    d = OUT + (f"cars/{car_id}/" if real else "") + scene + "/" + view + "/"
+    if real:
+        # There are many real cars, so they get fewer samples and leave the cleaning to the denoiser.
+        spp, thr = 16, 0.1
     os.makedirs(d, exist_ok=True)
-    inside = view in ("driver", "cabin")
+    inside = view in ("driver", "cabin") or (real and view in INSIDE)
     ev = EV.get(view, {"day": 0.2, "night": 0.25, "studio": 0}[scene])
     grey = UPHOLSTERY.get(view, P)
     shiny = METALLIC.get(scene, P)
     if os.path.exists(d + "meta.json") and not test:
         return
-    car = build(scene, view)
+    car = build(scene, view, car_id)
     setup(W, H, spp, thr)
     M = car["M"]
     pb = bsdf(car["paint"])
     SOL = dict(spec=0, metal=0, rough=0.45, coat=1, coatr=0.02)
     MET = dict(spec=0, metal=0.85, rough=0.38, coat=1, coatr=0.02)
     MAT = dict(spec=0.5, metal=0.35, rough=0.55, coat=0.15, coatr=0.55)
-    leather = bsdf(M["Interior 3 Carmine"])
-    weave = bsdf(M["Interior 2"])
-    cal = bsdf(M["Brake"])
-    rim = bsdf(M["Rim1"])
+    put = handles(car)
+    rim = car.get("rim") or bsdf(M["Rim1"])
 
     def paint(v, f, flake=0.12):
         setp(pb, color=(v, v, v), **f)
@@ -175,9 +191,11 @@ def job(scene, view, spp=26, thr=0.06, test=False):
     for o in car["roof"]:
         for s in o.material_slots:
             s.material = car["paint"]
-    setp(leather, color=(0, 0, 0))
-    setp(weave, color=(0, 0, 0))
-    setp(cal, color=(0, 0, 0))
+    put["leather"](0)
+    put["trim"](0)
+    put["caliper"](0)
+    if real:
+        setp(rim, **FIN["silver"])
     paint(0, SOL, 0)
     meta = {"layers": {}}
     L = {}
@@ -221,7 +239,7 @@ def job(scene, view, spp=26, thr=0.06, test=False):
         enc(c, ev).save(d + name + ".webp", quality=86, method=6)
 
     if not inside:
-        x0, y0, x1, y1 = project_box()
+        x0, y0, x1, y1 = project_box(car)
         p = 56
 
         def r(v):
@@ -234,7 +252,7 @@ def job(scene, view, spp=26, thr=0.06, test=False):
             H if y1 + p > H - 8 else r(y1 + p) + 4,
         )
         # The denoiser copes well with the smooth paint layers, so they need fewer samples.
-        bpy.context.scene.cycles.samples = 18
+        bpy.context.scene.cycles.samples = 12 if real else 18
         paint(P, SOL, 0)
         go("solid", cr)
         feather("solid")
@@ -246,56 +264,75 @@ def job(scene, view, spp=26, thr=0.06, test=False):
             setp(pb, color=c)
             a = go("direct", cr)
             return L, m, ev
-        paint(P, MAT, 0.05)
-        go("matte", cr)
-        feather("matte")
-        paint(0, MAT, 0.05)
-        go("mattebase", cr)
-        feather("mattebase")
+        if not real:
+            paint(P, MAT, 0.05)
+            go("matte", cr)
+            feather("matte")
+            paint(0, MAT, 0.05)
+            go("mattebase", cr)
+            feather("mattebase")
         paint(0, SOL, 0)
-        bpy.context.scene.cycles.samples = spp
+        bpy.context.scene.cycles.samples = 10 if real else spp
         rm = bbox(m[..., 1], 6)
         gm = bbox(m[..., 2], 6)
         wm = bbox(m[..., 0], 6)
         if view == "seats":
             wm = gm = None
         if rm:
+            choice = car["spec"]["roof_choice"] if real else "carbon"
             for o in car["roof"]:
                 for s in o.material_slots:
-                    s.material = car["carbon"]
-            go("carbon", rm)
+                    s.material = car["carbon"] if choice == "carbon" else car["white"]
+            go(choice, rm)
             for o in car["roof"]:
                 for s in o.material_slots:
                     s.material = car["paint"]
         if gm:
-            setp(leather, color=(P, P, P))
+            put["leather"](P)
             go("leather", gm)
-            setp(leather, color=(0, 0, 0))
+            put["leather"](0)
             tv = tuple(car["tint"].default_value)
             car["tint"].default_value = (0.03, 0.034, 0.036, 1)
             go("privacy", gm)
             car["tint"].default_value = tv
-        if wm:
-            for de in ("blade", "aero", "mesh"):
+        if wm and real:
+            # The base picture already has the silver wheels.
+            for f in ("black", "bronze"):
+                setp(rim, **FIN[f])
+                go(f"std-{f}", wm)
+            setp(rim, **FIN["silver"])
+            if car["calipers"]:
+                put["caliper"](P)
+                go("std-caliper", wm)
+                put["caliper"](0)
+        elif wm:
+            for de in car["wheels"]:
                 set_wheel(car, de)
                 for f in ("black", "bronze", "silver"):
                     setp(rim, **FIN[f])
                     go(f"{de}-{f}", wm)
-                setp(cal, color=(P, P, P))
+                put["caliper"](P)
                 go(f"{de}-caliper", wm)
-                setp(cal, color=(0, 0, 0))
-            set_wheel(car, "blade")
+                put["caliper"](0)
+            set_wheel(car, next(iter(car["wheels"])))
         Image.fromarray((m * 255 + 0.5).astype(np.uint8)).save(
             d + "mask.webp", lossless=True, method=6
         )
+    if real and inside:
+        # The bonnet through the windscreen, and bare metal around the doors of the older cars.
+        bpy.context.scene.cycles.samples = 12
+        paint(P, SOL, 0)
+        go("solid")
+        paint(0, SOL, 0)
     if view in INSIDE:
         lr = None if inside else (cr if view != "seats" else None)
-        setp(leather, color=(grey, grey, grey))
+        put["leather"](grey)
         go("leather", lr)
-        setp(leather, color=(0, 0, 0))
-        setp(weave, color=(grey, grey, grey))
-        go("trim", lr)
-        setp(weave, color=(0, 0, 0))
+        put["leather"](0)
+        if not real or car["spec"].get("trims"):
+            put["trim"](grey)
+            go("trim", lr)
+            put["trim"](0)
     # small atlas with every layer, for the strip of previews
     names = list(meta["layers"])
     tw, th = 240, 135
@@ -321,5 +358,6 @@ def job(scene, view, spp=26, thr=0.06, test=False):
 
 
 if __name__ == "__main__":
+    # scene:view for the PW One, scene:view:car for the others
     for j in sys.argv[1:]:
         job(*j.split(":"))

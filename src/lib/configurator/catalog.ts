@@ -14,12 +14,12 @@ import { realCars } from "@/lib/configurator/real-cars";
 /** Everything a buyer can choose on one car. An empty list means the car has no such choice. */
 export type Catalog = {
   carId: string;
-  /** "PW One", "Porsche 911 GT3". */
+  /** "PW One", "Audi RS7 Sportback". */
   name: string;
   year: number;
   basePrice: number;
-  /** Rendered from a 3D model, or made from a photograph of the real car. */
-  source: "render" | "photo";
+  /** Our own design rather than a real car. */
+  concept: boolean;
   drivetrains: Drivetrain[];
   batteries: Battery[];
   paints: Paint[];
@@ -43,7 +43,7 @@ const pwOne: Catalog = {
   name: "PW One",
   year: 2027,
   basePrice: pw.BASE_PRICE,
-  source: "render",
+  concept: true,
   drivetrains: pw.drivetrains,
   batteries: pw.batteries,
   paints: pw.paints,
@@ -66,6 +66,6 @@ export const catalogs: Record<string, Catalog> = Object.fromEntries(
 
 /** The standard car, front three-quarter, as a plain picture. */
 export const posterOf = (catalog: Catalog) =>
-  catalog.source === "photo" ? `/renders/cars/${catalog.carId}/poster.jpg` : pwOnePoster;
+  catalog.concept ? pwOnePoster : `/renders/cars/${catalog.carId}/poster.jpg`;
 
 export const catalogOf = (carId: string): Catalog => catalogs[carId] ?? pwOne;

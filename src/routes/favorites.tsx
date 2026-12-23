@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { cars } from "@/lib/cars";
+import { getCar } from "@/lib/cars";
 import { useStore } from "@/lib/store";
 import { CarCard } from "@/components/CarCard";
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/favorites")({
 
 function FavoritesPage() {
   const { favorites } = useStore();
-  const items = favorites.map((id) => cars.find((c) => c.id === id)!).filter(Boolean);
+  const items = favorites.map((id) => getCar(id)!).filter(Boolean);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">

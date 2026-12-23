@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { cars, formatPrice, fullName, type Car } from "@/lib/cars";
+import { cars, formatPrice, fullName, getCar, type Car } from "@/lib/cars";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -18,14 +18,10 @@ export const Route = createFileRoute("/compare")({
 });
 
 function ComparePage() {
-  const [selected, setSelected] = useState<string[]>([
-    "porsche-911-gt3",
-    "mercedes-amg-gt-r",
-    "tesla-model-3",
-  ]);
+  const [selected, setSelected] = useState<string[]>(["audi-rs7", "nissan-gt-r", "volvo-s90"]);
   const [picking, setPicking] = useState(false);
 
-  const list = selected.map((id) => cars.find((c) => c.id === id)!).filter(Boolean) as Car[];
+  const list = selected.map((id) => getCar(id)!).filter(Boolean) as Car[];
   const columns = gridColumns(list.length);
   const remove = (id: string) => setSelected((s) => s.filter((x) => x !== id));
   const add = (id: string) => {

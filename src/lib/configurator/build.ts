@@ -65,7 +65,7 @@ export function parseBuild(input: unknown): Build {
   return build;
 }
 
-/** Whether URL params name a car, or are an older link to a PW One build. */
+/** Whether saved data or URL params name a car we know, or are an older PW One build. */
 export const namesCar = (raw: Record<string, unknown>) =>
   (typeof raw.car === "string" && Object.hasOwn(catalogs, raw.car)) ||
   (raw.car === undefined && [...singleKeys, "extras"].some((k) => k in raw));
@@ -105,7 +105,7 @@ export function resolveBuild(build: Build) {
 /** What to call the car: "PW One S", "BMW M5 Competition", "Porsche 911 GT3". */
 export function buildName(build: Build) {
   const { catalog, drivetrain } = resolveBuild(build);
-  return catalog.source === "render" ? drivetrain.name : catalog.name;
+  return catalog.concept ? drivetrain.name : catalog.name;
 }
 
 export type PriceLine = {
@@ -120,15 +120,15 @@ export type SectionId = "model" | "paint" | "roof" | "wheels" | "interior" | "ex
 
 export function priceLines(build: Build): PriceLine[] {
   const r = resolveBuild(build);
-  const photo = r.catalog.source === "photo";
+  const { concept } = r.catalog;
   const lines: (PriceLine | false | undefined)[] = [
     {
       section: "model",
       label: "Model",
-      value: photo ? r.catalog.name : r.drivetrain.name,
-      price: r.catalog.basePrice + (photo ? 0 : r.drivetrain.price),
+      value: concept ? r.drivetrain.name : r.catalog.name,
+      price: r.catalog.basePrice + (concept ? r.drivetrain.price : 0),
     },
-    photo && {
+    !concept && {
       section: "model",
       label: "Version",
       value: r.drivetrain.name,
@@ -163,13 +163,13 @@ export function priceLines(build: Build): PriceLine[] {
     },
     r.seat && {
       section: "interior",
-      label: photo ? "Interior" : "Leather",
+      label: concept ? "Leather" : "Upholstery",
       value: r.seat.name,
       price: r.seat.price,
     },
     r.trim && {
       section: "interior",
-      label: "Seat centres",
+      label: concept ? "Seat centres" : "Trim",
       value: r.trim.name,
       price: r.trim.price,
     },

@@ -13,27 +13,16 @@ export type Update = (patch: Partial<Build>, section: SectionId) => void;
 type Props = { build: Build; update: Update };
 
 /** The first view is where a change in this card shows best. The others will do as well. */
-const sectionViews: Record<Catalog["source"], Record<SectionId, ViewId[]>> = {
-  render: {
-    model: ["front", "side", "rear", "top", "nose", "tail"],
-    paint: ["front", "side", "rear", "top", "nose", "tail", "wheel"],
-    roof: ["top", "side"],
-    wheels: ["wheel", "side"],
-    interior: ["seats", "driver", "cabin"],
-    extras: [],
-  },
-  photo: {
-    model: [],
-    paint: ["front", "nose", "wheel", "side"],
-    roof: ["side", "front"],
-    wheels: ["wheel"],
-    interior: [],
-    extras: [],
-  },
+const sectionViews: Record<SectionId, ViewId[]> = {
+  model: ["front", "side", "rear", "top", "nose", "tail"],
+  paint: ["front", "side", "rear", "top", "nose", "tail", "wheel"],
+  roof: ["top", "side"],
+  wheels: ["wheel", "side"],
+  interior: ["seats", "driver", "cabin"],
+  extras: [],
 };
 
-export const viewsFor = (section: SectionId, build: Build) =>
-  sectionViews[catalogOf(build.car).source][section];
+export const viewsFor = (section: SectionId) => sectionViews[section];
 
 /** Where the front wheel sits in the studio close-up, for the pictures of the wheel designs. */
 const WHEEL_CROP: [number, number, number, number] = [0.29, 0.1, 0.43, 0.78];
@@ -83,11 +72,10 @@ export function OptionCards({ build, update }: Props) {
 }
 
 function ModelCard({ build, update }: Props) {
-  const { source, drivetrains, batteries } = catalogOf(build.car);
-  const photo = source === "photo";
+  const { concept, drivetrains, batteries } = catalogOf(build.car);
   return (
-    <Card id="model" title={photo ? "Version and engine" : "Drivetrain and battery"}>
-      <Group title={photo ? "Version" : "Model"}>
+    <Card id="model" title={concept ? "Drivetrain and battery" : "Version and engine"}>
+      <Group title={concept ? "Model" : "Version"}>
         <CardList
           name="drivetrain"
           options={drivetrains.map((d) => ({
@@ -148,7 +136,7 @@ function WheelsCard({ build, update }: Props) {
   const r = resolveBuild(build);
   return (
     <Card id="wheels" title="Wheels">
-      {r.catalog.source === "photo" ? (
+      {r.catalog.wheels.length === 1 ? (
         <p className="mt-2 text-[0.9375rem] text-muted-foreground">{r.wheel.name}</p>
       ) : (
         <Group title="Design">
@@ -190,7 +178,7 @@ function WheelsCard({ build, update }: Props) {
             onSelect={(caliper) => update({ caliper }, "wheels")}
           />
         </Group>
-      )}{" "}
+      )}
     </Card>
   );
 }
@@ -201,7 +189,7 @@ function RoofCard({ build, update }: Props) {
   return (
     <Card id="roof" title={roof ? "Roof and glass" : "Glass"}>
       {roof && (
-        <Group title={catalog.source === "photo" ? "Roof" : "Roof and bonnet insert"}>
+        <Group title={catalog.concept ? "Roof and bonnet insert" : "Roof"}>
           <CardList
             name="roof"
             options={catalog.roofs}
@@ -211,11 +199,7 @@ function RoofCard({ build, update }: Props) {
         </Group>
       )}
       {glass && (
-        <Group
-          title={catalog.source === "photo" ? "Side windows" : "Glass"}
-          price={glass.price}
-          value={glass.name}
-        >
+        <Group title="Glass" price={glass.price} value={glass.name}>
           <SwatchRow
             name="glass"
             kind="glass"
@@ -231,11 +215,11 @@ function RoofCard({ build, update }: Props) {
 
 function InteriorCard({ build, update }: Props) {
   const { catalog, seat, trim } = resolveBuild(build);
-  const photo = catalog.source === "photo";
+  const { concept } = catalog;
   return (
     <Card id="interior" title="Interior colours and material">
       {seat && (
-        <Group title={photo ? "Seats and trim" : "Leather"} price={seat.price} value={seat.name}>
+        <Group title={concept ? "Leather" : "Upholstery"} price={seat.price} value={seat.name}>
           <SwatchRow
             name="seat"
             kind="leather"
@@ -244,14 +228,14 @@ function InteriorCard({ build, update }: Props) {
             onSelect={(id) => update({ seat: id }, "interior")}
           />
           <p className="mt-3 text-sm text-muted-foreground">
-            {photo
-              ? "Added to your order. The pictures show the outside of the car."
-              : "Seat sides, dashboard, door panels and steering wheel."}
+            {concept
+              ? "Seat sides, dashboard, door panels and steering wheel."
+              : "Seats and the parts of the cabin that match them."}
           </p>
         </Group>
       )}
       {trim && (
-        <Group title="Seat centres" price={trim.price} value={trim.name}>
+        <Group title={concept ? "Seat centres" : "Trim"} price={trim.price} value={trim.name}>
           <SwatchRow
             name="trim"
             kind="trim"
@@ -323,7 +307,7 @@ function single(
 }
 
 const searchable = (c: Catalog): Entry[] => [
-  ...single("drivetrain", c.source === "photo" ? "Version" : "Drivetrain", "model", c.drivetrains),
+  ...single("drivetrain", c.concept ? "Drivetrain" : "Version", "model", c.drivetrains),
   ...single("battery", "Battery", "model", c.batteries),
   ...single(
     "paint",
@@ -336,8 +320,8 @@ const searchable = (c: Catalog): Entry[] => [
   ...single("caliper", "Brake calipers", "wheels", c.calipers),
   ...single("roof", "Roof", "roof", c.roofs),
   ...single("glass", "Glass", "roof", c.glass),
-  ...single("seat", c.source === "photo" ? "Interior" : "Leather", "interior", c.seats),
-  ...single("trim", "Seat centres", "interior", c.trims),
+  ...single("seat", c.concept ? "Leather" : "Upholstery", "interior", c.seats),
+  ...single("trim", c.concept ? "Seat centres" : "Trim", "interior", c.trims),
   ...c.extras.map((e): Entry => ({
     key: e.id,
     category: e.group,

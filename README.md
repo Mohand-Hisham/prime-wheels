@@ -9,8 +9,8 @@ A responsive web storefront for modern performance and luxury cars. Visitors can
 ## Features
 
 - **Car configurator:** build any car in the shop. Pick its paint, wheel colour, brake calipers, roof, glass, interior, version and extras, and the picture, price and technical data follow every choice. Compare with the standard car, look closer, search the options, save builds, share them by link and put several in the cart.
-  - The nine real cars are photographs, split into layers so the paint and parts can change while the light and reflections stay real.
-  - The PW One is our own concept, rendered from ten angles by day, at night and in a studio. It also has a live 3D view with opening doors.
+  - Seven real cars, from a 1964 Mini Cooper S to an Audi RS 7. Each one is a full 3D model, rendered from ten angles outside and inside.
+  - A live 3D view to walk around the car, sit in the driver's seat and switch on the lights.
 - **Catalog and search:** browse all models and filter by brand, segment and price, with keyword search.
 - **Sorting:** order results by price or power.
 - **Car detail pages:** headline specs (power, torque, 0-60 time, top speed), description and price for each model.
@@ -22,18 +22,18 @@ A responsive web storefront for modern performance and luxury cars. Visitors can
 
 ## How it is built
 
-| Area       | Technology                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| Framework  | React 19 with TanStack Start (server-side rendering)                                                              |
-| Routing    | TanStack Router, file-based routes in `src/routes`                                                                |
-| Language   | TypeScript                                                                                                        |
-| Styling    | Tailwind CSS v4, shadcn/ui components on Radix UI                                                                 |
-| Pictures   | Photo layers (`scripts/photos`) and Blender Cycles renders (`scripts/renders`), mixed in the browser with WebGL 2 |
-| 3D         | three.js with React Three Fiber and drei, loaded only when the 360° view opens                                    |
-| Data       | Typed local dataset in `src/lib/cars.ts`                                                                          |
-| State      | React Context store with `localStorage` persistence (`src/lib/store.tsx`)                                         |
-| Build tool | Vite 7                                                                                                            |
-| Hosting    | Cloudflare Workers (`wrangler.jsonc`)                                                                             |
+| Area       | Technology                                                                          |
+| ---------- | ----------------------------------------------------------------------------------- |
+| Framework  | React 19 with TanStack Start (server-side rendering)                                |
+| Routing    | TanStack Router, file-based routes in `src/routes`                                  |
+| Language   | TypeScript                                                                          |
+| Styling    | Tailwind CSS v4, shadcn/ui components on Radix UI                                   |
+| Pictures   | Blender Cycles render layers (`scripts/renders`), mixed in the browser with WebGL 2 |
+| 3D         | three.js with React Three Fiber and drei, loaded only when the 360° view opens      |
+| Data       | Typed local dataset in `src/lib/cars.ts`                                            |
+| State      | React Context store with `localStorage` persistence (`src/lib/store.tsx`)           |
+| Build tool | Vite 7                                                                              |
+| Hosting    | Cloudflare Workers (`wrangler.jsonc`)                                               |
 
 ## Project structure
 
@@ -45,8 +45,7 @@ src/
     configurator/   What each car offers (catalog.ts, real-cars.ts, options.ts), price and spec rules (build.ts), render layers (renders.ts)
   routes/       index, browse, cars.$carId, configure, compare, favorites, checkout, account, support
   server.ts     SSR entry with a branded error page
-scripts/photos/   Scripts that split the photos of the real cars into layers
-scripts/renders/  Blender scripts that produce the pictures of the PW One
+scripts/renders/  Blender scripts that produce the pictures
 ```
 
 ## Run it locally
@@ -62,9 +61,9 @@ Build for production with `npm run build`, and preview the build with `npm run p
 
 ## Credits
 
-- 3D car adapted from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick, Darmstadt Graphics Group, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes are listed in `public/models/CREDITS.md`.
+- 3D cars by [Pisano Industries](https://sketchfab.com/3d-models/54001647c1084605aad7525370d93bb8), [jpo1703](https://sketchfab.com/3d-models/de954b33bc8e4552903f98941ae41be2), [lazercar](https://sketchfab.com/3d-models/9462b07c10244fd4a28d86846dc9e3a9), [PolyTigr](https://sketchfab.com/3d-models/c8cd27c3c8cf4e2d86da031f1e98f8c8), [Peter_D](https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04), [Alex Murias](https://sketchfab.com/3d-models/814cf3f8cfd64594b1c4f96e873c3cef), [kowalski_30](https://sketchfab.com/3d-models/f4eaecb588254bfabf295fedfdf01775), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Models and changes are listed in `public/models/CREDITS.md`.
 - Sky lighting in the renders from [Poly Haven](https://polyhaven.com/hdris) (CC0).
-- Car photos from [Unsplash](https://unsplash.com/license). PrimeWheels is not affiliated with any of the brands shown. Option prices are examples.
+- Home page photo from [Unsplash](https://unsplash.com/license). PrimeWheels is not affiliated with any of the brands shown. Option prices are examples.
 
 ## Author
 

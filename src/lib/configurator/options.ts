@@ -21,7 +21,7 @@ export type Wheel = {
   id: string;
   name: string;
   detail: string;
-  /** "std" is the wheel in the photograph of a real car. */
+  /** "std" is the wheel a real car came with. */
   design: "blade" | "aero" | "mesh" | "std";
   price: number;
   rangeDelta: number;
@@ -33,7 +33,7 @@ export type RoofOption = {
   id: string;
   name: string;
   detail: string;
-  surface: "body" | "black" | "carbon";
+  surface: "body" | "black" | "carbon" | "white";
   price: number;
   weightDelta: number;
 };

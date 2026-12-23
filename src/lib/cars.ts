@@ -1,12 +1,3 @@
-import gt3 from "@/assets/porsche-911-gt3.jpg";
-import spyder from "@/assets/porsche-718-spyder.jpg";
-import mclaren from "@/assets/mclaren-720s.jpg";
-import amg from "@/assets/mercedes-amg-gt-r.jpg";
-import m5 from "@/assets/bmw-m5.jpg";
-import rs7 from "@/assets/audi-rs7.jpg";
-import model3 from "@/assets/tesla-model-3.jpg";
-import xc60 from "@/assets/volvo-xc60.jpg";
-import camaro from "@/assets/chevrolet-camaro-ss.jpg";
 import pwOne from "@/assets/pw-one.jpg";
 import {
   BASE_PRICE,
@@ -15,7 +6,7 @@ import {
   drivetrains,
 } from "@/lib/configurator/options";
 
-export const categories = ["Coupe", "Sedan", "SUV", "Convertible"] as const;
+export const categories = ["Sedan", "Coupe", "Hatchback"] as const;
 export type Category = (typeof categories)[number];
 
 export type Car = {
@@ -39,74 +30,10 @@ export type Car = {
   concept?: boolean;
 };
 
+/** The standard car in the courtyard, drawn by the same renderer as the build page. */
+const posterFor = (id: string) => `/renders/cars/${id}/poster.jpg`;
+
 export const cars: Car[] = [
-  {
-    id: "porsche-911-gt3",
-    name: "911 GT3",
-    tagline: "Naturally aspirated, 9,000 rpm",
-    brand: "Porsche",
-    category: "Coupe",
-    powertrain: "Petrol",
-    year: 2018,
-    price: 143600,
-    image: gt3,
-    specs: { hp: 500, torque: 339, zeroSixty: 3.2, topSpeed: 197 },
-    description:
-      "A 4.0-litre flat-six behind the rear axle and a chassis taken almost directly from the race programme. One of the purest road cars Porsche makes.",
-    highlights: [
-      "4.0-litre flat-six",
-      "Rear-wheel drive",
-      "Rear-axle steering",
-      "Fixed rear wing",
-      "Seven-speed PDK",
-      "Track-ready suspension",
-    ],
-  },
-  {
-    id: "bmw-m5",
-    name: "M5",
-    tagline: "A family sedan with 600 hp",
-    brand: "BMW",
-    category: "Sedan",
-    powertrain: "Petrol",
-    year: 2018,
-    price: 102600,
-    image: m5,
-    specs: { hp: 600, torque: 553, zeroSixty: 3.2, topSpeed: 155 },
-    description:
-      "Four doors, a full-size boot and a twin-turbo V8. All-wheel drive for grip, with a rear-drive mode for when you want none of it.",
-    highlights: [
-      "4.4-litre twin-turbo V8",
-      "Switchable all-wheel drive",
-      "Eight-speed automatic",
-      "Adaptive suspension",
-      "Carbon-fibre roof",
-      "Seats five",
-    ],
-  },
-  {
-    id: "tesla-model-3",
-    name: "Model 3 Long Range",
-    tagline: "322 miles on a charge",
-    brand: "Tesla",
-    category: "Sedan",
-    powertrain: "Electric",
-    year: 2020,
-    price: 46990,
-    image: model3,
-    specs: { hp: 425, torque: 376, zeroSixty: 4.4, topSpeed: 145 },
-    range: 322,
-    description:
-      "The electric sedan that made the case for everyone else. Dual motors, a single central screen and enough range for a long weekend.",
-    highlights: [
-      "Dual-motor all-wheel drive",
-      "322-mile EPA range",
-      "Glass roof",
-      "15-inch centre screen",
-      "Over-the-air updates",
-      "Front and rear storage",
-    ],
-  },
   {
     id: "audi-rs7",
     name: "RS 7 Sportback",
@@ -116,7 +43,7 @@ export const cars: Car[] = [
     powertrain: "Petrol",
     year: 2021,
     price: 114000,
-    image: rs7,
+    image: posterFor("audi-rs7"),
     specs: { hp: 591, torque: 590, zeroSixty: 3.5, topSpeed: 155 },
     description:
       "A long, low five-door with a twin-turbo V8 and quattro all-wheel drive. Comfortable all day, and very fast when the road clears.",
@@ -130,155 +57,181 @@ export const cars: Car[] = [
     ],
   },
   {
-    id: "mercedes-amg-gt-r",
-    name: "GT R",
-    tagline: "Long bonnet, short temper",
-    brand: "Mercedes-AMG",
+    id: "pagani-zonda",
+    name: "Zonda C12",
+    tagline: "Where Pagani began",
+    brand: "Pagani",
     category: "Coupe",
     powertrain: "Petrol",
-    year: 2020,
-    price: 162900,
-    image: amg,
-    specs: { hp: 577, torque: 516, zeroSixty: 3.5, topSpeed: 198 },
+    year: 1999,
+    price: 280000,
+    image: posterFor("pagani-zonda"),
+    specs: { hp: 394, torque: 420, zeroSixty: 4.2, topSpeed: 185 },
     description:
-      "The engine sits behind the front axle and the driver sits almost on the rear one. Active aerodynamics and nine-stage traction control do the rest.",
+      "The first Pagani. A carbon-fibre tub, an AMG V12 in the middle and four exhaust pipes in a ring at the back. Only five were made with the 6.0-litre engine.",
     highlights: [
-      "4.0-litre twin-turbo V8",
+      "6.0-litre AMG V12",
+      "Carbon-fibre structure",
       "Rear-wheel drive",
-      "Active aerodynamics",
-      "Nine-stage traction control",
-      "Rear-axle steering",
-      "Seven-speed dual-clutch",
+      "Six-speed manual",
+      "Quad centre exhaust",
+      "Seats two",
     ],
+    badge: "Rare",
   },
   {
-    id: "volvo-xc60",
-    name: "XC60 T8 R-Design",
-    tagline: "The sensible one, with 400 hp",
+    id: "volvo-s90",
+    name: "S90 Recharge T8",
+    tagline: "Calm, quick and plugged in",
     brand: "Volvo",
-    category: "SUV",
+    category: "Sedan",
     powertrain: "Plug-in hybrid",
-    year: 2019,
-    price: 60550,
-    image: xc60,
-    specs: { hp: 400, torque: 472, zeroSixty: 4.9, topSpeed: 131 },
+    year: 2021,
+    price: 60050,
+    image: posterFor("volvo-s90"),
+    specs: { hp: 400, torque: 472, zeroSixty: 4.6, topSpeed: 112 },
     description:
-      "A calm Scandinavian family SUV that plugs in for short electric trips and still pulls hard when both power sources work together.",
+      "A long, quiet sedan that covers the daily drive on electricity and the weekend on petrol. The cabin is the reason to buy it: real wood, crystal gear selector and some of the best seats made.",
     highlights: [
-      "Turbo and supercharged petrol engine",
-      "Electric rear axle",
+      "400 hp plug-in hybrid",
+      "21 miles on electricity",
       "All-wheel drive",
-      "Plugs in at home",
-      "Panoramic roof",
+      "Crystal gear selector",
+      "Open-pore wood trim",
       "Seats five",
     ],
   },
   {
-    id: "porsche-718-spyder",
-    name: "718 Spyder",
-    tagline: "Roof down, revs up",
-    brand: "Porsche",
-    category: "Convertible",
-    powertrain: "Petrol",
-    year: 2020,
-    price: 96300,
-    image: spyder,
-    specs: { hp: 414, torque: 309, zeroSixty: 4.2, topSpeed: 187 },
-    description:
-      "Mid-engined, manual and open to the sky. The 4.0-litre flat-six has no turbo and no filter between you and the noise.",
-    highlights: [
-      "4.0-litre flat-six",
-      "Six-speed manual",
-      "Mid-engined",
-      "Lightweight fabric roof",
-      "Rear-wheel drive",
-      "Two seats",
-    ],
-  },
-  {
-    id: "mclaren-720s",
-    name: "720S",
-    tagline: "The fastest car we list",
-    brand: "McLaren",
+    id: "nissan-gt-r",
+    name: "GT-R Premium",
+    tagline: "The one they call Godzilla",
+    brand: "Nissan",
     category: "Coupe",
     powertrain: "Petrol",
-    year: 2018,
-    price: 284745,
-    image: mclaren,
-    specs: { hp: 710, torque: 568, zeroSixty: 2.8, topSpeed: 212 },
+    year: 2009,
+    price: 79090,
+    image: posterFor("nissan-gt-r"),
+    specs: { hp: 480, torque: 430, zeroSixty: 3.5, topSpeed: 193 },
     description:
-      "A carbon-fibre tub, doors that take part of the roof with them and 710 hp behind your head. Surprisingly easy to drive slowly.",
+      "A hand-built twin-turbo V6, clever all-wheel drive and a screen full of gauges. It embarrassed cars at three times the price when it arrived, and it still does.",
     highlights: [
-      "4.0-litre twin-turbo V8",
-      "Carbon-fibre structure",
-      "Dihedral doors",
-      "Active rear wing",
-      "Linked hydraulic suspension",
-      "Seven-speed dual-clutch",
-    ],
-  },
-  {
-    id: "chevrolet-camaro-ss",
-    name: "Camaro SS",
-    tagline: "V8 for under $40,000",
-    brand: "Chevrolet",
-    category: "Coupe",
-    powertrain: "Petrol",
-    year: 2018,
-    price: 37000,
-    image: camaro,
-    specs: { hp: 455, torque: 455, zeroSixty: 4.0, topSpeed: 165 },
-    description:
-      "A 6.2-litre V8 and rear-wheel drive, for the price of a well-equipped hatchback. The best value for power in our range.",
-    highlights: [
-      "6.2-litre V8",
-      "Rear-wheel drive",
-      "Brembo front brakes",
-      "Eight-speed automatic available",
-      "Driver mode selector",
+      "3.8-litre twin-turbo V6",
+      "Rear-mounted dual-clutch gearbox",
+      "All-wheel drive",
+      "Brembo brakes",
+      "Performance data screen",
       "Seats four",
     ],
-    badge: "Best value",
   },
   {
-    id: CONFIGURABLE_CAR_ID,
-    name: "PW One",
-    tagline: "Our own concept, built the way you want it",
-    brand: "PrimeWheels",
-    category: "Coupe",
-    powertrain: "Electric",
-    year: 2027,
-    price: BASE_PRICE,
-    image: pwOne,
-    specs: {
-      hp: drivetrains[0].hp,
-      torque: drivetrains[0].torque,
-      zeroSixty: drivetrains[0].zeroSixty,
-      topSpeed: drivetrains[0].topSpeed,
-    },
-    range: batteries[0].range,
+    id: "mercedes-e-class",
+    name: "E 350 4MATIC",
+    tagline: "The sensible choice, done properly",
+    brand: "Mercedes-Benz",
+    category: "Sedan",
+    powertrain: "Petrol",
+    year: 2014,
+    price: 54400,
+    image: posterFor("mercedes-e-class"),
+    specs: { hp: 302, torque: 273, zeroSixty: 6.6, topSpeed: 130 },
     description:
-      "A mid-size electric coupe concept. Choose the drivetrain, paint, wheels, brakes and interior in 3D, and watch the price and performance change with every choice.",
+      "The E-Class that will outlast most of the cars around it. A smooth V6, all-wheel drive and a cabin where every switch is where you expect it to be.",
     highlights: [
-      "13 paints in four finishes",
-      "Three wheel designs",
-      "Up to 871 hp",
-      "Up to 413 miles of range",
-      "Leather in six colours",
-      "Seven optional extras",
+      "3.5-litre V6",
+      "4MATIC all-wheel drive",
+      "Seven-speed automatic",
+      "LED headlights",
+      "Burl walnut trim",
+      "Seats five",
     ],
-    badge: "Concept",
-    concept: true,
+  },
+  {
+    id: "honda-e",
+    name: "e Advance",
+    tagline: "A small car with five screens",
+    brand: "Honda",
+    category: "Hatchback",
+    powertrain: "Electric",
+    year: 2021,
+    price: 41000,
+    image: posterFor("honda-e"),
+    specs: { hp: 152, torque: 232, zeroSixty: 8.3, topSpeed: 90 },
+    range: 131,
+    description:
+      "Round lights, cameras instead of door mirrors and a dashboard that is one long screen above a shelf of wood. It turns on a coin and makes every city street more fun.",
+    highlights: [
+      "Rear-wheel drive",
+      "131-mile WLTP range",
+      "Camera door mirrors",
+      "Full-width screens",
+      "Sofa-style cloth seats",
+      "Tight turning circle",
+    ],
+  },
+  {
+    id: "mini-cooper-s",
+    name: "Cooper S 1275",
+    tagline: "Won the Monte Carlo Rally, fits any space",
+    brand: "Mini",
+    category: "Hatchback",
+    powertrain: "Petrol",
+    year: 1964,
+    price: 45000,
+    image: posterFor("mini-cooper-s"),
+    specs: { hp: 76, torque: 79, zeroSixty: 11.2, topSpeed: 97 },
+    description:
+      "Three metres long, four seats and a rally trophy cabinet. The original Cooper S is slow on paper and quicker than you would believe on a narrow road.",
+    highlights: [
+      "1,275 cc A-series engine",
+      "Front-wheel drive",
+      "Four-speed manual",
+      "Front disc brakes",
+      "Chrome bumpers and grille",
+      "Seats four",
+    ],
+    badge: "Classic",
   },
 ];
+
+/** Our own concept. Not in the shop, but carts and links from before still lead to it. */
+const concept: Car = {
+  id: CONFIGURABLE_CAR_ID,
+  name: "PW One",
+  tagline: "Our own concept, built the way you want it",
+  brand: "PrimeWheels",
+  category: "Coupe",
+  powertrain: "Electric",
+  year: 2027,
+  price: BASE_PRICE,
+  image: pwOne,
+  specs: {
+    hp: drivetrains[0].hp,
+    torque: drivetrains[0].torque,
+    zeroSixty: drivetrains[0].zeroSixty,
+    topSpeed: drivetrains[0].topSpeed,
+  },
+  range: batteries[0].range,
+  description:
+    "A mid-size electric coupe concept. Choose the drivetrain, paint, wheels, brakes and interior in 3D, and watch the price and performance change with every choice.",
+  highlights: [
+    "13 paints in four finishes",
+    "Three wheel designs",
+    "Up to 871 hp",
+    "Up to 413 miles of range",
+    "Leather in six colours",
+    "Seven optional extras",
+  ],
+  badge: "Concept",
+  concept: true,
+};
 
 export const brands = [...new Set(cars.map((c) => c.brand))];
 
 export const maxCarPrice = 300_000;
 
-export const getCar = (id: string) => cars.find((c) => c.id === id);
+export const getCar = (id: string) => [...cars, concept].find((c) => c.id === id);
 
-/** "Porsche 911 GT3", but not "PrimeWheels PW One". */
+/** "Audi RS7", but not "PrimeWheels PW One". */
 export const fullName = (car: Car) => (car.concept ? car.name : `${car.brand} ${car.name}`);
 
 const usd = new Intl.NumberFormat("en-US", {

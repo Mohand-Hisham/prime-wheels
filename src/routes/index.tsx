@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
-import heroImage from "@/assets/porsche-911-gt3.jpg";
+import heroImage from "@/assets/audi-rs7.jpg";
 import { brands, cars, categories, formatPrice, getCar, maxCarPrice } from "@/lib/cars";
 import { CarCard } from "@/components/CarCard";
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Browse, compare and order modern cars from Porsche, BMW, Audi, Tesla and more, and build yours in the colours you want.",
+          "Browse, compare and order cars from Audi, Pagani, Volvo, Nissan, Mercedes-Benz and more, and build yours from every side.",
       },
     ],
   }),
@@ -20,12 +20,12 @@ export const Route = createFileRoute("/")({
 });
 
 const featured = [
-  "bmw-m5",
-  "tesla-model-3",
   "audi-rs7",
-  "mercedes-amg-gt-r",
-  "volvo-xc60",
-  "porsche-718-spyder",
+  "pagani-zonda",
+  "volvo-s90",
+  "nissan-gt-r",
+  "mercedes-e-class",
+  "honda-e",
 ]
   .map((id) => getCar(id)!)
   .filter(Boolean);
@@ -56,7 +56,7 @@ function Index() {
       <section className="relative">
         <img
           src={heroImage}
-          alt="White Porsche 911 GT3 parked below a snowy mountain ridge"
+          alt="White Audi RS 7 on a mountain road at sunset"
           width={1800}
           height={1200}
           fetchPriority="high"
@@ -133,8 +133,8 @@ function Index() {
           <div className="px-6 py-14 lg:py-20 lg:pl-16 xl:pl-28">
             <h2 className="text-4xl font-semibold md:text-5xl">Build it before you buy it</h2>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Every car here can be yours in another colour. Choose the paint, wheels, brakes, roof,
-              interior and extras, and see the car and the price change as you go.
+              Walk around it and sit inside. Choose the paint, wheels, brakes, leather and extras,
+              and see the car and the price change as you go.
             </p>
             <Link
               to="/configure"

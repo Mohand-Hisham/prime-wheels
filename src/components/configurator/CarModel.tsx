@@ -6,7 +6,7 @@ import { resolveBuild, type Build } from "@/lib/configurator/build";
 import { applyFinish, createCarMaterials, type CarMaterials } from "./materials";
 import { tyreGeometry, wheelGeometry } from "./wheels";
 
-export const MODEL_URL = "/models/pw-one.glb";
+const MODEL_URL = "/models/pw-one.glb";
 
 const STEER = 0.34;
 const DOOR_ANGLE = 1.02;
@@ -184,6 +184,7 @@ export function CarModel({
       body: car.materials.paint,
       black: car.materials.gloss,
       carbon: car.materials.carbon,
+      white: car.materials.paint,
     }[choice.roof.surface];
     for (const mesh of car.roofs) mesh.material = surface;
     settled.current = false;
@@ -288,5 +289,3 @@ export function CarModel({
     </>
   );
 }
-
-useGLTF.preload(MODEL_URL, false, true);

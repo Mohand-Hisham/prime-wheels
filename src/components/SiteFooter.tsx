@@ -1,5 +1,16 @@
 import { Link } from "@tanstack/react-router";
 
+/** Who made the 3D cars, and the model each of them made. Details in public/models/CREDITS.md. */
+const modellers = [
+  ["Pisano Industries", "54001647c1084605aad7525370d93bb8"],
+  ["jpo1703", "de954b33bc8e4552903f98941ae41be2"],
+  ["lazercar", "9462b07c10244fd4a28d86846dc9e3a9"],
+  ["PolyTigr", "c8cd27c3c8cf4e2d86da031f1e98f8c8"],
+  ["Peter_D", "119c5e10733142b197aa53b86f6aeb04"],
+  ["Alex Murias", "814cf3f8cfd64594b1c4f96e873c3cef"],
+  ["kowalski_30", "f4eaecb588254bfabf295fedfdf01775"],
+];
+
 export function SiteFooter() {
   return (
     <footer className="mt-28 bg-secondary">
@@ -31,21 +42,26 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl border-t border-border px-6 py-6 text-xs leading-relaxed text-muted-foreground">
         <p>
           © {new Date().getFullYear()} PrimeWheels. Portfolio project, not affiliated with any car
-          maker. Photos from Unsplash. 3D car adapted from{" "}
-          <a
-            href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept"
-            className="underline underline-offset-2 hover:text-foreground"
-          >
-            Car Concept
-          </a>{" "}
-          by Eric Chadwick, Darmstadt Graphics Group,{" "}
+          maker. 3D cars by{" "}
+          {modellers.map(([name, model], i) => (
+            <span key={model}>
+              {i > 0 && (i === modellers.length - 1 ? " and " : ", ")}
+              <a
+                href={`https://sketchfab.com/3d-models/${model}`}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {name}
+              </a>
+            </span>
+          ))}
+          , adapted under{" "}
           <a
             href="https://creativecommons.org/licenses/by/4.0/"
             className="underline underline-offset-2 hover:text-foreground"
           >
             CC BY 4.0
           </a>
-          .
+          . Home page photo from Unsplash.
         </p>
       </div>
     </footer>

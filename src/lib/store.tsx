@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getCar } from "@/lib/cars";
-import { parseBuild, totalPrice, type Build } from "@/lib/configurator/build";
+import { namesCar, parseBuild, totalPrice, type Build } from "@/lib/configurator/build";
 
 type State = {
   cart: string[]; // car ids
@@ -36,7 +36,7 @@ function restore(raw: string): State {
   // Before the other cars could be built there was a single build, in fields of its own.
   const old = saved.build ? [{ build: saved.build, image: saved.buildImage }] : [];
   for (const entry of [...old, ...Object.values(saved.builds ?? {})]) {
-    if (!entry?.build) continue;
+    if (!entry?.build || !namesCar(entry.build as Record<string, unknown>)) continue;
     const build = parseBuild(entry.build);
     builds[build.car] = { build, image: typeof entry.image === "string" ? entry.image : null };
   }

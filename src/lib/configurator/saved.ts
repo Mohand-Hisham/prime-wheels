@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { parseBuild, type Build } from "./build";
+import { namesCar, parseBuild, type Build } from "./build";
 
 const KEY = "primewheels.builds.v1";
 const LIMIT = 12;
@@ -12,6 +12,7 @@ function read(): SavedBuild[] {
     if (!Array.isArray(raw)) return [];
     return raw
       .filter((r) => r && typeof r.id === "string" && typeof r.savedAt === "number")
+      .filter((r) => r.build && namesCar(r.build))
       .map((r) => ({ id: r.id, savedAt: r.savedAt, build: parseBuild(r.build) }));
   } catch {
     return [];

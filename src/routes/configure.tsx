@@ -160,7 +160,7 @@ function Builder({ build }: { build: Build }) {
   );
 
   const update: Update = (patch, section) => {
-    const good = viewsFor(section, build);
+    const good = viewsFor(section);
     if (good.length && !good.includes(view)) setView(good[0]);
     void open({ ...build, ...patch });
   };
@@ -174,13 +174,7 @@ function Builder({ build }: { build: Build }) {
     setAdding(true);
     addBuildToCart(
       build,
-      await photograph(
-        build,
-        "front",
-        { scene: "courtyard", night: false },
-        780,
-        catalog.source === "render" ? CART_CROP : undefined,
-      ),
+      await photograph(build, "front", { scene: "courtyard", night: false }, 780, CART_CROP),
     );
     toast.success(`Your ${catalog.name} is in the cart`);
     void navigate({ to: "/checkout" });
@@ -343,8 +337,7 @@ function Builder({ build }: { build: Build }) {
                         <span className="block p-4">
                           <span className="block font-medium">{buildName(s.build)}</span>
                           <span className="block text-sm text-muted-foreground">
-                            {r.paint.name},{" "}
-                            {r.catalog.source === "photo" ? r.drivetrain.name : r.wheel.name}
+                            {r.paint.name}, {r.catalog.concept ? r.wheel.name : r.drivetrain.name}
                           </span>
                           <span className="mt-1 block text-sm tabular-nums">
                             {formatPrice(totalPrice(s.build))}

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trash2, Check } from "lucide-react";
 import { toast } from "sonner";
-import { cars, formatPrice, fullName } from "@/lib/cars";
+import { formatPrice, fullName, getCar } from "@/lib/cars";
 import { buildName, buildToParams, resolveBuild, type Build } from "@/lib/configurator/build";
 import { useStore } from "@/lib/store";
 
@@ -19,13 +19,13 @@ export const Route = createFileRoute("/checkout")({
 /** The choices that matter most, in one line. */
 function describe(build: Build) {
   const r = resolveBuild(build);
-  const photo = r.catalog.source === "photo";
+  const { concept } = r.catalog;
   return [
-    photo && r.drivetrain.name,
+    !concept && r.drivetrain.name,
     r.paint.name,
-    photo ? `${r.wheelFinish.name} wheels` : r.wheel.name,
-    r.roof?.id === "black" && photo && "Gloss black roof",
-    r.seat && (photo ? r.seat.name : `${r.seat.name} leather`),
+    concept ? r.wheel.name : `${r.wheelFinish.name} wheels`,
+    r.roof && !concept && `${r.roof.name} roof`,
+    r.seat && (concept ? `${r.seat.name} leather` : r.seat.name),
     r.battery?.name,
     ...r.extras.map((e) => e.name),
   ]
@@ -36,7 +36,7 @@ function describe(build: Build) {
 function CheckoutPage() {
   const { cart, removeFromCart, clearCart, cartPrice, builds } = useStore();
   const [placed, setPlaced] = useState(false);
-  const items = cart.map((id) => cars.find((c) => c.id === id)!).filter(Boolean);
+  const items = cart.map((id) => getCar(id)!).filter(Boolean);
   const subtotal = items.reduce((s, c) => s + cartPrice(c.id), 0);
   const fees = items.length ? 2400 : 0;
   const total = subtotal + fees;

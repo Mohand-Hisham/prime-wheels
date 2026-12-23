@@ -15,11 +15,12 @@ import {
 } from "lucide-react";
 import { defaultBuild, type Build } from "@/lib/configurator/build";
 import { catalogOf, posterOf } from "@/lib/configurator/catalog";
-import { recipeFor } from "@/lib/configurator/renders";
+import { modelOf } from "@/lib/configurator/models";
+import { hasScene, recipeFor } from "@/lib/configurator/renders";
 import {
   renderScene,
   scenes,
-  viewsOf,
+  views,
   type SceneId,
   type Setting,
   type ViewId,
@@ -40,15 +41,13 @@ type Props = {
   onSetting: (setting: Setting) => void;
 };
 
-const labelOf = (build: Build, view: ViewId) =>
-  viewsOf(catalogOf(build.car).source).find((v) => v.id === view)!.label;
+const labelOf = (view: ViewId) => views.find((v) => v.id === view)!.label;
 
 export function Stage({ build, view, onView, setting, onSetting }: Props) {
   const [mode, setMode] = useState<StageMode>("picture");
   const [adjusting, setAdjusting] = useState(false);
   const [large, setLarge] = useState(false);
-  const { source } = catalogOf(build.car);
-  const inside = !!viewsOf(source).find((v) => v.id === view)?.inside;
+  const inside = !!views.find((v) => v.id === view)?.inside;
 
   const pick = (next: ViewId) => {
     if (mode === "spin") setMode("picture");
@@ -79,17 +78,15 @@ export function Stage({ build, view, onView, setting, onSetting }: Props) {
               aria-label="Picture"
               className="flex items-center gap-0.5 rounded-lg bg-black/45 p-0.5 text-white backdrop-blur-md sm:p-1"
             >
-              {source === "render" && (
-                <Tool
-                  label="Adjust scene"
-                  active={adjusting && !inside && mode !== "spin"}
-                  disabled={inside || mode === "spin"}
-                  onClick={() => setAdjusting((v) => !v)}
-                  expanded={adjusting}
-                >
-                  <Images />
-                </Tool>
-              )}
+              <Tool
+                label="Adjust scene"
+                active={adjusting && !inside && mode !== "spin"}
+                disabled={inside || mode === "spin"}
+                onClick={() => setAdjusting((v) => !v)}
+                expanded={adjusting}
+              >
+                <Images />
+              </Tool>
               <Tool
                 label="Before/After"
                 active={mode === "compare"}
@@ -97,18 +94,16 @@ export function Stage({ build, view, onView, setting, onSetting }: Props) {
               >
                 <Columns2 />
               </Tool>
-              {source === "render" && (
-                <Tool
-                  label="360° view"
-                  active={mode === "spin"}
-                  onClick={() => {
-                    setAdjusting(false);
-                    setMode((m) => (m === "spin" ? "picture" : "spin"));
-                  }}
-                >
-                  <Rotate3d />
-                </Tool>
-              )}
+              <Tool
+                label="360° view"
+                active={mode === "spin"}
+                onClick={() => {
+                  setAdjusting(false);
+                  setMode((m) => (m === "spin" ? "picture" : "spin"));
+                }}
+              >
+                <Rotate3d />
+              </Tool>
               <span aria-hidden className="mx-1 h-5 w-px bg-white/35" />
               <Tool
                 label="Full screen"
@@ -216,7 +211,7 @@ function Picture({
         preview={small}
         width={1600}
         height={900}
-        label={`Your car, ${labelOf(build, view).toLowerCase()}`}
+        label={`Your car, ${labelOf(view).toLowerCase()}`}
         className="absolute inset-0"
       />
       {compare && (
@@ -289,9 +284,11 @@ function Spin({ build, night }: { build: Build; night: boolean }) {
         <Tool label={inside ? "Go outside" : "Sit inside"} onClick={() => setInside((v) => !v)}>
           <Rotate3d />
         </Tool>
-        <Tool label="Doors open" active={doorsOpen} onClick={() => setDoorsOpen((v) => !v)}>
-          <DoorOpen />
-        </Tool>
+        {modelOf(build.car).doors && (
+          <Tool label="Doors open" active={doorsOpen} onClick={() => setDoorsOpen((v) => !v)}>
+            <DoorOpen />
+          </Tool>
+        )}
         <Tool label="Lights on" active={lightsOn} onClick={() => setLightsOn((v) => !v)}>
           <Lightbulb />
         </Tool>
@@ -317,12 +314,15 @@ function ScenePicker({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const catalog = catalogOf(build.car);
+  const places = scenes.filter((s) => s.id !== "studio" || hasScene(catalog, "studio"));
+
   return (
     <div className="absolute bottom-full left-0 z-20 mb-2 flex w-max gap-7 rounded-xl bg-background p-4 text-foreground shadow-[0_12px_40px_-8px_rgb(0_0_0/0.35)]">
       <fieldset>
         <legend className="mb-2.5 text-sm font-semibold">Background</legend>
         <div className="flex gap-2.5">
-          {scenes.map((s) => (
+          {places.map((s) => (
             <label key={s.id} title={s.label} className="relative cursor-pointer">
               <input
                 type="radio"
@@ -348,7 +348,10 @@ function ScenePicker({
           ))}
         </div>
       </fieldset>
-      <fieldset disabled={setting.scene === "studio"} className="disabled:opacity-40">
+      <fieldset
+        disabled={setting.scene === "studio" || !hasScene(catalog, "night")}
+        className="disabled:opacity-40"
+      >
         <legend className="mb-2.5 text-sm font-semibold">Time of day</legend>
         <div className="flex rounded-lg bg-secondary p-1">
           {[false, true].map((night) => (
@@ -383,7 +386,6 @@ function Strip({
   onView: (view: ViewId) => void;
 }) {
   const row = useRef<HTMLUListElement>(null);
-  const views = viewsOf(catalogOf(build.car).source);
   useEffect(() => {
     const list = row.current;
     const item = list?.querySelector<HTMLElement>("[aria-current=true]");
@@ -400,13 +402,7 @@ function Strip({
       className="relative mt-2 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] lg:mt-3 lg:gap-2.5"
     >
       {views.map((v) => (
-        <li
-          key={v.id}
-          className={cn(
-            "w-[4.75rem] shrink-0",
-            views.length > 4 ? "lg:w-auto lg:min-w-[4.5rem] lg:flex-1" : "lg:w-36",
-          )}
-        >
+        <li key={v.id} className="w-[4.75rem] shrink-0 lg:w-auto lg:min-w-[4.5rem] lg:flex-1">
           <button
             type="button"
             title={v.label}
@@ -447,7 +443,6 @@ function Lightbox({
   const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [zoomed, setZoomed] = useState(false);
-  const views = viewsOf(catalogOf(build.car).source);
   const index = views.findIndex((v) => v.id === view);
   const step = (by: number) => onView(views[(index + by + views.length) % views.length].id);
 
@@ -467,7 +462,7 @@ function Lightbox({
   return (
     <dialog
       ref={dialog}
-      aria-label={`${labelOf(build, view)}, large picture`}
+      aria-label={`${labelOf(view)}, large picture`}
       onClose={onClose}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") step(-1);
