@@ -122,8 +122,8 @@ const details: Record<string, Details> = {
     seats: [
       swatch("black", "Black Valcona leather", "#0f0f10"),
       swatch("lunar", "Lunar Silver", "#a7a5a0", 500),
-      swatch("cognac", "Cognac Brown", "#5e2f12", 500),
-      swatch("arras", "Arras Red", "#4d0a10", 1_250),
+      swatch("cognac", "Cognac Brown", "#4a2a18", 500),
+      swatch("arras", "Arras Red", "#3c0b10", 1_250),
     ],
     trims: [
       swatch("aluminium", "Matte aluminium", "#8f9294"),
@@ -179,10 +179,10 @@ const details: Record<string, Details> = {
     wheelFinishes: wheelColours("Silver", 2_000, 2_400),
     calipers: caliperChoices("red", 1_200),
     seats: [
-      swatch("tan", "Tan leather", "#7a4a22"),
+      swatch("tan", "Tan leather", "#68442a"),
       swatch("black", "Black leather", "#0f0f10"),
       swatch("ivory", "Ivory leather", "#b9b1a0"),
-      swatch("red", "Red leather", "#5e0a10"),
+      swatch("red", "Red leather", "#480b10"),
       swatch("blue", "Blue leather", "#0f2145"),
     ],
     trims: [],
@@ -220,7 +220,7 @@ const details: Record<string, Details> = {
     seats: [
       swatch("blond", "Blond Nappa leather", "#a59786"),
       swatch("charcoal", "Charcoal Nappa leather", "#131314"),
-      swatch("amber", "Amber Nappa leather", "#64351a"),
+      swatch("amber", "Amber Nappa leather", "#4e301e"),
       swatch("maroon", "Maroon Brown", "#33201a"),
     ],
     trims: [
@@ -262,7 +262,7 @@ const details: Record<string, Details> = {
       swatch("black", "Black leather", "#101011"),
       swatch("grey", "Grey leather", "#4b4c4e"),
       swatch("amber", "Amber Red", "#4a100c", 900),
-      swatch("tan", "Saddle Tan", "#6b4021", 900),
+      swatch("tan", "Saddle Tan", "#573926", 900),
     ],
     trims: [],
     extras: [
@@ -316,7 +316,7 @@ const details: Record<string, Details> = {
       swatch("beige", "Silk Beige leather", "#9b8b72"),
       swatch("grey", "Crystal Grey leather", "#838383"),
       swatch("espresso", "Espresso Brown", "#38241a"),
-      swatch("cognac", "Natural Brown", "#6a3d20", 1_200),
+      swatch("cognac", "Natural Brown", "#533524", 1_200),
     ],
     trims: [
       swatch("walnut", "Burl Walnut", "#4b2710"),
