@@ -1661,6 +1661,43 @@
       "metallic": 0.2
     }
   },
+  "cars/mini-cooper-s/day/wheel": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        588
+      ],
+      "metallic": [
+        0,
+        0,
+        1600,
+        588
+      ],
+      "std-black": [
+        64,
+        376,
+        960,
+        736
+      ],
+      "std-bronze": [
+        64,
+        376,
+        960,
+        736
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
   "cars/nissan-gt-r/day/driver": {
     "layers": {
       "base": [
@@ -1934,6 +1971,61 @@
         680,
         1112,
         728
+      ]
+    },
+    "grey": {
+      "metallic": 0.2
+    }
+  },
+  "cars/nissan-gt-r/day/wheel": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        804
+      ],
+      "metallic": [
+        0,
+        0,
+        1600,
+        804
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        272
+      ],
+      "privacy": [
+        0,
+        0,
+        1600,
+        272
+      ],
+      "std-black": [
+        480,
+        240,
+        944,
+        768
+      ],
+      "std-bronze": [
+        480,
+        240,
+        944,
+        768
+      ],
+      "std-caliper": [
+        480,
+        240,
+        944,
+        768
       ]
     },
     "grey": {
