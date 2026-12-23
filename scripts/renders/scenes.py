@@ -42,6 +42,30 @@ def area(pos, look, size, power, color=(1, 1, 1), cam=False):
     return o
 
 
+def soften(light, edge=0.42):
+    """Fades the light out towards its edges, so its reflection has no hard outline."""
+    light.data.use_nodes = True
+    tree = light.data.node_tree
+    nodes, links = tree.nodes, tree.links
+    emission = [n for n in nodes if n.type == "EMISSION"][0]
+    geometry = nodes.new("ShaderNodeNewGeometry")
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(geometry.outputs["Parametric"], split.inputs[0])
+    product = nodes.new("ShaderNodeMath")
+    product.operation = "MULTIPLY"
+    for i in (0, 1):
+        distance = nodes.new("ShaderNodeMath")
+        distance.operation = "PINGPONG"
+        distance.inputs[1].default_value = 0.5
+        links.new(split.outputs[i], distance.inputs[0])
+        fade = nodes.new("ShaderNodeMapRange")
+        fade.interpolation_type = "SMOOTHERSTEP"
+        fade.inputs["From Max"].default_value = edge
+        links.new(distance.outputs[0], fade.inputs["Value"])
+        links.new(fade.outputs[0], product.inputs[i])
+    links.new(product.outputs[0], emission.inputs["Strength"])
+
+
 def wall_lights(car):
     # warm uplights set in the gaps of the wall
     M = Matrix.Translation((-3.1, 5.3, 0)) @ Matrix.Rotation(math.radians(28), 4, "Z")
@@ -105,7 +129,11 @@ def build(scene, view):
             w.node_tree.links.remove(l)
         bg.inputs[0].default_value = (0.8, 0.84, 0.9, 1)
         bg.inputs[1].default_value = 0.35
-        area((0, 0, 5.2), (0, 0, 0), (7.5, 3.4), 620, cam=False)
+        if view == "top":
+            # The windscreen mirrors this light, and a hard edge would look like a sheet of paper.
+            soften(area((0, 0, 5.2), (0, 0, 0), (9, 5.5), 1300))
+        else:
+            area((0, 0, 5.2), (0, 0, 0), (7.5, 3.4), 620)
         area((6.5, -1.5, 2.6), (0, 0, 0.7), (6, 1.3), 230)
         area((-1.5, -8, 2.4), (0, 0, 0.6), (5, 1.0), 170)
         area((-6, 3, 3), (0, 0, 0.6), (5, 1.2), 170)
