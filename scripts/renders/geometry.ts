@@ -1,8 +1,8 @@
 import { wheelGeometry, tyreGeometry } from "../../src/components/configurator/wheels";
 import fs from "fs";
+import type { BufferGeometry } from "three";
 const out: Record<string, unknown> = {};
-const put = (n: string, g: any) => {
-  const f = g;
+const put = (n: string, f: BufferGeometry) => {
   out[n] = {
     p: Array.from(f.attributes.position.array),
     n: Array.from(f.attributes.normal.array),
