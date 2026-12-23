@@ -96,10 +96,11 @@ function slotsFor(build: Build, available: Record<string, unknown>) {
 const FULL: Box = [0, 0, 1, 1];
 
 /**
- * The driver's view is exposed for a dark cabin, so pale upholstery would burn out to white.
- * This brings it back to the brightness it has in the other pictures.
+ * These views are exposed for a dark cabin, so upholstery comes out brighter than in the other
+ * pictures. This evens it out. The cabin's layers were rendered with darker grey upholstery,
+ * which is why its number is above 1.
  */
-const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42 };
+const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42, cabin: 1.5 };
 
 function coloursOf(build: Build, view: ViewId) {
   const r = resolveBuild(build);

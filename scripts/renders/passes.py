@@ -9,7 +9,10 @@ from PIL import Image
 OUT = S + "out/"
 P = 0.7
 W, H = 1600, 900
-EV = {"driver": 1.0, "cabin": 1.0, "seats": 0.3}
+EV = {"driver": 1.0, "cabin": 0.55, "seats": 0.3}
+# Sun falls straight on the seat in this view, so light grey upholstery would lose its detail.
+# UPHOLSTERY_LIGHT in src/lib/configurator/renders.ts makes up for the darker grey.
+UPHOLSTERY = {"cabin": 0.25}
 
 
 def enc(a, ev):
@@ -148,6 +151,7 @@ def job(scene, view, spp=26, thr=0.06, test=False):
     os.makedirs(d, exist_ok=True)
     inside = view in ("driver", "cabin")
     ev = EV.get(view, {"day": 0.2, "night": 0.25, "studio": 0}[scene])
+    grey = UPHOLSTERY.get(view, P)
     if os.path.exists(d + "meta.json") and not test:
         return
     car = build(scene, view)
@@ -284,10 +288,10 @@ def job(scene, view, spp=26, thr=0.06, test=False):
         )
     if view in INSIDE:
         lr = None if inside else (cr if view != "seats" else None)
-        setp(leather, color=(P, P, P))
+        setp(leather, color=(grey, grey, grey))
         go("leather", lr)
         setp(leather, color=(0, 0, 0))
-        setp(weave, color=(P, P, P))
+        setp(weave, color=(grey, grey, grey))
         go("trim", lr)
         setp(weave, color=(0, 0, 0))
     # small atlas with every layer, for the strip of previews
