@@ -62,6 +62,7 @@ export function CarPicture({
 
     void (async () => {
       const { recipe: full, preview: small } = latest.current;
+      let previewed = false;
       try {
         const loaded = compositor.prepare(full);
         // Fast connections and repeat visits skip the preview.
@@ -70,8 +71,12 @@ export function CarPicture({
           new Promise<boolean>((done) => setTimeout(() => done(false), 60)),
         ]);
         if (!quick && small) {
-          await Promise.race([compositor.prepare(small), loaded]);
-          if (current && show(small)) setState("ready");
+          // A missing preview is no reason to give up on the full picture.
+          await Promise.race([compositor.prepare(small).catch(() => loaded), loaded]);
+          if (current && show(small)) {
+            previewed = true;
+            setState("ready");
+          }
           await loaded;
         }
         await loaded;
@@ -84,7 +89,9 @@ export function CarPicture({
         latest.current.onReady?.();
       } catch (error) {
         console.warn("Could not load this picture:", error);
-        if (current && !drawn.current) setState("failed");
+        if (!current || previewed) return;
+        // Leaving the previous picture up would show the wrong car.
+        setState(small && show(small) ? "ready" : "failed");
       }
     })();
     return () => {
