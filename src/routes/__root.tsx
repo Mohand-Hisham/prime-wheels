@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useLocation,
   useRouter,
   HeadContent,
   Scripts,
@@ -26,7 +27,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
           >
             Go home
           </Link>
@@ -55,7 +56,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
           >
             Try again
           </button>
@@ -76,11 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PrimeWheels — Premium Electric Cars" },
-      { name: "description", content: "PrimeWheels — hand-assembled electric hypercars and grand tourers. Configure, compare and reserve your build." },
+      { title: "PrimeWheels — Modern performance and luxury cars" },
+      {
+        name: "description",
+        content:
+          "Browse, compare and order modern cars from Porsche, BMW, Audi, Tesla and more, or build your own in 3D.",
+      },
       { name: "author", content: "PrimeWheels" },
-      { property: "og:title", content: "PrimeWheels — Premium Electric Cars" },
-      { property: "og:description", content: "Hand-assembled electric performance cars. Configure, compare, and reserve your build." },
+      { property: "og:title", content: "PrimeWheels — Modern performance and luxury cars" },
+      {
+        property: "og:description",
+        content: "Browse and compare modern cars, or build your own in 3D.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -113,6 +121,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The configurator fills the window, so it goes without the footer.
+  const fullScreen = useLocation({ select: (l) => l.pathname.startsWith("/configure") });
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -122,7 +132,7 @@ function RootComponent() {
           <main className="flex-1">
             <Outlet />
           </main>
-          <SiteFooter />
+          {!fullScreen && <SiteFooter />}
         </div>
         <Toaster />
       </StoreProvider>

@@ -1,23 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { cars, formatPrice, type Car } from "@/lib/cars";
+import { cars, formatPrice, fullName, type Car } from "@/lib/cars";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
     meta: [
-      { title: "Fleet Comparison — PrimeWheels" },
-      { name: "description", content: "Cross-examine technical specifications across the PrimeWheels lineup." },
+      { title: "Compare cars — PrimeWheels" },
+      {
+        name: "description",
+        content:
+          "Put up to four cars next to each other and compare power, speed, range and price.",
+      },
     ],
   }),
   component: ComparePage,
 });
 
 function ComparePage() {
-  const [selected, setSelected] = useState<string[]>(["e-phantom", "neuron-gt", "model-s-plaid"]);
+  const [selected, setSelected] = useState<string[]>([
+    "porsche-911-gt3",
+    "mercedes-amg-gt-r",
+    "tesla-model-3",
+  ]);
   const [picking, setPicking] = useState(false);
 
   const list = selected.map((id) => cars.find((c) => c.id === id)!).filter(Boolean) as Car[];
+  const columns = gridColumns(list.length);
   const remove = (id: string) => setSelected((s) => s.filter((x) => x !== id));
   const add = (id: string) => {
     setSelected((s) => (s.includes(id) || s.length >= 4 ? s : [...s, id]));
@@ -26,55 +35,63 @@ function ComparePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
-      <div className="label-eyebrow">Precision Analysis</div>
-      <h1 className="mt-3 font-display text-5xl font-bold md:text-7xl">FLEET<br />COMPARISON.</h1>
+      <h1 className="text-5xl font-semibold md:text-6xl">Compare cars</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
-        Cross-examine technical specifications across the PrimeWheels lineup. Find your optimal performance profile.
+        Put up to four cars next to each other and compare power, speed, range and price.
       </p>
 
-      <div className="mt-12 overflow-x-auto">
-        <div className="grid gap-4" style={{ gridTemplateColumns: `200px repeat(${list.length}, minmax(220px, 1fr)) 220px` }}>
+      <div
+        className="mt-12 overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Comparison table"
+      >
+        <div className="grid" style={{ gridTemplateColumns: columns }}>
           <div />
           {list.map((c) => (
-            <div key={c.id} className="relative rounded-sm border border-border bg-card p-4">
+            <div key={c.id} className="relative pr-6">
               <button
                 onClick={() => remove(c.id)}
-                className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
-                aria-label="Remove"
+                className="absolute right-8 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-background hover:bg-secondary"
+                aria-label={`Remove ${fullName(c)}`}
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="aspect-[4/3] overflow-hidden rounded-sm">
-                <img src={c.image} alt={c.name} className="h-full w-full object-cover" />
+              <div className="aspect-[3/2] overflow-hidden rounded-md">
+                <img src={c.image} alt={fullName(c)} className="h-full w-full object-cover" />
               </div>
-              <div className="mt-3 font-display font-bold">{c.name}</div>
-              <div className="font-mono text-xs text-muted-foreground">{formatPrice(c.price)}</div>
+              <div className="mt-3 font-semibold">{fullName(c)}</div>
+              <div className="text-sm tabular-nums text-muted-foreground">
+                {formatPrice(c.price)}
+              </div>
             </div>
           ))}
           {list.length < 4 && (
             <div>
               {picking ? (
-                <div className="rounded-sm border border-border bg-card p-3">
-                  <div className="label-eyebrow mb-2">Add vehicle</div>
+                <div className="rounded-md border border-border bg-card p-3">
+                  <div className="mb-2 px-3 text-sm font-semibold">Add a car</div>
                   <div className="space-y-1">
-                    {cars.filter((c) => !selected.includes(c.id)).map((c) => (
-                      <button
-                        key={c.id}
-                        onClick={() => add(c.id)}
-                        className="block w-full rounded-sm px-3 py-2 text-left text-sm hover:bg-secondary"
-                      >
-                        {c.name}
-                      </button>
-                    ))}
+                    {cars
+                      .filter((c) => !selected.includes(c.id))
+                      .map((c) => (
+                        <button
+                          key={c.id}
+                          onClick={() => add(c.id)}
+                          className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-secondary"
+                        >
+                          {fullName(c)}
+                        </button>
+                      ))}
                   </div>
                 </div>
               ) : (
                 <button
                   onClick={() => setPicking(true)}
-                  className="flex h-full min-h-[200px] w-full flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  className="flex h-full min-h-[200px] w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border text-muted-foreground transition-colors hover:border-foreground"
                 >
                   <Plus className="h-5 w-5" />
-                  <span className="font-mono text-xs uppercase tracking-widest">Add Vehicle</span>
+                  <span className="text-sm font-semibold">Add a car</span>
                 </button>
               )}
             </div>
@@ -82,13 +99,18 @@ function ComparePage() {
         </div>
 
         {list.length > 0 && (
-          <div className="mt-10 overflow-hidden rounded-sm border border-border bg-card">
-            <Row label="Horsepower" values={list.map((c) => `${c.specs.hp} HP`)} />
-            <Row label="Acceleration (0–60)" values={list.map((c) => `${c.specs.zeroSixty}s`)} />
-            <Row label="Range" values={list.map((c) => `${c.specs.range} MI`)} />
-            <Row label="Top Speed" values={list.map((c) => `${c.specs.topSpeed} MPH`)} />
-            <Row label="Category" values={list.map((c) => c.category)} />
-            <Row label="Brand" values={list.map((c) => c.brand)} />
+          <div className="mt-8 border-t border-border">
+            <Row label="Power" values={list.map((c) => `${c.specs.hp} hp`)} />
+            <Row label="0–60 mph" values={list.map((c) => `${c.specs.zeroSixty.toFixed(1)} s`)} />
+            <Row label="Torque" values={list.map((c) => `${c.specs.torque} lb-ft`)} />
+            <Row label="Top speed" values={list.map((c) => `${c.specs.topSpeed} mph`)} />
+            <Row label="Powertrain" values={list.map((c) => c.powertrain)} />
+            <Row
+              label="Electric range"
+              values={list.map((c) => (c.range ? `${c.range} mi` : "–"))}
+            />
+            <Row label="Body style" values={list.map((c) => c.category)} />
+            <Row label="Year" values={list.map((c) => String(c.year))} />
             <Row label="Price" values={list.map((c) => formatPrice(c.price))} />
           </div>
         )}
@@ -97,12 +119,22 @@ function ComparePage() {
   );
 }
 
+/** Cards and table rows use the same columns, with room for the "add" tile until four are picked. */
+const gridColumns = (count: number) =>
+  `9rem repeat(${count}, minmax(13rem, 1fr))${count < 4 ? " minmax(11rem, 1fr)" : ""}`;
+
 function Row({ label, values }: { label: string; values: string[] }) {
+  const columns = gridColumns(values.length);
   return (
-    <div className="grid items-center border-b border-border last:border-0" style={{ gridTemplateColumns: `200px repeat(${values.length}, minmax(220px, 1fr))` }}>
-      <div className="border-r border-border bg-secondary/40 px-5 py-4 text-sm text-muted-foreground">{label}</div>
+    <div
+      className="grid items-center border-b border-border last:border-0"
+      style={{ gridTemplateColumns: columns }}
+    >
+      <div className="py-4 pr-4 text-sm text-muted-foreground">{label}</div>
       {values.map((v, i) => (
-        <div key={i} className="px-5 py-4 font-display text-lg font-bold">{v}</div>
+        <div key={i} className="py-4 pr-6 text-lg font-medium tabular-nums">
+          {v}
+        </div>
       ))}
     </div>
   );

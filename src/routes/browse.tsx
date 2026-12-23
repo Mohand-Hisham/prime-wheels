@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { cars } from "@/lib/cars";
+import { brands, cars, categories, fullName, maxCarPrice } from "@/lib/cars";
 import { CarCard } from "@/components/CarCard";
 
 type Search = { q?: string; brand?: string; category?: string; maxPrice?: number };
@@ -14,8 +14,12 @@ export const Route = createFileRoute("/browse")({
   }),
   head: () => ({
     meta: [
-      { title: "Browse — PrimeWheels" },
-      { name: "description", content: "Explore the complete PrimeWheels inventory of electric hypercars, grand tourers, sedans and SUVs." },
+      { title: "All cars — PrimeWheels" },
+      {
+        name: "description",
+        content:
+          "Every car we sell, from the Chevrolet Camaro to the McLaren 720S. Filter by brand, body style and price.",
+      },
     ],
   }),
   component: BrowsePage,
@@ -29,8 +33,8 @@ function BrowsePage() {
   const filtered = useMemo(() => {
     let list = [...cars];
     if (search.q) {
-      const q = search.q.toLowerCase();
-      list = list.filter((c) => c.name.toLowerCase().includes(q) || c.brand.toLowerCase().includes(q));
+      const q = search.q.trim().toLowerCase();
+      list = list.filter((c) => `${fullName(c)} ${c.powertrain}`.toLowerCase().includes(q));
     }
     if (search.brand) list = list.filter((c) => c.brand === search.brand);
     if (search.category) list = list.filter((c) => c.category === search.category);
@@ -46,29 +50,31 @@ function BrowsePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
-      <div className="flex items-end justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="font-display text-5xl font-bold md:text-6xl">Electric Atelier.</h1>
+          <h1 className="text-5xl font-semibold md:text-6xl">All cars</h1>
           <p className="mt-3 max-w-xl text-muted-foreground">
-            Browse all of our hand-assembled electric vehicles. Filter by brand, segment or price.
+            {filtered.length} {filtered.length === 1 ? "car matches" : "cars match"}. Filter by
+            brand, body style or price.
           </p>
         </div>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as typeof sort)}
-          className="hidden rounded-sm border border-border bg-card px-4 py-2 font-mono text-xs uppercase tracking-widest md:block"
+          aria-label="Sort by"
+          className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto"
         >
-          <option value="new">Newest Arrivals</option>
-          <option value="price-asc">Price · Low</option>
-          <option value="price-desc">Price · High</option>
-          <option value="power">Power</option>
+          <option value="new">Recommended</option>
+          <option value="price-asc">Price, low to high</option>
+          <option value="price-desc">Price, high to low</option>
+          <option value="power">Most powerful</option>
         </select>
       </div>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[260px_1fr]">
-        <aside className="space-y-8 rounded-sm border border-border bg-card p-6 lg:sticky lg:top-20 lg:self-start">
+        <aside className="space-y-8 rounded-lg bg-secondary p-6 lg:sticky lg:top-24 lg:self-start">
           <FilterGroup title="Brand">
-            {["Kinetic", "Apex", "Vector", "Maranello"].map((b) => (
+            {brands.map((b) => (
               <Check
                 key={b}
                 label={b}
@@ -77,8 +83,8 @@ function BrowsePage() {
               />
             ))}
           </FilterGroup>
-          <FilterGroup title="Category">
-            {["Sedan", "Coupe", "SUV", "Hypercar"].map((c) => (
+          <FilterGroup title="Body style">
+            {categories.map((c) => (
               <Check
                 key={c}
                 label={c}
@@ -87,37 +93,42 @@ function BrowsePage() {
               />
             ))}
           </FilterGroup>
-          <FilterGroup title="Max Price">
+          <FilterGroup title="Price up to">
             <input
               type="range"
-              min={50000}
-              max={300000}
+              aria-label="Highest price"
+              min={35000}
+              max={maxCarPrice}
               step={5000}
-              value={search.maxPrice ?? 300000}
+              value={search.maxPrice ?? maxCarPrice}
               onChange={(e) => setSearch({ maxPrice: Number(e.target.value) })}
-              className="w-full accent-[var(--color-primary)]"
+              className="w-full accent-[var(--highlight)]"
             />
-            <div className="mt-2 font-mono text-xs text-muted-foreground">
-              Up to ${(search.maxPrice ?? 300000).toLocaleString()}
+            <div className="mt-2 text-sm tabular-nums text-muted-foreground">
+              ${(search.maxPrice ?? maxCarPrice).toLocaleString()}
             </div>
           </FilterGroup>
           <button
             onClick={() => navigate({ search: {} })}
-            className="w-full rounded-sm border border-border py-2 font-mono text-xs uppercase tracking-widest hover:border-primary hover:text-primary"
+            className="w-full rounded-md border border-input py-2.5 text-sm font-semibold hover:border-foreground"
           >
-            Reset Filters
+            Clear filters
           </button>
         </aside>
 
         <div>
           {filtered.length === 0 ? (
-            <div className="rounded-sm border border-dashed border-border p-12 text-center text-muted-foreground">
-              No vehicles match those filters.
-              <Link to="/browse" className="ml-2 text-primary underline">Reset</Link>
+            <div className="rounded-md border border-dashed border-border p-12 text-center text-muted-foreground">
+              No cars match those filters.
+              <Link to="/browse" className="ml-2 text-highlight underline">
+                Clear filters
+              </Link>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
-              {filtered.map((c) => <CarCard key={c.id} car={c} />)}
+            <div className="grid gap-x-6 gap-y-12 md:grid-cols-2">
+              {filtered.map((c) => (
+                <CarCard key={c.id} car={c} />
+              ))}
             </div>
           )}
         </div>
@@ -129,20 +140,28 @@ function BrowsePage() {
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="label-eyebrow mb-3">{title}</div>
+      <div className="mb-3 text-sm font-semibold">{title}</div>
       <div className="space-y-2">{children}</div>
     </div>
   );
 }
 
-function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Check({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <label className="flex cursor-pointer items-center gap-3 text-sm">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[var(--color-primary)]"
+        className="h-4 w-4 accent-[var(--highlight)]"
       />
       {label}
     </label>
