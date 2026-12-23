@@ -61,7 +61,6 @@ export type Recipe = {
   caliper: Rgb;
   leather: Rgb;
   trim: Rgb;
-  privacy: boolean;
 };
 
 export type Rgb = [number, number, number];
@@ -121,7 +120,6 @@ function coloursOf(build: Build, view: ViewId) {
     caliper: r.caliper ? linear(r.caliper.color) : NONE,
     leather: r.seat ? upholstery(r.seat.color) : NONE,
     trim: r.trim ? upholstery(r.trim.color) : NONE,
-    privacy: r.glass?.id === "privacy",
   };
 }
 
@@ -202,6 +200,5 @@ export function chipRecipe({ kind, color, finish }: Chip): Recipe {
     caliper: NONE,
     leather: NONE,
     trim: NONE,
-    privacy: false,
   };
 }

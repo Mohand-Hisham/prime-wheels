@@ -26,7 +26,6 @@ ${layerNames.map((n) => `uniform sampler2D t_${n}; uniform vec4 box_${n}; unifor
 uniform vec3 paint, caliper, leather, trim;
 uniform float blend;
 uniform int roof;
-uniform bool privacy;
 
 vec3 decode(vec3 s) {
   vec3 y = mix(s / 12.92, pow((s + 0.055) / 1.055, vec3(2.4)), step(0.04045, s));
@@ -77,7 +76,8 @@ void main() {
 
   if (roof == 1) car = mix(car, base, mask.g);
   if (roof >= 2) car = mix(car, roofAt(p, base), mask.g);
-  if (privacy) car = mix(car, privacyAt(p, car), mask.b);
+  // Dark glass hides the seats. Inside the car there is none, so the leather shows.
+  if (has_privacy) car = mix(car, privacyAt(p, car), mask.b);
   else car += leather * added(leatherAt(p, base), base, 0.03, 0.12) / grey_leather;
   car += trim * added(trimAt(p, base), base, 0.03, 0.12) / grey_trim;
 
@@ -219,7 +219,6 @@ class Compositor {
     gl.uniform3f(this.at("trim"), ...recipe.trim);
     gl.uniform1f(this.at("blend"), recipe.blend);
     gl.uniform1i(this.at("roof"), { body: 0, black: 1, carbon: 2, white: 2 }[recipe.roof]);
-    gl.uniform1i(this.at("privacy"), recipe.privacy ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // Copying in the same task is safe: the drawing buffer is still intact.
     target.getContext("2d")!.drawImage(this.canvas, 0, 0);
