@@ -77,14 +77,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PrimeWheels — Modern performance and luxury cars" },
+      { title: "Ardenne — Modern performance and luxury cars" },
       {
         name: "description",
         content:
           "Browse, compare and order modern cars from Porsche, BMW, Audi, Tesla and more, or build your own in 3D.",
       },
-      { name: "author", content: "PrimeWheels" },
-      { property: "og:title", content: "PrimeWheels — Modern performance and luxury cars" },
+      { name: "author", content: "Ardenne" },
+      { property: "og:title", content: "Ardenne — Modern performance and luxury cars" },
       {
         property: "og:description",
         content: "Browse and compare modern cars, or build your own in 3D.",
@@ -97,6 +97,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,

@@ -1,14 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { Search, Heart, ShoppingCart, User } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { useStore } from "@/lib/store";
 
 export function SiteHeader() {
   const { cart, favorites } = useStore();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[100rem] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" className="font-bold tracking-[0.14em] sm:text-lg sm:tracking-[0.2em]">
-          PRIMEWHEELS
+      <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[100rem] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+        <Link to="/" className="shrink-0">
+          <Logo className="h-[17px] w-auto max-[389px]:h-3.5 sm:h-5" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           <NavItem to="/browse">Cars</NavItem>
@@ -19,7 +20,7 @@ export function SiteHeader() {
         <div className="flex items-center sm:gap-1">
           <Link
             to="/browse"
-            className="mr-1 rounded-md px-2.5 py-2 text-sm font-semibold transition-colors hover:bg-secondary md:hidden"
+            className="mr-1 rounded-md px-2.5 py-2 text-sm font-semibold transition-colors hover:bg-secondary max-[349px]:hidden md:hidden"
           >
             Cars
           </Link>

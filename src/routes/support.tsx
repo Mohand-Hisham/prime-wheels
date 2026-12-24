@@ -5,7 +5,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
-      { title: "Support — PrimeWheels" },
+      { title: "Support — Ardenne" },
       { name: "description", content: "Questions about a car, an order or charging." },
     ],
   }),

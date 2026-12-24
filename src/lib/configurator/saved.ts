@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { namesCar, parseBuild, type Build } from "./build";
 
+// The old name of the shop: changing it would lose what visitors have saved.
 const KEY = "primewheels.builds.v1";
 const LIMIT = 12;
 

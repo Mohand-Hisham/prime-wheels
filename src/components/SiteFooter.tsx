@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Logo } from "@/components/Logo";
 import { creditedPhotos, licenceUrl } from "@/lib/photos";
 
 /** Who made the 3D cars, and the model each of them made. Details in public/models/CREDITS.md. */
@@ -24,7 +25,7 @@ export function SiteFooter() {
     <footer className="mt-28 bg-secondary">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="text-lg font-bold tracking-[0.2em]">PRIMEWHEELS</div>
+          <Logo className="h-6 w-auto" />
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
             Performance and luxury cars worth looking forward to.
           </p>
@@ -49,7 +50,7 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto max-w-7xl border-t border-border px-6 py-6 text-xs leading-relaxed text-muted-foreground">
         <p>
-          © {new Date().getFullYear()} PrimeWheels. Portfolio project, not affiliated with any car
+          © {new Date().getFullYear()} Ardenne. Portfolio project, not affiliated with any car
           maker. 3D cars by{" "}
           {modellers.map(([name, model], i) => (
             <span key={model}>

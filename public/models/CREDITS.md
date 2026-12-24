@@ -29,7 +29,7 @@ The files were downloaded from [Objaverse](https://huggingface.co/datasets/allen
 collection of Sketchfab models that keeps each author's licence. The same models were used to render the
 pictures in `public/renders/cars`.
 
-Changes made for PrimeWheels:
+Changes made for Ardenne:
 
 - Cars scaled to their real length, and paint, glass, metal, rubber and leather given new materials
 - Colours of paint, wheels, brakes, upholstery and trim can be changed at runtime
@@ -38,7 +38,7 @@ Changes made for PrimeWheels:
 - Gauge faces drawn for the Mini, which came with blank ones
 - Fewer triangles, geometry compressed with meshopt, textures converted to WebP
 
-The car names and badges belong to their makers. PrimeWheels is not connected to any of them.
+The car names and badges belong to their makers. Ardenne is not connected to any of them.
 
 ## PW One
 
@@ -47,9 +47,9 @@ licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
 
-Changes made for PrimeWheels:
+Changes made for Ardenne:
 
-- Khronos and 3D Commerce logos removed from the plate, tyres and wheel hubs, and replaced with PrimeWheels lettering
+- Khronos and 3D Commerce logos removed from the plate, tyres and wheel hubs, and replaced with "PrimeWheels", the name of this site at the time
 - Bundled material variants removed (materials are set by the configurator at runtime)
 - Geometry compressed with meshopt, textures converted to WebP
 

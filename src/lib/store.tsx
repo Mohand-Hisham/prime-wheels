@@ -22,6 +22,7 @@ type Ctx = State & {
 };
 
 const StoreCtx = createContext<Ctx | null>(null);
+// The old name of the shop: changing it would lose what visitors have saved.
 const KEY = "primewheels.store.v1";
 const empty: State = { cart: [], favorites: [], builds: {} };
 

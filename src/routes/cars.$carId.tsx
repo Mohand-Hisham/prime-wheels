@@ -18,9 +18,9 @@ export const Route = createFileRoute("/cars/$carId")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${fullName(loaderData.car)} — PrimeWheels` },
+          { title: `${fullName(loaderData.car)} — Ardenne` },
           { name: "description", content: loaderData.car.description },
-          { property: "og:title", content: `${fullName(loaderData.car)} — PrimeWheels` },
+          { property: "og:title", content: `${fullName(loaderData.car)} — Ardenne` },
           { property: "og:description", content: loaderData.car.description },
           { property: "og:image", content: loaderData.car.image },
         ]

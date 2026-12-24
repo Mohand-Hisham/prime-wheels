@@ -9,7 +9,7 @@ import { useStore } from "@/lib/store";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — PrimeWheels" },
+      { title: "Checkout — Ardenne" },
       { name: "description", content: "Review your order and complete your reservation." },
     ],
   }),

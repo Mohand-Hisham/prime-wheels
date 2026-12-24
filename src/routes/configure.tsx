@@ -43,7 +43,7 @@ export const Route = createFileRoute("/configure")({
     const catalog = namesCar(match.search) ? catalogOf(parseBuild(match.search).car) : null;
     return {
       meta: [
-        { title: `Build your ${catalog?.name ?? "own car"} — PrimeWheels` },
+        { title: `Build your ${catalog?.name ?? "own car"} — Ardenne` },
         {
           name: "description",
           content: catalog

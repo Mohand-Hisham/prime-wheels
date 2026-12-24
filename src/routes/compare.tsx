@@ -6,7 +6,7 @@ import { cars, formatPrice, fullName, getCar, type Car } from "@/lib/cars";
 export const Route = createFileRoute("/compare")({
   head: () => ({
     meta: [
-      { title: "Compare cars — PrimeWheels" },
+      { title: "Compare cars — Ardenne" },
       {
         name: "description",
         content:

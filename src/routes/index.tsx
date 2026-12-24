@@ -16,7 +16,7 @@ import { CarCard } from "@/components/CarCard";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PrimeWheels — Modern performance and luxury cars" },
+      { title: "Ardenne — Modern performance and luxury cars" },
       {
         name: "description",
         content:

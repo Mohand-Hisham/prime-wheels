@@ -21,7 +21,7 @@ export const Route = createFileRoute("/browse")({
   }),
   head: () => ({
     meta: [
-      { title: "All cars — PrimeWheels" },
+      { title: "All cars — Ardenne" },
       {
         name: "description",
         content:

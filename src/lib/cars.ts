@@ -384,7 +384,7 @@ const concept: Car = {
   id: CONFIGURABLE_CAR_ID,
   name: "PW One",
   tagline: "Our own concept, built the way you want it",
-  brand: "PrimeWheels",
+  brand: "Ardenne",
   category: "Coupe",
   powertrain: "Electric",
   year: 2027,
@@ -417,7 +417,7 @@ export const maxCarPrice = 400_000;
 
 export const getCar = (id: string) => [...cars, concept].find((c) => c.id === id);
 
-/** "Audi RS7", but not "PrimeWheels PW One". */
+/** "Audi RS7", but not "Ardenne PW One". */
 export const fullName = (car: Car) => (car.concept ? car.name : `${car.brand} ${car.name}`);
 
 const usd = new Intl.NumberFormat("en-US", {
