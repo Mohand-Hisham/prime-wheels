@@ -505,11 +505,7 @@ const details: Record<string, Details> = {
       swatch("adrenaline", "Adrenaline Red leather", "#5c0a0e", 995),
       swatch("kalahari", "Kalahari leather", "#6b4a30", 995),
     ],
-    trims: [
-      swatch("black", "Jet Black", "#101011"),
-      swatch("red", "Adrenaline Red", "#5c0a0e", 250),
-      swatch("grey", "Ceramic", "#8f8f8c", 250),
-    ],
+    trims: [],
     extras: [
       extra("Performance", "magnetic", "Magnetic Ride Control", "Reads the road and adapts", 1_695),
       extra("Performance", "exhaust", "Dual-mode exhaust", "Quiet or not", 895),
