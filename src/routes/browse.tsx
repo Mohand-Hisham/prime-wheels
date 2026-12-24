@@ -9,7 +9,6 @@ type Search = {
   category?: string;
   maxPrice?: number;
   power?: string;
-  build?: boolean;
 };
 
 export const Route = createFileRoute("/browse")({
@@ -19,7 +18,6 @@ export const Route = createFileRoute("/browse")({
     category: typeof s.category === "string" ? s.category : undefined,
     maxPrice: typeof s.maxPrice === "number" ? s.maxPrice : Number(s.maxPrice) || undefined,
     power: typeof s.power === "string" ? s.power : undefined,
-    build: s.build === true || undefined,
   }),
   head: () => ({
     meta: [
@@ -49,7 +47,6 @@ function BrowsePage() {
     if (search.category) list = list.filter((c) => c.category === search.category);
     if (search.power) list = list.filter((c) => c.powertrain === search.power);
     if (search.maxPrice) list = list.filter((c) => c.price <= (search.maxPrice as number));
-    if (search.build) list = list.filter((c) => c.buildable);
     if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
     if (sort === "power") list.sort((a, b) => b.specs.hp - a.specs.hp);
@@ -128,13 +125,6 @@ function BrowsePage() {
             <div className="mt-2 text-sm tabular-nums text-muted-foreground">
               ${(search.maxPrice ?? maxCarPrice).toLocaleString()}
             </div>
-          </FilterGroup>
-          <FilterGroup title="Made to order">
-            <Check
-              label="Build your own"
-              checked={!!search.build}
-              onChange={(v) => setSearch({ build: v || undefined })}
-            />
           </FilterGroup>
           <button
             onClick={() => navigate({ search: {} })}

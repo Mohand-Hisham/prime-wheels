@@ -104,7 +104,7 @@ function CarPage() {
             ))}
           </ul>
 
-          {car.buildable && <BuildTeaser car={car} />}
+          <BuildTeaser car={car} />
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -125,15 +125,13 @@ function CarPage() {
                 {inCart(car.id) ? "In your cart" : "Add to cart"}
               </button>
             )}
-            {car.buildable && (
-              <Link
-                to="/configure"
-                search={{ car: car.id }}
-                className="mt-2.5 flex h-12 w-full items-center justify-center rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
-              >
-                Build your own
-              </Link>
-            )}
+            <Link
+              to="/configure"
+              search={{ car: car.id }}
+              className="mt-2.5 flex h-12 w-full items-center justify-center rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
+            >
+              Build your own
+            </Link>
             <button
               type="button"
               onClick={() => toggleFavorite(car.id)}

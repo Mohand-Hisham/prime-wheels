@@ -31,8 +31,6 @@ export type Car = {
   description: string;
   highlights: string[];
   badge?: string;
-  /** Has a full 3D model, so it can be built to order on the build page. */
-  buildable?: boolean;
   /** Our own design rather than a real car. */
   concept?: boolean;
 };
@@ -61,7 +59,6 @@ export const cars: Car[] = [
       "Ceramic brakes",
       "Active front and rear spoilers",
     ],
-    buildable: true,
   },
   {
     id: "audi-rs7",
@@ -84,7 +81,6 @@ export const cars: Car[] = [
       "Matrix LED headlights",
       "Five-door body",
     ],
-    buildable: true,
   },
   {
     id: "mclaren-720s",
@@ -107,7 +103,6 @@ export const cars: Car[] = [
       "Linked hydraulic suspension",
       "Seven-speed dual-clutch",
     ],
-    buildable: true,
   },
   {
     id: "range-rover-sport",
@@ -131,7 +126,6 @@ export const cars: Car[] = [
       "Black contrast roof",
       "Seats five",
     ],
-    buildable: true,
   },
   {
     id: "nissan-gt-r",
@@ -154,7 +148,6 @@ export const cars: Car[] = [
       "Performance data screen",
       "Seats four",
     ],
-    buildable: true,
   },
   {
     id: "porsche-718-cayman-gt4",
@@ -177,7 +170,6 @@ export const cars: Car[] = [
       "Rear-wheel drive",
       "Two seats",
     ],
-    buildable: true,
   },
   {
     id: "tesla-model-3",
@@ -201,7 +193,6 @@ export const cars: Car[] = [
       "Over-the-air updates",
       "Front and rear storage",
     ],
-    buildable: true,
   },
   {
     id: "bmw-m3",
@@ -224,7 +215,6 @@ export const cars: Car[] = [
       "Bonnet power dome",
       "Seats five",
     ],
-    buildable: true,
   },
   {
     id: "volvo-s90",
@@ -247,7 +237,6 @@ export const cars: Car[] = [
       "Open-pore wood trim",
       "Seats five",
     ],
-    buildable: true,
   },
   {
     id: "mercedes-amg-gt-r",
@@ -270,7 +259,6 @@ export const cars: Car[] = [
       "Rear-axle steering",
       "Seven-speed dual-clutch",
     ],
-    buildable: true,
   },
   {
     id: "pagani-zonda",
@@ -295,7 +283,6 @@ export const cars: Car[] = [
       "Seats two",
     ],
     badge: "Rare",
-    buildable: true,
   },
   {
     id: "mercedes-e-class",
@@ -318,7 +305,6 @@ export const cars: Car[] = [
       "Burl walnut trim",
       "Seats five",
     ],
-    buildable: true,
   },
   {
     id: "chevrolet-camaro-ss",
@@ -342,7 +328,6 @@ export const cars: Car[] = [
       "Seats four",
     ],
     badge: "Best value",
-    buildable: true,
   },
   {
     id: "honda-e",
@@ -367,7 +352,6 @@ export const cars: Car[] = [
       "Sofa-style cloth seats",
       "Tight turning circle",
     ],
-    buildable: true,
   },
   {
     id: "mini-cooper-s",
@@ -392,7 +376,6 @@ export const cars: Car[] = [
       "Seats four",
     ],
     badge: "Classic",
-    buildable: true,
   },
 ];
 
@@ -426,7 +409,6 @@ const concept: Car = {
   ],
   badge: "Concept",
   concept: true,
-  buildable: true,
 };
 
 export const brands = [...new Set(cars.map((c) => c.brand))];

@@ -34,8 +34,6 @@ import { useSavedBuilds } from "@/lib/configurator/saved";
 import type { SceneId, ViewId } from "@/lib/configurator/views";
 import { useStore } from "@/lib/store";
 
-const buildable = cars.filter((c) => c.buildable);
-
 export const Route = createFileRoute("/configure")({
   // The whole build lives in the URL, so any configuration can be shared or bookmarked.
   // Without a car in it, this is the page where you pick one.
@@ -50,7 +48,7 @@ export const Route = createFileRoute("/configure")({
           name: "description",
           content: catalog
             ? `Choose the paint, wheels, interior and extras of your ${catalog.name}, and see every change on the car.`
-            : `Pick one of ${buildable.length} cars and choose its paint, wheels, interior and extras.`,
+            : `Pick one of ${cars.length} cars and choose its paint, wheels, interior and extras.`,
         },
         ...(catalog ? [{ property: "og:image", content: posterOf(catalog) }] : []),
       ],
@@ -98,7 +96,7 @@ function ChooseCar() {
         Pick one, then choose its paint, wheels, interior and extras.
       </p>
       <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-        {buildable.map((car) => {
+        {cars.map((car) => {
           const catalog = catalogOf(car.id);
           return (
             <li key={car.id} className="group relative">

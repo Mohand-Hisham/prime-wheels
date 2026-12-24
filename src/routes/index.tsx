@@ -290,7 +290,7 @@ function Index() {
           <Tool
             to="/configure"
             title="Build your own"
-            text={`Choose the paint, wheels and interior of ${cars.filter((c) => c.buildable).length} of our cars, and see the price as you go.`}
+            text="Choose the paint, wheels and extras of any of our cars, and see the price as you go."
             action="Start a build"
           >
             <img
