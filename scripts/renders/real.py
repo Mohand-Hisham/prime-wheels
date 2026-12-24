@@ -367,8 +367,19 @@ MC720 = dict(
     keep="Logo.rim_center.*",
 )
 
+def drop_mirrored_normals():
+    """The mirrored parts of this file store normals that point the wrong way, which turned the right headlight black."""
+    for o in D.objects:
+        if o.type == "MESH" and o.matrix_world.determinant() < 0:
+            stored = o.data.attributes.get("custom_normal")
+            if stored:
+                o.data.attributes.remove(stored)
+            o.data.set_sharp_from_angle(angle=math.radians(40))
+
+
 TURBO = dict(
     file="turbos.glb",
+    prepare=drop_mirrored_normals,
     turn=0,
     wheels=("five", "mesh"),
     brake_discs=True,
