@@ -79,7 +79,7 @@ export function SiteFooter() {
               , cropped)
             </span>
           ))}
-          .
+          . The GT-R, S90, E 350 and Honda e are shown as studio renders.
         </p>
       </div>
     </footer>

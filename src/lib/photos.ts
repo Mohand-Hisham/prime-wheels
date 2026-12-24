@@ -1,4 +1,4 @@
-/** Photographs of the cars in the shop. The first one of each car is its main picture. */
+/** Pictures of the cars in the shop. The first one of each car is its main picture. */
 export type Photo = {
   src: string;
   alt: string;
@@ -55,6 +55,11 @@ const photos: Record<string, Entry[]> = {
       page: "https://commons.wikimedia.org/wiki/File:1964_Austin_Mini_Cooper_S.jpg",
     },
   ],
+  // No free photograph of these yet, so they show a studio picture made with the build page.
+  "nissan-gt-r": [{ file: "nissan-gt-r", alt: "Dark grey Nissan GT-R in a studio" }],
+  "volvo-s90": [{ file: "volvo-s90", alt: "Black Volvo S90 in a studio" }],
+  "mercedes-e-class": [{ file: "mercedes-e-class", alt: "White Mercedes-Benz E 350 in a studio" }],
+  "honda-e": [{ file: "honda-e", alt: "Yellow Honda e in a studio" }],
 };
 
 export const licenceUrl = (name: keyof typeof licences) => licences[name];
@@ -64,9 +69,8 @@ export const creditedPhotos = Object.values(photos)
   .flat()
   .filter((p) => p.by);
 
-/** Without a photograph, a car shows the picture from the build page. */
 export const photosOf = (carId: string): Photo[] =>
-  photos[carId]?.map(({ file, ...rest }) => ({
+  photos[carId].map(({ file, ...rest }) => ({
     ...rest,
     src: files[`/src/assets/cars/${file}.jpg`],
-  })) ?? [{ src: `/renders/cars/${carId}/poster.jpg`, alt: "" }];
+  }));

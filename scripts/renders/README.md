@@ -16,7 +16,7 @@ out from the black and the grey version. That covers every build with about 20 f
 | `export.py`   | Writes a real car as a glTF file for the live 3D view                        |
 | `slim.mjs`    | Makes that file small enough for the web                                     |
 | `env.py`      | Builds the courtyard (paving, brick fins), sun, sky, camera and film curve   |
-| `scenes.py`   | The ten camera positions and the day, night and studio lighting              |
+| `scenes.py`   | The camera positions and the day, night and studio lighting                  |
 | `passes.py`   | Renders every layer of a view                                                |
 | `swatch.py`   | Renders the paint and leather swatches                                       |
 | `collect.py`  | Copies finished renders into the app and lists them in `renders.json`        |
@@ -41,7 +41,10 @@ out from the black and the grey version. That covers every build with about 20 f
    Two at a time fit in 15 GB of memory.
 3. `python scripts/renders/collect.py`. The night and studio buttons appear for a car once all of
    its pictures in that light are there.
-4. For the live 3D view, run `python scripts/renders/export.py audi-rs7`, then `slim.mjs` on the
+4. The other wheel shapes are added to finished views, as extra layers:
+   `python scripts/renders/passes.py wheels:day:front:audi-rs7`, then `collect.py` again. The shapes
+   come from `src/components/configurator/wheels.ts`, so run the export in step 3 above after a change.
+5. For the live 3D view, run `python scripts/renders/export.py audi-rs7`, then `slim.mjs` on the
    result. The top of `slim.mjs` shows how.
 
 If you change the film curve in `env.py`, change `CURVE` and `TOE` in `compositor.ts` as well.
