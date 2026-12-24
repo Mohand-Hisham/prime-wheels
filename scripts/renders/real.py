@@ -29,6 +29,7 @@ RS7 = dict(
     file="rs7.glb",
     trims=True,
     turn=180,
+    wheels=("five", "mesh"),
     length=5.009,
     ceiling=1.27,
     inside={
@@ -116,6 +117,7 @@ S90 = dict(
         hinge=(0.88, -0.9),
     ),
     turn=0,
+    wheels=("five", "mesh"),
     length=4.969,
     ceiling=1.33,
     inside=cabin_views(eye=1.13),
@@ -158,6 +160,10 @@ HONDA = dict(
     file="hondae.glb",
     trims=True,
     turn=90,
+    brake_discs=True,
+    wheels=("five", "mesh"),
+    rims="(Llanta|TaponLlanta|TornillosLlanta|HondaLogosRuedas).*",
+    rim=(0.245, 0.839),
     length=3.894,
     frame=4.25,
     views={
@@ -202,6 +208,7 @@ ECLASS = dict(
     trims=True,
     doors=dict(parts="mesh_DoorF[LR].*", hinge=(0.86, -0.87)),
     turn=180,
+    wheels=("five", "mesh"),
     length=4.879,
     ceiling=1.33,
     inside=cabin_views(eye=1.13),
@@ -226,6 +233,8 @@ ECLASS = dict(
 MINI = dict(
     file="mini.glb",
     turn=0,
+    brake_discs=True,
+    wheels=("eight", "mesh"),
     length=3.054,
     frame=3.75,
     views={"tail": dict(pos=(0, 6.7, 1.0), look=(0, 0, 0.62), lens=68)},
@@ -265,6 +274,7 @@ MINI = dict(
 GTR = dict(
     file="gtr08.glb",
     turn=0,
+    wheels=("five", "mesh"),
     length=4.65,
     ceiling=1.24,
     inside=cabin_views(eye=1.07, seats=dict(pos=(-0.05, -0.28, 1.06))),
@@ -295,6 +305,7 @@ GTR = dict(
 ZONDA = dict(
     file="zonda.glb",
     turn=0,
+    wheels=("five", "mesh"),
     length=4.395,
     ceiling=1.06,
     inside=cabin_views(eye=0.93, back=0.15, cabin=dict(pos=(0, 0.2, 0.97))),
@@ -330,6 +341,11 @@ SPECS = {
     "mercedes-e-class": ECLASS,
     "mini-cooper-s": MINI,
 }
+
+
+# Size of the shapes in wheels.ts: radius of the rim, and how far its edge is from the middle.
+WHEEL_RADIUS = 0.302
+WHEEL_LIP = 0.114
 
 
 def thin_glass(name, tint, strength=1.0):
@@ -533,6 +549,7 @@ def load_real(car_id, steer=0.0):
     # ---- wheels
     car = {"spec": spec, "role": role, "wheels": {"std": []}, "calipers": [], "rimparts": [], "maskdiscs": []}
     car["hubs"] = {}
+    fits = []
     for sy, end in ((-1, "front"), (1, "rear")):
         for sx, side in ((1, "left"), (-1, "right")):
             w = ty[(np.sign(ty[:, 0]) == sx) & (np.sign(ty[:, 1]) == sy)]
@@ -558,12 +575,13 @@ def load_real(car_id, steer=0.0):
                 for o in inside:
                     o.matrix_world = turn @ o.matrix_world
             n = 128
-            x = float((r[:, 0].max() if sx > 0 else r[:, 0].min()) - sx * 0.03)
+            size, outer = spec.get("rim", (radius, float((sx * r[:, 0]).max())))
+            x = sx * (outer - 0.03)
             me = D.meshes.new("mask")
             ring = [2 * math.pi * i / n for i in range(n)]
             me.from_pydata(
                 [
-                    (x, c[1] + radius * math.cos(t), c[2] + radius * math.sin(t))
+                    (x, c[1] + size * math.cos(t), c[2] + size * math.sin(t))
                     for t in (ring if sx > 0 else ring[::-1])
                 ],
                 [],
@@ -576,6 +594,17 @@ def load_real(car_id, steer=0.0):
             o.hide_render = True
             car["maskdiscs"].append(o)
             car["wheels"]["std"] += isrim
+            # Caps, badges and nuts belong to the car's own wheels too.
+            stays = {n for n, q in role.items() if q in ("tyre", "disc", "caliper", "white")}
+            car["wheels"]["std"] += [
+                o
+                for o in inside
+                if o not in isrim
+                and not uses(o, stays)
+                and special[o.name] not in ("tyre", "caliper")
+                and (sx * (parts[o][:, 0] - c[0])).max() > 0.05
+            ]
+            fits.append((side, c, sx, turn, (size, outer)))
 
     # ---- materials
     P = newmat("Paint", color=(0.3, 0.3, 0.3))
@@ -638,6 +667,10 @@ def load_real(car_id, steer=0.0):
     car["roof"] = [o for o in meshes if re.fullmatch(spec.get("roof", "-"), o.name)]
     car["painted"] = [o for o in meshes if uses(o, {"Paint"})]
     car["calipers"] = [o for o in meshes if uses(o, {"Caliper"})]
+    car["wheels"]["std"] += [o for o in meshes if re.fullmatch(spec.get("rims", "-"), o.name)]
+    car["fits"] = fits
+    if spec.get("wheels"):
+        fit_wheels(car, fits, made["rim"], made["satin"], made["disc"])
     car["M"] = D.materials
     car["O"] = D.objects
 
@@ -651,6 +684,43 @@ def load_real(car_id, steer=0.0):
     car["set"] = {part: fill(part) for part in slots}
     car["rim"] = bsdf(made["rim"])
     return car
+
+
+def fit_wheels(car, fits, rim, accent, disc):
+    """Other wheel shapes, drawn by the app, at the size of the car's own rims. Hidden at first."""
+    geo = geo_objects()
+    for design in car["spec"]["wheels"]:
+        car["wheels"][design] = []
+        for part, mat in (("face", rim), ("accent", accent)):
+            geo[f"{design}_{part}"].materials.append(mat)
+        for side, c, sx, turn, (radius, outer) in fits:
+            k = radius / WHEEL_RADIUS
+            place = (
+                (turn or Matrix())
+                @ Matrix.Translation((sx * (outer - k * WHEEL_LIP), float(c[1]), float(c[2])))
+                @ Matrix.Rotation(sx * math.pi / 2, 4, "Z")
+                @ Matrix.Scale(k, 4)
+            )
+            for part in ("face", "accent"):
+                o = D.objects.new(f"{design} {side} {part}", geo[f"{design}_{part}"])
+                bpy.context.scene.collection.objects.link(o)
+                o.matrix_world = place
+                o.hide_render = True
+                car["wheels"][design].append(o)
+            if car["spec"].get("brake_discs"):
+                # These cars have nothing behind their own closed wheels.
+                bpy.ops.mesh.primitive_cylinder_add(
+                    radius=radius * 0.72, depth=0.022, vertices=128, rotation=(0, math.pi / 2, 0)
+                )
+                o = bpy.context.object
+                o.matrix_world = (
+                    (turn or Matrix())
+                    @ Matrix.Translation((sx * (outer - 0.62 * radius), float(c[1]), float(c[2])))
+                    @ o.matrix_basis
+                )
+                o.data.materials.append(disc)
+                o.hide_render = True
+                car["wheels"][design].append(o)
 
 
 def clear_headlights(o, lens, front):

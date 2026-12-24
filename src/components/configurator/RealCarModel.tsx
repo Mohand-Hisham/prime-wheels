@@ -6,8 +6,10 @@ import { resolveBuild } from "@/lib/configurator/build";
 import { modelOf } from "@/lib/configurator/models";
 import type { CarModelProps } from "./CarModel";
 import { applyFinish } from "./materials";
+import { wheelGeometry } from "./wheels";
 
 const DOOR_ANGLE = 1.05;
+const DISC = new THREE.CylinderGeometry(0.217, 0.217, 0.022, 96).rotateX(Math.PI / 2);
 
 const WHITE = new THREE.Color("#dcdad0");
 const BLACK = new THREE.Color("#060607");
@@ -119,7 +121,16 @@ function prepare(source: THREE.Group) {
     const node = root.getObjectByName(name);
     return node ? [{ node, sign: name === "doorL" ? -1 : 1 }] : [];
   });
-  return { root, colours, paint, roof, rim, glass, lamp: own.lamp, tail: own.tail, doors };
+  const accent = physical({ color: "#b9bcbf", metalness: 0.95, roughness: 0.3 });
+  const disc = physical({ color: "#8f9294", metalness: 0.9, roughness: 0.4 });
+  const wheels = {
+    own: root.getObjectByName("wheels"),
+    // The loader turns the spaces in names into underscores.
+    hubs: root.children.filter((o) => o.name.startsWith("hub_")),
+    accent,
+    disc: seen.has("disc") ? null : disc,
+  };
+  return { root, colours, paint, roof, rim, glass, lamp: own.lamp, tail: own.tail, doors, wheels };
 }
 
 export function RealCarModel({
@@ -178,7 +189,28 @@ export function RealCarModel({
     invalidate();
   }, [doorsOpen, targets, invalidate]);
 
-  // The reflection shares geometry and materials, so only the doors have to follow.
+  // Swap wheel designs. "std" is the car's own wheel, the others are drawn by the app.
+  useEffect(() => {
+    const { own, hubs, accent, disc } = car.wheels;
+    const geometry = wheelGeometry(choice.wheel.design);
+    if (own) own.visible = !geometry;
+    if (geometry) {
+      for (const hub of hubs) {
+        hub.add(new THREE.Mesh(geometry.face, car.rim), new THREE.Mesh(geometry.accent, accent));
+        // Some cars have nothing behind their own, closed wheels.
+        if (disc) {
+          const plate = new THREE.Mesh(DISC, disc);
+          plate.position.z = -0.07;
+          hub.add(plate);
+        }
+      }
+    }
+    settled.current = false;
+    invalidate();
+    return () => hubs.forEach((hub) => hub.clear());
+  }, [car, choice.wheel.design, invalidate]);
+
+  // The reflection shares geometry and materials, so only the moving parts have to follow.
   useEffect(() => {
     const holder = mirrorRef.current;
     if (!holder) return;
@@ -186,7 +218,7 @@ export function RealCarModel({
     holder.add(copy);
     invalidate();
     return () => void copy.removeFromParent();
-  }, [car, reflection, invalidate]);
+  }, [car, choice.wheel.design, reflection, invalidate]);
 
   useFrame((_, delta) => {
     if (settled.current) return;

@@ -7,6 +7,7 @@ import time, os, json
 from PIL import Image
 
 OUT = S + "out/"
+APP = Path(__file__).resolve().parent.parent.parent
 P = 0.7
 W, H = 1600, 900
 EV = {"driver": 1.0, "cabin": 0.55, "seats": 0.3}
@@ -357,7 +358,84 @@ def job(scene, view, car_id="pw-one", spp=26, thr=0.06, test=False):
     print("DONE", scene, view, round(time.time() - t0), flush=True)
 
 
+def wheel_job(scene, view, car_id):
+    """Adds the other wheel shapes to a view of a real car that has been rendered before."""
+    t0 = time.time()
+    key = f"cars/{car_id}/{scene}/{view}"
+    d = OUT + key + "/"
+    done = APP / "public" / "renders" / key
+    manifest = json.loads((APP / "src/lib/configurator/renders.json").read_text())
+    meta = json.loads(Path(d + "meta.json").read_text()) if os.path.exists(d + "meta.json") else None
+    meta = meta or manifest[key]
+    rect = meta["layers"].get("std-black")
+    os.makedirs(d, exist_ok=True)
+    car = build(scene, view, car_id)
+    # The first masks of these cars missed part of the wheels, so their own wheels are drawn again.
+    again = "rim" in car["spec"]
+    if not rect and not again:
+        return
+    designs = [w for w in car["wheels"] if w != "std"]
+    layers = [f"{w}-{f}" for w in designs for f in ("silver", "black", "bronze", "caliper")]
+    if all(n in meta["layers"] for n in layers if car["calipers"] or "caliper" not in n):
+        return
+    setup(W, H, 10, 0.1)
+    put = handles(car)
+    for part in ("leather", "trim", "caliper"):
+        put[part](0)
+    setp(bsdf(car["paint"]), color=(0, 0, 0), spec=0, metal=0, rough=0.45, coat=1, coatr=0.02)
+    car["flake"].inputs["Strength"].default_value = 0
+    ev = {"day": 0.2, "night": 0.25, "studio": 0}[scene]
+    base = Image.open(done / "base.webp").convert("RGB")
+    tw, th = 240, 135
+    old = Image.open(done / "thumb.webp").convert("RGB")
+    names = list(meta["layers"])
+    small = {n: old.crop((0, i * th, tw, (i + 1) * th)) for i, n in enumerate([*names, "mask"])}
+    mask = small.pop("mask")
+    if again:
+        m = masks(car)
+        rect = bbox(m[..., 0], 6)
+        if not rect:
+            return
+        whole = Image.fromarray((m * 255 + 0.5).astype(np.uint8))
+        whole.save(d + "mask.webp", lossless=True, method=6)
+        mask = whole.resize((tw, th), Image.LANCZOS)
+
+    border(rect)
+
+    def go(name):
+        image = enc(render(S + f"tmpw-{car_id}-{scene}-{view}"), ev)
+        image.save(d + name + ".webp", quality=84, method=6)
+        meta["layers"][name] = list(rect)
+        whole = base.copy()
+        whole.paste(image, (rect[0], rect[1]))
+        small[name] = whole.resize((tw, th), Image.LANCZOS)
+
+    for w in ["std", *designs] if again else designs:
+        set_wheel(car, w)
+        for f, look in FIN.items():
+            if (w, f) == ("std", "silver"):
+                continue
+            setp(car["rim"], **look)
+            go(f"{w}-{f}")
+        if car["calipers"]:
+            setp(car["rim"], **FIN["silver"])
+            put["caliper"](P)
+            go(f"{w}-caliper")
+            put["caliper"](0)
+    rows = [small[n] for n in meta["layers"]] + [mask]
+    atlas = Image.new("RGB", (tw, th * len(rows)))
+    for i, row in enumerate(rows):
+        atlas.paste(row, (0, i * th))
+    atlas.save(d + "thumb.webp", quality=90, method=6)
+    json.dump(meta, open(d + "meta.json", "w"))
+    print("DONE wheels", car_id, scene, view, round(time.time() - t0), flush=True)
+
+
 if __name__ == "__main__":
     # scene:view for the PW One, scene:view:car for the others
+    # wheels:scene:view:car adds the other wheel shapes to a finished view
     for j in sys.argv[1:]:
-        job(*j.split(":"))
+        if j.startswith("wheels:"):
+            wheel_job(*j.split(":")[1:])
+        else:
+            job(*j.split(":"))

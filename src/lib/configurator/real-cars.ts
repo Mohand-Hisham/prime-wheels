@@ -51,6 +51,12 @@ const caliperChoices = (first: keyof typeof calipers, price: number) => [
     .map((c) => ({ ...c, price })),
 ];
 
+const designs = {
+  five: { name: "five Y-spoke", detail: "Open and sporty, shows off the brakes" },
+  mesh: { name: "fifteen-spoke", detail: "Fine, polished-looking spokes" },
+  eight: { name: "eight-spoke", detail: "The rally wheel of the sixties" },
+};
+
 type Details = Omit<
   Catalog,
   | "carId"
@@ -68,13 +74,16 @@ type Details = Omit<
   engine: { name: string; detail: string; weight: number };
   otherEngines?: (Omit<Drivetrain, "rangeDelta"> & { range?: number })[];
   charging?: Pick<Drivetrain, "chargeMinutes" | "chargeKw">;
+  /** The wheels the car came with. */
   wheel: string;
+  /** Other designs, each with its price. They have to match "wheels" in scripts/renders/real.py. */
+  otherWheels: [design: keyof typeof designs, inches: number, price: number][];
   calipers?: Swatch[];
 };
 
 function realCar(carId: string, details: Details): Catalog {
   const car = getCar(carId)!;
-  const { engine, otherEngines = [], charging, wheel, ...rest } = details;
+  const { engine, otherEngines = [], charging, wheel, otherWheels, ...rest } = details;
   return {
     carId,
     name: fullName(car),
@@ -86,7 +95,17 @@ function realCar(carId: string, details: Details): Catalog {
       ...otherEngines.map((e) => ({ ...e, rangeDelta: 0 })),
     ].map((d) => ({ ...d, ...charging })),
     batteries: [],
-    wheels: [{ id: "std", name: wheel, detail: "", design: "std", price: 0, rangeDelta: 0 }],
+    wheels: [
+      { id: "std", name: wheel, detail: "Standard", design: "std", price: 0, rangeDelta: 0 },
+      ...otherWheels.map(([design, inches, price]) => ({
+        id: design,
+        name: `${inches}-inch ${designs[design].name}`,
+        detail: designs[design].detail,
+        design,
+        price,
+        rangeDelta: 0,
+      })),
+    ],
     calipers: [],
     ...rest,
     note: `PrimeWheels is a demo shop and is not connected to ${car.brand}. Colours on screen are close matches, and option prices are examples.${car.priceNote ? ` Price of the car: ${car.priceNote.charAt(0).toLowerCase()}${car.priceNote.slice(1)}` : ""}`,
@@ -117,6 +136,10 @@ const details: Record<string, Details> = {
     roofs: [],
     glass: privacyGlass(500),
     wheel: "22-inch five-V-spoke",
+    otherWheels: [
+      ["five", 22, 2_600],
+      ["mesh", 22, 3_400],
+    ],
     wheelFinishes: wheelColours("Silver, diamond-turned", 1_000, 1_400),
     calipers: caliperChoices("black", 450),
     seats: [
@@ -176,6 +199,10 @@ const details: Record<string, Details> = {
     roofs: [],
     glass: privacyGlass(900),
     wheel: "18-inch split-spoke alloy",
+    otherWheels: [
+      ["five", 18, 4_200],
+      ["mesh", 18, 5_200],
+    ],
     wheelFinishes: wheelColours("Silver", 2_000, 2_400),
     calipers: caliperChoices("red", 1_200),
     seats: [
@@ -214,6 +241,10 @@ const details: Record<string, Details> = {
     roofs: [],
     glass: privacyGlass(500),
     wheel: "20-inch five-double-spoke",
+    otherWheels: [
+      ["five", 20, 1_200],
+      ["mesh", 20, 1_700],
+    ],
     wheelFinishes: wheelColours("Silver", 800, 1_100),
     calipers: caliperChoices("black", 500),
     seats: [
@@ -255,6 +286,10 @@ const details: Record<string, Details> = {
     roofs: [],
     glass: privacyGlass(400),
     wheel: "20-inch seven-spoke forged",
+    otherWheels: [
+      ["five", 20, 2_400],
+      ["mesh", 20, 3_100],
+    ],
     wheelFinishes: wheelColours("Silver", 900, 1_100),
     calipers: caliperChoices("yellow", 600),
     seats: [
@@ -307,6 +342,10 @@ const details: Record<string, Details> = {
     roofs: [],
     glass: privacyGlass(450),
     wheel: "18-inch five-twin-spoke",
+    otherWheels: [
+      ["five", 18, 1_100],
+      ["mesh", 18, 1_600],
+    ],
     wheelFinishes: wheelColours("Silver", 700, 950),
     calipers: caliperChoices("black", 450),
     seats: [
@@ -347,6 +386,10 @@ const details: Record<string, Details> = {
     roofs: [],
     glass: privacyGlass(300),
     wheel: "17-inch alloy",
+    otherWheels: [
+      ["five", 17, 650],
+      ["mesh", 17, 900],
+    ],
     wheelFinishes: wheelColours("Silver", 500, 650),
     seats: [
       swatch("grey", "Light grey cloth", "#8d8e8b"),
@@ -409,6 +452,10 @@ const details: Record<string, Details> = {
     ],
     glass: privacyGlass(250),
     wheel: "10-inch steel",
+    otherWheels: [
+      ["eight", 10, 450],
+      ["mesh", 10, 600],
+    ],
     wheelFinishes: wheelColours("Silver", 200, 300),
     seats: [
       swatch("black", "Black vinyl", "#101011"),

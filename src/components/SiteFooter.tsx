@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { creditedPhotos, licenceUrl } from "@/lib/photos";
 
 /** Who made the 3D cars, and the model each of them made. Details in public/models/CREDITS.md. */
 const modellers = [
@@ -18,15 +19,15 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <div className="text-lg font-bold tracking-[0.2em]">PRIMEWHEELS</div>
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-            Modern performance and luxury cars, built the way you want them.
+            Performance and luxury cars worth looking forward to.
           </p>
         </div>
         <FooterCol
           title="Explore"
           links={[
             ["All cars", "/browse"],
-            ["Build your own", "/configure"],
             ["Compare", "/compare"],
+            ["Build your own", "/configure"],
             ["Favorites", "/favorites"],
           ]}
         />
@@ -61,7 +62,24 @@ export function SiteFooter() {
           >
             CC BY 4.0
           </a>
-          . Home page photo from Unsplash.
+          . Car photos from Unsplash, except the{" "}
+          {creditedPhotos.map((p, i) => (
+            <span key={p.file}>
+              {i > 0 && " and the "}
+              <a href={p.page} className="underline underline-offset-2 hover:text-foreground">
+                {p.file === "pagani-zonda" ? "Zonda" : "Mini"}
+              </a>{" "}
+              by {p.by} (
+              <a
+                href={licenceUrl(p.licence!)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {p.licence}
+              </a>
+              , cropped)
+            </span>
+          ))}
+          .
         </p>
       </div>
     </footer>

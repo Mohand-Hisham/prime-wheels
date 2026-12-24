@@ -101,17 +101,14 @@ const FULL: Box = [0, 0, 1, 1];
 const NONE: Rgb = [0, 0, 0];
 
 /**
- * These views are exposed for a dark cabin, so upholstery comes out brighter than in the other
- * pictures. This evens it out.
+ * The driver's view is exposed for a dark cabin, so upholstery comes out brighter there than in the
+ * other pictures. This evens it out.
  */
-const UPHOLSTERY_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42, cabin: 0.54 };
-/** The real cars have their seats rendered from inside the cabin too, unlike the PW One. */
-const REAL_SEATS_LIGHT = 0.58;
+const CABIN_LIGHT = 0.42;
 
 function coloursOf(build: Build, view: ViewId) {
   const r = resolveBuild(build);
-  const light =
-    UPHOLSTERY_LIGHT[view] ?? (view === "seats" && !r.catalog.concept ? REAL_SEATS_LIGHT : 1);
+  const light = view === "driver" ? CABIN_LIGHT : 1;
   const upholstery = (hex: string) => linear(hex).map((c) => c * light) as Rgb;
   return {
     paint: linear(r.paint.color),

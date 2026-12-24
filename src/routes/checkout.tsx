@@ -23,7 +23,7 @@ function describe(build: Build) {
   return [
     !concept && r.drivetrain.name,
     r.paint.name,
-    concept ? r.wheel.name : `${r.wheelFinish.name} wheels`,
+    concept ? r.wheel.name : `${r.wheel.name} wheels in ${r.wheelFinish.name}`,
     r.roof && !concept && `${r.roof.name} roof`,
     r.seat && (concept ? `${r.seat.name} leather` : r.seat.name),
     r.battery?.name,

@@ -8,8 +8,6 @@ export const views = [
   { id: "nose", label: "Front", inside: false },
   { id: "tail", label: "Rear", inside: false },
   { id: "driver", label: "Driver's view", inside: true },
-  { id: "cabin", label: "Cabin", inside: true },
-  { id: "seats", label: "Seats", inside: true },
 ] as const;
 
 export type ViewId = (typeof views)[number]["id"];

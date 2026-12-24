@@ -1,7 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Heart, Check, ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { Heart, Check, ArrowLeft, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-import { getCar, formatPrice, cars, fullName } from "@/lib/cars";
+import { getCar, formatPrice, cars, fullName, type Car } from "@/lib/cars";
+import { catalogOf, posterOf } from "@/lib/configurator/catalog";
+import { licenceUrl, photosOf, type Photo } from "@/lib/photos";
 import { useStore } from "@/lib/store";
 import { CarCard } from "@/components/CarCard";
 import { cn } from "@/lib/utils";
@@ -70,13 +73,7 @@ function CarPage() {
   return (
     <div>
       <div className="relative">
-        <img
-          src={car.image}
-          alt={fullName(car)}
-          width={1800}
-          height={1200}
-          className="h-[58dvh] min-h-80 w-full object-cover object-[50%_62%] lg:h-[68dvh]"
-        />
+        <Gallery key={car.id} car={car} />
         <Link
           to="/browse"
           className="absolute left-4 top-4 inline-flex h-10 items-center gap-2 rounded-md bg-background px-4 text-sm font-medium transition-colors hover:bg-secondary sm:left-6 sm:top-6"
@@ -106,6 +103,8 @@ function CarPage() {
               </li>
             ))}
           </ul>
+
+          {car.buildable && <BuildTeaser car={car} />}
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -116,22 +115,24 @@ function CarPage() {
             </div>
             {car.priceNote && <p className="mt-2 text-sm text-muted-foreground">{car.priceNote}</p>}
 
-            <Link
-              to="/configure"
-              search={{ car: car.id }}
-              className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
-            >
-              Build yours
-            </Link>
             {!car.concept && (
               <button
                 type="button"
                 onClick={onAdd}
                 disabled={inCart(car.id)}
-                className="mt-2.5 h-12 w-full rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-55"
+                className="mt-6 h-12 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 disabled:pointer-events-none disabled:opacity-55"
               >
                 {inCart(car.id) ? "In your cart" : "Add to cart"}
               </button>
+            )}
+            {car.buildable && (
+              <Link
+                to="/configure"
+                search={{ car: car.id }}
+                className="mt-2.5 flex h-12 w-full items-center justify-center rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
+              >
+                Build your own
+              </Link>
             )}
             <button
               type="button"
@@ -163,6 +164,89 @@ function CarPage() {
           ))}
         </div>
       </section>
+    </div>
+  );
+}
+
+/** The photographs of a car: one large, the others underneath to pick from. */
+function Gallery({ car }: { car: Car }) {
+  const photos = car.concept ? [{ src: car.image, alt: fullName(car) }] : photosOf(car.id);
+  const [current, setCurrent] = useState(0);
+  const photo: Photo = photos[current];
+  return (
+    <>
+      <img
+        src={photo.src}
+        alt={photo.alt || fullName(car)}
+        width={1800}
+        height={1200}
+        className="h-[58dvh] min-h-80 w-full bg-muted object-cover object-[50%_62%] lg:h-[72dvh]"
+      />
+      {(photos.length > 1 || photo.by) && (
+        <div className="mx-auto mt-3 flex max-w-7xl flex-wrap items-start justify-between gap-x-8 gap-y-3 px-6">
+          {photos.length > 1 && (
+            <div className="flex gap-2.5">
+              {photos.map((p, i) => (
+                <button
+                  key={p.src}
+                  type="button"
+                  onClick={() => setCurrent(i)}
+                  aria-label={`Photo ${i + 1}: ${p.alt}`}
+                  aria-pressed={i === current}
+                  className="h-14 w-[5.25rem] overflow-hidden rounded-md outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-foreground sm:h-20 sm:w-[7.5rem]"
+                >
+                  <img src={p.src} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+          {photo.by && (
+            <p className="text-xs text-muted-foreground">
+              Photo by{" "}
+              <a href={photo.page} className="underline underline-offset-2 hover:text-foreground">
+                {photo.by}
+              </a>
+              ,{" "}
+              <a
+                href={licenceUrl(photo.licence!)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {photo.licence}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function BuildTeaser({ car }: { car: Car }) {
+  const catalog = catalogOf(car.id);
+  return (
+    <div className="group relative mt-14 grid items-center gap-6 rounded-lg bg-secondary p-5 sm:grid-cols-2">
+      <img
+        src={posterOf(catalog)}
+        alt=""
+        loading="lazy"
+        className="aspect-video w-full rounded-md object-cover"
+      />
+      <div>
+        <h2 className="text-2xl font-semibold">Make it yours</h2>
+        <p className="mt-2 text-muted-foreground">
+          {catalog.paints.length} colours, {catalog.wheels.length} wheel designs and{" "}
+          {catalog.extras.length} extras to choose from.
+        </p>
+        <Link
+          to="/configure"
+          search={{ car: car.id }}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          <span aria-hidden className="absolute inset-0 rounded-lg" />
+          Build your own
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
     </div>
   );
 }

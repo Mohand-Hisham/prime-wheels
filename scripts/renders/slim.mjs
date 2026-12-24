@@ -41,9 +41,18 @@ const after = prims.reduce((n, p) => n + count(p), 0);
 await doc.transform(
   // Not the materials: the app tells them apart by name, even where two look the same.
   dedup({ propertyTypes: ["Accessor", "Mesh", "Texture"] }),
-  prune({ keepAttributes: true }),
+  // The empty nodes mark where the wheels go.
+  prune({ keepAttributes: true, keepLeaves: true }),
   textureCompress({ encoder: sharp, targetFormat: "webp", quality: 80 }),
   meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 10 }),
 );
 await io.write(output, doc);
-console.log(output, Math.round(total), "->", Math.round(after), "triangles,", statSync(output).size, "bytes");
+console.log(
+  output,
+  Math.round(total),
+  "->",
+  Math.round(after),
+  "triangles,",
+  statSync(output).size,
+  "bytes",
+);

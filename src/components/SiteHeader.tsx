@@ -12,16 +12,16 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           <NavItem to="/browse">Cars</NavItem>
-          <NavItem to="/configure">Build your own</NavItem>
           <NavItem to="/compare">Compare</NavItem>
+          <NavItem to="/configure">Build your own</NavItem>
           <NavItem to="/support">Support</NavItem>
         </nav>
         <div className="flex items-center sm:gap-1">
           <Link
-            to="/configure"
+            to="/browse"
             className="mr-1 rounded-md px-2.5 py-2 text-sm font-semibold transition-colors hover:bg-secondary md:hidden"
           >
-            Build
+            Cars
           </Link>
           <IconLink to="/browse" label="Search">
             <Search className="h-[18px] w-[18px]" />

@@ -1,6 +1,6 @@
 # PrimeWheels
 
-A responsive web storefront for modern performance and luxury cars. Visitors can browse and compare real models, build their own car in a photoreal configurator, and go through a demo checkout.
+A responsive web storefront for modern performance and luxury cars. Visitors can browse and compare fifteen real models, save favorites, build seven of them to order, and go through a demo checkout.
 
 **Live demo:** https://prime-wheels.mohandhisham4-b15.workers.dev/
 
@@ -8,16 +8,16 @@ A responsive web storefront for modern performance and luxury cars. Visitors can
 
 ## Features
 
-- **Car configurator:** build any car in the shop. Pick its paint, wheel colour, brake calipers, roof, glass, interior, version and extras, and the picture, price and technical data follow every choice. Compare with the standard car, look closer, search the options, save builds, share them by link and put several in the cart.
-  - Seven real cars, from a 1964 Mini Cooper S to an Audi RS 7. Each one is a full 3D model, rendered from ten angles outside and inside.
-  - A live 3D view to walk around the car, sit in the driver's seat and switch on the lights.
-- **Catalog and search:** browse all models and filter by brand, segment and price, with keyword search.
+- **Catalog and search:** browse all models and filter by brand, body style, powertrain and price, with keyword search.
 - **Sorting:** order results by price or power.
 - **Car detail pages:** headline specs (power, torque, 0-60 time, top speed), description and price for each model.
 - **Compare:** put several cars next to each other across specs, category, brand and price.
 - **Favorites and cart:** saved to `localStorage`, so they survive a page reload.
 - **Checkout flow:** order review with fees and total, form validation and a confirmation screen.
 - **Support and account pages:** contact page and a demo account summary.
+- **Car configurator:** seven of the cars can be built to order. Pick the paint, wheel shape and colour, brake calipers, roof, glass, interior, version and extras, and the picture, price and technical data follow every choice. Compare with the standard car, look closer, search the options, save builds, share them by link and put several in the cart.
+  - Seven real cars, from a 1964 Mini Cooper S to an Audi RS 7. Each one is a full 3D model, rendered from eight angles.
+  - A live 3D view to walk around the car, sit in the driver's seat and switch on the lights.
 - **Responsive design** for mobile, tablet and desktop.
 
 ## How it is built
@@ -63,7 +63,7 @@ Build for production with `npm run build`, and preview the build with `npm run p
 
 - 3D cars by [Pisano Industries](https://sketchfab.com/3d-models/54001647c1084605aad7525370d93bb8), [jpo1703](https://sketchfab.com/3d-models/de954b33bc8e4552903f98941ae41be2), [lazercar](https://sketchfab.com/3d-models/9462b07c10244fd4a28d86846dc9e3a9), [PolyTigr](https://sketchfab.com/3d-models/c8cd27c3c8cf4e2d86da031f1e98f8c8), [Peter_D](https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04), [Alex Murias](https://sketchfab.com/3d-models/814cf3f8cfd64594b1c4f96e873c3cef), [kowalski_30](https://sketchfab.com/3d-models/f4eaecb588254bfabf295fedfdf01775), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Models and changes are listed in `public/models/CREDITS.md`.
 - Sky lighting in the renders from [Poly Haven](https://polyhaven.com/hdris) (CC0).
-- Home page photo from [Unsplash](https://unsplash.com/license). PrimeWheels is not affiliated with any of the brands shown. Option prices are examples.
+- Car photos from [Unsplash](https://unsplash.com/license), except the [Zonda](https://commons.wikimedia.org/wiki/File:Pagani_Zonda_C12.jpg) by Y. Leclercq ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and the [Mini](https://commons.wikimedia.org/wiki/File:1964_Austin_Mini_Cooper_S.jpg) by Dave Hamster ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped). PrimeWheels is not affiliated with any of the brands shown. Option prices are examples.
 
 ## Author
 

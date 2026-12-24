@@ -46,6 +46,40 @@ function hubCap(z: number) {
   return cap.translate(0, 0, z);
 }
 
+/** A straight spoke from one angle and radius to another. */
+function bar(
+  a0: number,
+  a1: number,
+  r0: number,
+  r1: number,
+  w0: number,
+  w1: number,
+  depth: number,
+) {
+  const steps = 12;
+  const from = new THREE.Vector2(Math.cos(a0), Math.sin(a0)).multiplyScalar(r0);
+  const to = new THREE.Vector2(Math.cos(a1), Math.sin(a1)).multiplyScalar(r1);
+  const along = to.clone().sub(from).normalize();
+  const across = new THREE.Vector2(-along.y, along.x);
+  const left: THREE.Vector2[] = [];
+  const right: THREE.Vector2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const centre = from.clone().lerp(to, t);
+    const side = across.clone().multiplyScalar((w0 + (w1 - w0) * t) / 2);
+    left.push(centre.clone().add(side));
+    right.push(centre.clone().sub(side));
+  }
+  return new THREE.ExtrudeGeometry(new THREE.Shape([...right, ...left.reverse()]), {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.0045,
+    bevelSegments: 4,
+    curveSegments: 1,
+  }).translate(0, 0, 0.098 - depth);
+}
+
 /** A tapered spoke from the hub to the rim, subdivided along its length so it can be dished. */
 function spoke(angle: number, lean: number, inner: number, outer: number) {
   const steps = 10;
@@ -103,6 +137,55 @@ function meshWheel() {
   return { face: merge([face, barrel()]), accent: hubCap(0.058) };
 }
 
+/** Wheel nuts in a ring around the centre cap. */
+function nuts(z: number, count = 5) {
+  return Array.from({ length: count }, (_, i) => {
+    const a = ((i + 0.5) / count) * Math.PI * 2;
+    return new THREE.CylinderGeometry(0.0058, 0.0066, 0.012, 6)
+      .rotateX(Math.PI / 2)
+      .translate(Math.cos(a) * 0.0455, Math.sin(a) * 0.0455, z);
+  });
+}
+
+/** Five broad spokes that split in two on their way to the rim. */
+function fiveWheel() {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+    parts.push(
+      bar(a, a, 0.03, 0.172, 0.05, 0.04, 0.02),
+      bar(a + 0.03, a + 0.235, 0.135, 0.291, 0.026, 0.021, 0.02),
+      bar(a - 0.03, a - 0.235, 0.135, 0.291, 0.026, 0.021, 0.02),
+    );
+  }
+  const face = dish(merge([...parts, hubPlate()]), 0.05);
+  return { face: merge([face, barrel()]), accent: merge([hubCap(0.053), ...nuts(0.055)]) };
+}
+
+/** Eight straight, chunky spokes: the magnesium wheel of 1960s racing. */
+function eightWheel() {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    parts.push(bar(a, a, 0.05, 0.268, 0.04, 0.054, 0.03));
+  }
+  const ring = new THREE.LatheGeometry(
+    [
+      [0.25, 0.062],
+      [0.25, 0.092],
+      [0.254, 0.097],
+      [0.274, 0.099],
+      [0.284, 0.099],
+    ].map(([r, z]) => new THREE.Vector2(r, z)),
+    96,
+  ).rotateX(Math.PI / 2);
+  const hub = new THREE.CylinderGeometry(0.088, 0.092, 0.034, 64)
+    .rotateX(Math.PI / 2)
+    .translate(0, 0, 0.083);
+  const face = dish(merge([...parts, ring, hub]), 0.03, 1.2);
+  return { face: merge([face, barrel()]), accent: merge([hubCap(0.071), ...nuts(0.075, 4)]) };
+}
+
 function aeroWheel() {
   const slots = 7;
   const disc = new THREE.Shape().absarc(0, 0, 0.292, 0, Math.PI * 2, false);
@@ -151,12 +234,20 @@ export type WheelGeometry = { face: THREE.BufferGeometry; accent: THREE.BufferGe
 
 const cache = new Map<Wheel["design"], WheelGeometry>();
 
-/** Geometry for designs that are not part of the car file. "blade" ships with the model. */
+const builders: Partial<Record<Wheel["design"], () => WheelGeometry>> = {
+  aero: aeroWheel,
+  mesh: meshWheel,
+  five: fiveWheel,
+  eight: eightWheel,
+};
+
+/** Geometry for designs that are not part of the car file. "blade" and "std" ship with the model. */
 export function wheelGeometry(design: Wheel["design"]): WheelGeometry | null {
-  if (design === "blade") return null;
+  const make = builders[design];
+  if (!make) return null;
   let geometry = cache.get(design);
   if (!geometry) {
-    geometry = design === "aero" ? aeroWheel() : meshWheel();
+    geometry = make();
     cache.set(design, geometry);
   }
   return geometry;

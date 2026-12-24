@@ -10,7 +10,7 @@ const put = (n: string, f: BufferGeometry) => {
     i: f.index ? Array.from(f.index.array) : null,
   };
 };
-for (const d of ["aero", "mesh"] as const) {
+for (const d of ["aero", "mesh", "five", "eight"] as const) {
   const w = wheelGeometry(d)!;
   put(d + "_face", w.face);
   put(d + "_accent", w.accent);

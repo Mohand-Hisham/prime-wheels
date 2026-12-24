@@ -191,8 +191,10 @@ def export(car_id):
     w = Writer()
     screens = {n for n, r in car["role"].items() if r == "screen"}
     groups = {}
+    own_wheels = set(car["wheels"].pop("std"))
+    other_wheels = {o for parts in car["wheels"].values() for o in parts}
     for o in D.objects:
-        if o.type != "MESH" or o.name.endswith("-mask"):
+        if o.type != "MESH" or o.name.endswith("-mask") or o in other_wheels:
             continue
         p, n, uv, mat = corners(o)
         door = np.repeat(door_of(car, o, p), 3)
@@ -201,7 +203,8 @@ def export(car_id):
                 pick = (np.minimum(mat, len(o.material_slots) - 1) == i) & (door == d)
                 if not pick.any() or not s.material:
                     continue
-                place = ("roof" if o in car["roof"] else "body", "doorL", "doorR")[d]
+                whole = "roof" if o in car["roof"] else "wheels" if o in own_wheels else "body"
+                place = (whole, "doorL", "doorR")[d]
                 groups.setdefault((place, s.material.name), []).append(
                     (p[pick], n[pick], uv[pick] * tiling(s.material))
                 )
@@ -233,6 +236,18 @@ def export(car_id):
         w.j["scenes"][0]["nodes"].append(
             w.add("nodes", dict(name=place, children=children, translation=hinge.tolist()))
         )
+    # Empty nodes where the app puts its other wheel shapes, sized for this car.
+    for side, c, sx, _, (radius, outer) in car["fits"]:
+        k = radius / WHEEL_RADIUS
+        x = sx * (outer - k * WHEEL_LIP)
+        turned = [0, sx * math.sqrt(0.5), 0, math.sqrt(0.5)]
+        node = dict(
+            name=f"hub {'front' if c[1] < 0 else 'rear'} {side}",
+            translation=[float(x), float(c[2]), float(-c[1])],
+            rotation=turned,
+            scale=[k, k, k],
+        )
+        w.j["scenes"][0]["nodes"].append(w.add("nodes", node))
     w.save(S + f"{car_id}-full.glb")
 
 

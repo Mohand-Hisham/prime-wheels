@@ -9,23 +9,20 @@ import type { ViewId } from "@/lib/configurator/views";
 import { CarPicture } from "./CarPicture";
 import { Card, CardList, ExtraToggle, Group, SwatchRow, optionPrice } from "./controls";
 
-/** Wood and metal trim is in the interior card, but only shows on the dashboard. */
-type Subject = SectionId | "dashboard";
-export type Update = (patch: Partial<Build>, subject: Subject) => void;
+export type Update = (patch: Partial<Build>, subject: SectionId) => void;
 type Props = { build: Build; update: Update };
 
 /** The first view is where a change shows best. The others will do as well. */
-const goodViews: Record<Subject, ViewId[]> = {
+const goodViews: Record<SectionId, ViewId[]> = {
   model: ["front", "side", "rear", "top", "nose", "tail"],
   paint: ["front", "side", "rear", "top", "nose", "tail", "wheel"],
   roof: ["top", "side"],
   wheels: ["wheel", "side"],
-  interior: ["seats", "driver", "cabin"],
-  dashboard: ["driver", "cabin"],
+  interior: ["driver"],
   extras: [],
 };
 
-export const viewsFor = (subject: Subject) => goodViews[subject];
+export const viewsFor = (subject: SectionId) => goodViews[subject];
 
 /** Where the front wheel sits in the studio close-up, for the pictures of the wheel designs. */
 const WHEEL_CROP: [number, number, number, number] = [0.29, 0.1, 0.43, 0.78];
@@ -244,7 +241,7 @@ function InteriorCard({ build, update }: Props) {
             kind="trim"
             options={catalog.trims}
             selected={build.trim}
-            onSelect={(id) => update({ trim: id }, concept ? "interior" : "dashboard")}
+            onSelect={(id) => update({ trim: id }, "interior")}
           />
         </Group>
       )}

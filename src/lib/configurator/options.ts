@@ -22,7 +22,7 @@ export type Wheel = {
   name: string;
   detail: string;
   /** "std" is the wheel a real car came with. */
-  design: "blade" | "aero" | "mesh" | "std";
+  design: "blade" | "aero" | "mesh" | "five" | "eight" | "std";
   price: number;
   rangeDelta: number;
 };

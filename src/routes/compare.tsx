@@ -18,7 +18,11 @@ export const Route = createFileRoute("/compare")({
 });
 
 function ComparePage() {
-  const [selected, setSelected] = useState<string[]>(["audi-rs7", "nissan-gt-r", "volvo-s90"]);
+  const [selected, setSelected] = useState<string[]>([
+    "porsche-911-gt3",
+    "bmw-m5",
+    "tesla-model-3",
+  ]);
   const [picking, setPicking] = useState(false);
 
   const list = selected.map((id) => getCar(id)!).filter(Boolean) as Car[];
