@@ -4,7 +4,7 @@ import type { Build, SectionId } from "@/lib/configurator/build";
 import { resolveBuild } from "@/lib/configurator/build";
 import { catalogOf, type Catalog } from "@/lib/configurator/catalog";
 import { finishLabels, type PaintFinish } from "@/lib/configurator/options";
-import { recipeFor } from "@/lib/configurator/renders";
+import { recipeFor, scenesOf, viewsOf } from "@/lib/configurator/renders";
 import type { ViewId } from "@/lib/configurator/views";
 import { CarPicture } from "./CarPicture";
 import { Card, CardList, ExtraToggle, Group, SwatchRow, optionPrice } from "./controls";
@@ -22,9 +22,10 @@ const goodViews: Record<SectionId, ViewId[]> = {
   extras: [],
 };
 
-export const viewsFor = (subject: SectionId) => goodViews[subject];
+export const viewsFor = (subject: SectionId, catalog: Catalog) =>
+  goodViews[subject].filter((id) => viewsOf(catalog).some((v) => v.id === id));
 
-/** Where the front wheel sits in the studio close-up, for the pictures of the wheel designs. */
+/** Where the front wheel sits in the close-up, for the pictures of the wheel designs. */
 const WHEEL_CROP: [number, number, number, number] = [0.29, 0.1, 0.43, 0.78];
 
 const toggled = (list: string[], id: string) =>
@@ -134,6 +135,7 @@ function PaintCard({ build, update }: Props) {
 
 function WheelsCard({ build, update }: Props) {
   const r = resolveBuild(build);
+  const place = scenesOf(r.catalog)[0].id;
   return (
     <Card id="wheels" title="Wheels">
       {r.catalog.wheels.length === 1 ? (
@@ -146,7 +148,7 @@ function WheelsCard({ build, update }: Props) {
               ...w,
               picture: (
                 <CarPicture
-                  recipe={recipeFor({ ...build, wheel: w.id }, "studio", "wheel", true)}
+                  recipe={recipeFor({ ...build, wheel: w.id }, place, "wheel", true)}
                   crop={WHEEL_CROP}
                   width={192}
                   height={192}
@@ -216,6 +218,7 @@ function RoofCard({ build, update }: Props) {
 function InteriorCard({ build, update }: Props) {
   const { catalog, seat, trim } = resolveBuild(build);
   const { concept } = catalog;
+  if (!seat && !trim) return null;
   return (
     <Card id="interior" title="Interior colours and material">
       {seat && (

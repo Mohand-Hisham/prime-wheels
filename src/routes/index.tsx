@@ -31,22 +31,21 @@ const pick = (...ids: string[]) => ids.map((id) => getCar(id)!);
 
 const hero = getCar("audi-rs7")!;
 const featured = pick(
-  "porsche-911-gt3",
+  "porsche-911-turbo-s",
   "mclaren-720s",
-  "volvo-xc60",
-  "porsche-718-spyder",
-  "bmw-m5",
+  "range-rover-sport",
+  "porsche-718-cayman-gt4",
+  "bmw-m3",
   "chevrolet-camaro-ss",
 );
 const electric = getCar("tesla-model-3")!;
-const compared = pick("bmw-m5", "mercedes-amg-gt-r");
+const compared = pick("bmw-m3", "mercedes-amg-gt-r");
 
 /** The car that stands for each body style. */
 const bodyStyles: Record<Category, string> = {
   Coupe: "mercedes-amg-gt-r",
-  Sedan: "bmw-m5",
-  SUV: "volvo-xc60",
-  Convertible: "porsche-718-spyder",
+  Sedan: "bmw-m3",
+  SUV: "range-rover-sport",
   Hatchback: "mini-cooper-s",
 };
 

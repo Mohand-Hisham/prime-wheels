@@ -332,7 +332,279 @@ ZONDA = dict(
     objects={"tyre.*": "tyre", "steel_wheel.*": "rim"},
 )
 
+DARK = (0.05, 0.058, 0.06)
+
+MC720 = dict(
+    file="mc720.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    brake_discs=True,
+    length=4.543,
+    interior=False,
+    tint=DARK,
+    drop="mesh_1.010|Object_22",
+    roles={
+        "McLaren": "paint",
+        "McLaren.black": "gloss",
+        "plastic.black": "plastic",
+        "glass": "glass",
+        "glass.headlights": "lens",
+        "headights.emissions|headights.*": "lamp",
+        "backights.off": "redlens",
+        "backights.emissions": "tail",
+        "side_indicators": "orange",
+        "mirrors": "chrome",
+        "Metal-red": "red",
+        "Metal-gray-smaller.*": "satin",
+        "Tyres": "void",
+        "FrontPlaqueImage": "gloss",
+        "Car_rubber.*": "tyre",
+        "Logo1.*|Weis.*|rot.*|material": "rim",
+        "Metal-Black.*": "darkmetal",
+        "Cromium.*": "chrome",
+        "Messing.*": "satin",
+    },
+    keep="Logo.rim_center.*",
+)
+
+TURBO = dict(
+    file="turbos.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    brake_discs=True,
+    length=4.535,
+    interior=False,
+    tint=DARK,
+    roles={
+        "Material.024": "paint",
+        "Material.025": "rim",
+        "Material.035|Material.034": "darkmetal",
+        "Material.031": "satin",
+        "Material.032": "gloss",
+        "Material.036": "tyre",
+        "Material.030": "caliper",
+        "Material.009|Material.006|Material.018": "plastic",
+        "Material.027|Material.016|Material.021|Material.002|Material.001|Material.029|Material.008": "gloss",
+        "Material.028": "gloss",
+        "Material.026": "glass",
+        "Material.019|Material.022": "lens",
+        "Material.011": "redlens",
+        "Material.015|Material.003|Material.012|Material.038|Material.010|Material.020": "chrome",
+        "Material.014|Material.023": "satin",
+        "Material.017|Material.005": "lamp",
+        "material_0": "white",
+        "Material": "tail",
+        "Material.013": "lens",
+        "Material.007": "red",
+        "Material.004": "void",
+    },
+    keep=".*",
+)
+
+GT4 = dict(
+    file="cay_zh.glb",
+    turn=180,
+    wheels=("five", "mesh"),
+    length=4.456,
+    interior=False,
+    tint=DARK,
+    roles={
+        "Material.002": "paint",
+        "Material.005": "rim",
+        "Material.016": "tyre",
+        "Material.018": "caliper",
+        "Material.003": "disc",
+        "Material.006|Material.010|Material.015": "gloss",
+        "Material.014|Material": "plastic",
+        "Material.004": "glass",
+        "Frontlights|Material.008": "lens",
+        "Material.001|Material.019": "satin",
+        "Material.007|Material.013": "lamp",
+        "Material.011": "tail",
+        "Material.020": "red",
+        "Mirror": "chrome",
+    },
+    keep=".*",
+)
+
+M3 = dict(
+    file="m3f80.glb",
+    turn=270,
+    wheels=("five", "mesh"),
+    length=4.671,
+    ceiling=1.24,
+    inside=cabin_views(eye=1.08),
+    one_piece_wheels=r"Object_(2|10|11|20|21|65|66|67|68|76|78|99|103|104|105|106|107)",
+    roles={
+        "body": "paint",
+        "chrome_ok": "chrome",
+        "alum": "rim",
+        "gris": "plastic",
+        "black": "plastic",
+        "tire": "tyre",
+        "etriers": "caliper",
+        "wire_087225143": "lens",
+        "wire_060110190": "chrome",
+        "wire_135110008": "orange",
+        "sieges": "leather",
+        "glass": "glass",
+        "r_glass": "redlens",
+        "black_dessous": "void",
+        "glass_toit": "gloss",
+        "miroir": "chrome",
+        "plate": "gloss",
+        "interior[13]": "screen",
+        "interior2": "screen",
+    },
+    objects={
+        r"Object_(65|66|67|68)(-wheel\d)?": "disc",
+        r"Object_(10|11|20|21|76|78)(-wheel\d)?": "darkmetal",
+        r"Object_(8|9|26)(-wheel\d)?": "satin",
+        r"Object_(97|98|100|101|102)": "rubber",
+    },
+    keep=".*",
+)
+
+AMG = dict(
+    file="gtr_ss.glb",
+    matte=True,
+    turn=270,
+    wheels=("five", "mesh"),
+    length=4.551,
+    interior=False,
+    tint=(0.12, 0.13, 0.135),
+    roles={
+        "Metal_Car_Color": "paint",
+        "Metal": "chrome",
+        "Black_Metal": "gloss",
+        "Rubber": "tyre",
+        "Dark_Grey_Leather|Light_Grey_Leather": "soft",
+        "White_Emission": "lamp",
+        "Black": "void",
+        "Mirror": "chrome",
+        "Brake_Disc": "disc",
+        "Brake_Metal": "caliper",
+        "Glass": "glass",
+        "Red_Metal": "redlens",
+        "Red_Emission": "tail",
+    },
+    objects={"Object_(131|137|144|150|157|163|170|176)": "rim"},
+)
+
+MODEL3 = dict(
+    file="tm3c.glb",
+    turn=0,
+    trims=True,
+    wheels=("five", "mesh"),
+    length=4.694,
+    ceiling=1.27,
+    inside=cabin_views(eye=1.1),
+    one_piece_wheels="Object_(26|15|41|7|27)",
+    roles={
+        "Body": "paint",
+        "Plastique_noir|Interieur_noir_b": "plastic",
+        "Jante": "rim",
+        "Jante_noir": "gloss",
+        "Pneu_text": "tyre",
+        "Frein": "caliper",
+        "Disk": "disc",
+        "Interieur|Interieur_porte": "soft",
+        "Interieur_gris": "lining",
+        "Siege": "leather",
+        "Chrome|Body_noir|Feux_noir|Vitre_toit": "gloss",
+        "Metal_noir|Mecanique": "darkmetal",
+        "Vitre": "glass",
+        "Partie_noir|Dessous": "void",
+        "Phare_vitre|Feux_glass|Phare_feux_b": "lens",
+        "Interieur_sol": "carpet",
+        "Feux_chrome|Miroir": "chrome",
+        "Phare|Phare_alu|Metal_alu": "satin",
+        "Feux_rouge": "tail",
+        "Feux_rouge_b|Feux_stop|Plastique_rouge": "red",
+        "Feux_blanc": "white",
+        "Interieur_ceinture": "rubber",
+        "Phare_blanc": "lamp",
+        "Phare_orange": "orange",
+        "Interieur_display": "screen",
+        "Interieur_bois": "trim",
+    },
+    keep=".*",
+)
+
+CAMARO = dict(
+    file="cam16.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.784,
+    ceiling=1.2,
+    inside=cabin_views(eye=1.05),
+    one_piece_wheels="Object_(29|9|43|31|7)",
+    roles={
+        "Body": "paint",
+        "Interieur_noir|Interieur_radio_noir": "soft",
+        "Jante": "rim",
+        "Plastique_noir": "plastic",
+        "Disk": "disc",
+        "Siege|Siege_color": "leather",
+        "Interieur_color": "trim",
+        "Metal_alu": "satin",
+        "Pneu": "tyre",
+        "Chrome|Metal|Feux_chrome|Phare|Miroir": "chrome",
+        "Dessous|Partie_noir": "void",
+        "Motor": "darkmetal",
+        "Vitre": "glass",
+        "Phare_vitre|Phare_optique|Interieur_glass": "lens",
+        "Phare_LED|Phare_LED_2": "lamp",
+        "Phare_clignotant|Feux_p_orange": "orange",
+        "Feux_rouge": "tail",
+        "Feux_stop|Feux_p_red|Reflec_red|Interieur_rouge": "red",
+        "Feux_blanc": "white",
+        "Plaque": "gloss",
+        "Interieur_sol": "carpet",
+        "Interieur_Speed_.|Interieur_instruments|Interieur_radio": "screen",
+    },
+    keep=".*",
+)
+
+RANGE = dict(
+    file="rrs.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.879,
+    frame=5.35,
+    interior=False,
+    tint=DARK,
+    drop=r"K .*|hamna.*",
+    roles={
+        "Car_Paint": "paint",
+        "Glossy_Black|Material.005|Material.016|Mat.001": "gloss",
+        "Custom_Rear_Bumper_Wheel_Arch_Vent|Diff_Plastic|Plastic": "plastic",
+        "Chrome|Mirror": "chrome",
+        "hamna|Material.0(04|07|08|15)|Light_Clear_Glass|Darker_Clear_Glass": "lens",
+        "Tire_No_Sidewall": "tyre",
+        "Brake_Hub": "darkmetal",
+        "Blurry_Chrome|X_Blurry_Chrome|Material.010|Material.009": "satin",
+        "TailLights|Mat.4|Brake_Light_Cover": "red",
+        "Brake_Disc": "disc",
+        "Windows": "glass",
+        "Blocker": "void",
+        "Rubber_-_Black": "rubber",
+        "Front_Bumper_DRLs|Front_LED|Front_Sig_Ligh": "lamp",
+        "TailLight_LEDs": "tail",
+        "Red_Taillights_Bump_Glass": "redlens",
+    },
+    objects={"Custom_Rim_Black.*|Custom_Rim_Mec_Base.*": "rim", "Brake_Caliper_2.*": "caliper"},
+)
+
 SPECS = {
+    "mclaren-720s": MC720,
+    "porsche-911-turbo-s": TURBO,
+    "porsche-718-cayman-gt4": GT4,
+    "bmw-m3": M3,
+    "mercedes-amg-gt-r": AMG,
+    "tesla-model-3": MODEL3,
+    "chevrolet-camaro-ss": CAMARO,
+    "range-rover-sport": RANGE,
     "nissan-gt-r": GTR,
     "pagani-zonda": ZONDA,
     "audi-rs7": RS7,
@@ -512,7 +784,7 @@ def load_real(car_id, steer=0.0):
     if spec.get("one_piece_wheels"):
         parts = {o: world_verts(o) for o in meshes}
         names = {n for n, r in role.items() if r == "tyre"}
-        ty = [v for o, v in parts.items() if uses(o, names) or special_role(spec, o) == "tyre"]
+        ty = [v for o, v in parts.items() if (special_role(spec, o) or "tyre") == "tyre" and (uses(o, names) or special_role(spec, o))]
         ty = np.concatenate(ty)
         mid = (ty.min(0) + ty.max(0)) / 2
         for o in meshes:
@@ -527,7 +799,7 @@ def load_real(car_id, steer=0.0):
     parts = {o: world_verts(o) for o in meshes}
     body = {n for n, r in role.items() if r == "paint"}
     b = np.concatenate([v for o, v in parts.items() if uses(o, body)])
-    is_tyre = [o for o in meshes if uses(o, tyres) or special[o.name] == "tyre"]
+    is_tyre = [o for o in meshes if special[o.name] == "tyre" or (not special[o.name] and uses(o, tyres))]
     ty = np.concatenate([parts[o] for o in is_tyre])
     allv = np.concatenate([v for o, v in parts.items() if uses(o, body | tyres | set(role)) or o in is_tyre])
     long = 0 if np.ptp(b[:, 0]) > np.ptp(b[:, 1]) else 1
@@ -543,7 +815,7 @@ def load_real(car_id, steer=0.0):
             o.matrix_world = move @ o.matrix_world
     bpy.context.view_layer.update()
     parts = {o: world_verts(o) for o in meshes}
-    is_tyre = [o for o in meshes if uses(o, tyres) or special[o.name] == "tyre"]
+    is_tyre = [o for o in meshes if special[o.name] == "tyre" or (not special[o.name] and uses(o, tyres))]
     ty = np.concatenate([parts[o] for o in is_tyre])
 
     # ---- wheels
@@ -560,7 +832,7 @@ def load_real(car_id, steer=0.0):
                 for o, v in parts.items()
                 if (v.min(0) > lo - 0.06).all() and (v.max(0) < hi + 0.06).all()
             ]
-            isrim = [o for o in inside if uses(o, rims) or special[o.name] == "rim"]
+            isrim = [o for o in inside if special[o.name] == "rim" or (not special[o.name] and uses(o, rims))]
             rv = [parts[o] for o in isrim]
             r = np.concatenate(rv) if rv else w
             radius = float(np.ptp(r[:, 2]) / 2)
@@ -573,7 +845,14 @@ def load_real(car_id, steer=0.0):
                     @ Matrix.Translation((-c).tolist())
                 )
                 for o in inside:
-                    o.matrix_world = turn @ o.matrix_world
+                    # Through the points, because Blender cannot turn parts that are squashed flat.
+                    M = turn @ o.matrix_world
+                    o.data = o.data.copy()
+                    o.data.transform(M)
+                    if M.determinant() < 0:
+                        o.data.flip_normals()
+                    o.parent = None
+                    o.matrix_world = Matrix()
             n = 128
             size, outer = spec.get("rim", (radius, float((sx * r[:, 0]).max())))
             x = sx * (outer - 0.03)

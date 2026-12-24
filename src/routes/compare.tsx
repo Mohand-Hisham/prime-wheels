@@ -19,8 +19,8 @@ export const Route = createFileRoute("/compare")({
 
 function ComparePage() {
   const [selected, setSelected] = useState<string[]>([
-    "porsche-911-gt3",
-    "bmw-m5",
+    "porsche-911-turbo-s",
+    "bmw-m3",
     "tesla-model-3",
   ]);
   const [picking, setPicking] = useState(false);

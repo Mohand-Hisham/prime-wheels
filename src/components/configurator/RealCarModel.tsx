@@ -101,6 +101,7 @@ function prepare(source: THREE.Group) {
     if (own[name]) {
       o.material = name === "paint" && roofs.has(o) ? roof : own[name];
       if (own[name].transparent) o.renderOrder = name === "glass" ? 3 : 2;
+      o.castShadow = o.receiveShadow = !own[name].transparent;
       return;
     }
     if (!seen.has(name)) {
@@ -115,6 +116,7 @@ function prepare(source: THREE.Group) {
       seen.set(name, copy);
     }
     o.material = seen.get(name)!;
+    o.castShadow = o.receiveShadow = true;
   });
 
   const doors = (["doorL", "doorR"] as const).flatMap((name) => {
@@ -203,6 +205,7 @@ export function RealCarModel({
           plate.position.z = -0.07;
           hub.add(plate);
         }
+        for (const part of hub.children) part.castShadow = part.receiveShadow = true;
       }
     }
     settled.current = false;

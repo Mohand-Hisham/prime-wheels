@@ -1,4 +1,5 @@
 from env import *
+from places import PLACES, place
 from real import SPECS, load_real
 
 REF = math.atan2(-6.25, 4.55)
@@ -119,12 +120,20 @@ def inside_light(car, v):
     car["tint"].default_value = (0.85, 0.88, 0.88, 1)
 
 
-def build(scene, view, car_id="pw-one"):
+def build(scene, view, car_id="pw-one", size=(1600, 900)):
     v = view_of(car_id, view)
     real = car_id != "pw-one"
     car = load_real(car_id, v["steer"]) if real else load_car(v["steer"])
     own = set(D.objects)
     car["scene"] = scene
+    if scene in PLACES:
+        place(scene, view, v, size)
+        lamps(car, 0.35 if scene == "coast" else 1)
+        if view in INSIDE:
+            inside_light(car, v)
+        sharp = view in INSIDE or view == "top"
+        camera(v["pos"], v["look"], v["lens"], f=None if sharp else (8 if view == "wheel" else 11))
+        return car
     if scene in ("day", "night"):
         courtyard()
     if scene == "day":

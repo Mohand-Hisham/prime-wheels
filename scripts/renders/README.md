@@ -11,12 +11,14 @@ out from the black and the grey version. That covers every build with about 20 f
 | ------------- | ---------------------------------------------------------------------------- |
 | `geometry.ts` | Exports the wheel and tyre shapes from the app, so 3D view and renders match |
 | `car.py`      | Loads the PW One and sets up paint, glass, rubber and metal                  |
-| `real.py`     | Loads the seven real cars and gives them the same materials                  |
+| `real.py`     | Loads the fifteen real cars and gives them the same materials                |
 | `dials.py`    | Draws the gauge faces of the Mini, whose 3D model has blank ones             |
 | `export.py`   | Writes a real car as a glTF file for the live 3D view                        |
 | `slim.mjs`    | Makes that file small enough for the web                                     |
 | `env.py`      | Builds the courtyard (paving, brick fins), sun, sky, camera and film curve   |
 | `scenes.py`   | The camera positions and the day, night and studio lighting                  |
+| `places.py`   | Puts the car into a real 360° photo, which is also its light and reflections |
+| `live.py`     | Writes the same places for the live 3D view                                  |
 | `passes.py`   | Renders every layer of a view                                                |
 | `swatch.py`   | Renders the paint and leather swatches                                       |
 | `collect.py`  | Copies finished renders into the app and lists them in `renders.json`        |
@@ -36,15 +38,27 @@ out from the black and the grey version. That covers every build with about 20 f
 ## The real cars
 
 1. Download the models listed in `public/models/CREDITS.md` into `scripts/renders/work`, named as in
-   `real.py`: `rs7.glb`, `zonda.glb`, `s90.glb`, `gtr08.glb`, `eclass.glb`, `hondae.glb`, `mini.glb`.
+   the `file` entries of `real.py`.
 2. Render views with the car's id added: `python scripts/renders/passes.py day:front:audi-rs7`.
    Two at a time fit in 15 GB of memory.
-3. `python scripts/renders/collect.py`. The night and studio buttons appear for a car once all of
-   its pictures in that light are there.
+3. `python scripts/renders/collect.py`. A place can be picked for a car once all of its
+   outside pictures there are ready.
 4. The other wheel shapes are added to finished views, as extra layers:
    `python scripts/renders/passes.py wheels:day:front:audi-rs7`, then `collect.py` again. The shapes
    come from `src/components/configurator/wheels.ts`, so run the export in step 3 above after a change.
 5. For the live 3D view, run `python scripts/renders/export.py audi-rs7`, then `slim.mjs` on the
    result. The top of `slim.mjs` shows how.
+
+## The places
+
+The coast road and the harbour are 360° photos from [Poly Haven](https://polyhaven.com) (CC0):
+[Red Hill Curve](https://polyhaven.com/a/red_hill_curve) and
+[Neuer Zollhof](https://polyhaven.com/a/neuer_zollhof). `places.py` lays the photo on the ground
+around the car as background and road, and lights the car with the same photo, so sun, sky and
+reflections match.
+
+1. Put the photo and its light in `scripts/renders/work/places`. The top of `places.py` lists the files.
+2. Render as above with the place as scene: `python scripts/renders/passes.py coast:front:audi-rs7`.
+3. For the live 3D view, run `python scripts/renders/live.py`. It writes `public/places` and `places.json`.
 
 If you change the film curve in `env.py`, change `CURVE` and `TOE` in `compositor.ts` as well.

@@ -3,7 +3,7 @@ import { resolveBuild } from "./build";
 import { catalogOf, type Catalog } from "./catalog";
 import manifest from "./renders.json";
 import type { RoofOption } from "./options";
-import { views, type RenderScene, type ViewId } from "./views";
+import { scenes, views, type SceneId, type ViewId } from "./views";
 
 /**
  * How the photoreal pictures work
@@ -120,16 +120,25 @@ function coloursOf(build: Build, view: ViewId) {
   };
 }
 
-const folderOf = ({ carId, concept }: Catalog, scene: RenderScene, view: ViewId) =>
+const folderOf = ({ carId, concept }: Catalog, scene: SceneId, view: ViewId) =>
   concept ? `${scene}/${view}` : `cars/${carId}/${scene}/${view}`;
 
-/** Whether a car has been rendered by night or in the studio, from every side. */
-export const hasScene = (catalog: Catalog, scene: RenderScene) =>
-  views.every((v) => (v.inside && scene !== "day") || folderOf(catalog, scene, v.id) in entries);
+/** The places this car can be shown in, which is wherever it was rendered from every side. */
+export const scenesOf = (catalog: Catalog) =>
+  scenes.filter((s) => views.every((v) => v.inside || folderOf(catalog, s.id, v.id) in entries));
+
+/** The views this car has. Not every 3D model has a cabin that is good enough to sit in. */
+export const viewsOf = (catalog: Catalog) =>
+  views.filter((v) => !v.inside || scenes.some((s) => folderOf(catalog, s.id, v.id) in entries));
+
+/** The cabin is only shown in one place, whatever the others are set to. */
+const sceneFor = (catalog: Catalog, scene: SceneId, view: ViewId) =>
+  [scene, ...scenes.map((s) => s.id)].find((s) => folderOf(catalog, s, view) in entries) ?? scene;
 
 /** Everything the compositor needs to draw a build. `small` reads the preview-size atlas. */
-export function recipeFor(build: Build, scene: RenderScene, view: ViewId, small = false): Recipe {
-  const folder = folderOf(catalogOf(build.car), scene, view);
+export function recipeFor(build: Build, scene: SceneId, view: ViewId, small = false): Recipe {
+  const catalog = catalogOf(build.car);
+  const folder = folderOf(catalog, sceneFor(catalog, scene, view), view);
   const entry = entries[folder];
   if (!entry) throw new Error(`No renders for ${folder}`);
   const names = Object.keys(entry.layers);

@@ -12,20 +12,16 @@ export const views = [
 
 export type ViewId = (typeof views)[number]["id"];
 
+/**
+ * Where the car can stand. The names are also the folder names under /renders. Each car has the
+ * ones it was rendered in, and the first of those is where it is shown when the page opens.
+ */
 export const scenes = [
-  { id: "courtyard", label: "Courtyard" },
-  { id: "studio", label: "Studio" },
+  { id: "coast", label: "Coast road", dark: false },
+  { id: "harbour", label: "Harbour at dusk", dark: true },
+  { id: "day", label: "Courtyard", dark: false },
+  { id: "night", label: "Courtyard at night", dark: true },
+  { id: "studio", label: "Studio", dark: false },
 ] as const;
 
 export type SceneId = (typeof scenes)[number]["id"];
-export type Setting = { scene: SceneId; night: boolean };
-
-/** Folder names under /renders. */
-export type RenderScene = "day" | "night" | "studio";
-
-/** The cabin is shown in daylight only. The studio has no time of day. */
-export function renderScene(view: ViewId, setting: Setting): RenderScene {
-  if (views.find((v) => v.id === view)?.inside) return "day";
-  if (setting.scene === "studio") return "studio";
-  return setting.night ? "night" : "day";
-}

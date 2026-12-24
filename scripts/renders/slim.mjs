@@ -34,7 +34,7 @@ const weight = (p) => (/^(paint|glass|lens)/.test(p.getMaterial().getName()) ? 2
 const share = Number(budget) / prims.reduce((n, p) => n + count(p) * weight(p), 0);
 for (const p of prims) {
   const ratio = Math.min(1, share * weight(p));
-  if (ratio < 1) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: 0.004 });
+  if (ratio < 1) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: Number(process.env.ERROR ?? 0.004) });
 }
 const after = prims.reduce((n, p) => n + count(p), 0);
 

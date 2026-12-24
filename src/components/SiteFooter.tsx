@@ -10,6 +10,13 @@ const modellers = [
   ["Peter_D", "119c5e10733142b197aa53b86f6aeb04"],
   ["Alex Murias", "814cf3f8cfd64594b1c4f96e873c3cef"],
   ["kowalski_30", "f4eaecb588254bfabf295fedfdf01775"],
+  ["Andrew Deltoro", "ac20678eb5fc451a98de7ae6b42e66c7"],
+  ["SeKali", "68d8ef218d7e42adbd4425dc43629705"],
+  ["SeKali (GT4)", "ed3df4f78ebf49f0a1dd3cf850beba4e"],
+  ["stefrolland", "981462d1149b48628fc3d8d993a3f959"],
+  ["SimonStrikesBack", "2c21b97ff3dc4fc3b1ef9e4bb0164318"],
+  ["David_Holiday", "bcecd9bf5ffe43d7bac744332fc12d82"],
+  ["David_Holiday (Camaro)", "52a8e833445142eebd6e0cae8b72cfc6"],
 ];
 
 export function SiteFooter() {
@@ -62,6 +69,27 @@ export function SiteFooter() {
           >
             CC BY 4.0
           </a>
+          , and the Range Rover Sport by{" "}
+          <a
+            href="https://sketchfab.com/3d-models/54b717eea6ab44f9820736cbbc4dd566"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            K E N 3DModels
+          </a>{" "}
+          under{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            CC BY-SA 4.0
+          </a>
+          . 360° places from{" "}
+          <a
+            href="https://polyhaven.com"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Poly Haven
+          </a>
           . Car photos from Unsplash, except the{" "}
           {creditedPhotos.map((p, i) => (
             <span key={p.file}>
@@ -79,7 +107,7 @@ export function SiteFooter() {
               , cropped)
             </span>
           ))}
-          . The GT-R, S90, E 350 and Honda e are shown as studio renders.
+          . The Volvo S90 is a computer picture made with our build page.
         </p>
       </div>
     </footer>

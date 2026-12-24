@@ -3,6 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from scenes import *
+from real import DARK
 import time, os, json
 from PIL import Image
 
@@ -14,7 +15,8 @@ EV = {"driver": 1.0, "cabin": 0.55, "seats": 0.3}
 # Where the sun falls straight on a surface, light grey burns out and the layer loses its detail.
 # Those layers use a darker grey. It goes in meta.json so the app can make up for it.
 UPHOLSTERY = {"cabin": 0.25}
-METALLIC = {"day": 0.2}
+METALLIC = {"day": 0.2, "coast": 0.3}
+EXPOSURE = {"day": 0.2, "night": 0.25, "studio": 0, **{n: p["show"] for n, p in PLACES.items()}}
 
 
 def enc(a, ev):
@@ -95,7 +97,7 @@ def masks(car):
     n = sc.cycles.samples
     sc.cycles.samples = 24
     border(None)
-    a = np.clip(render(S + "tmpm"), 0, 1)
+    a = np.clip(render(S + f"tmpm-{os.getpid()}"), 0, 1)
     sc.cycles.use_denoising = True
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.samples = n
@@ -170,13 +172,16 @@ def job(scene, view, car_id="pw-one", spp=26, thr=0.06, test=False):
         spp, thr = 16, 0.1
     os.makedirs(d, exist_ok=True)
     inside = view in ("driver", "cabin") or (real and view in INSIDE)
-    ev = EV.get(view, {"day": 0.2, "night": 0.25, "studio": 0}[scene])
+    ev = EV.get(view, EXPOSURE[scene])
     grey = UPHOLSTERY.get(view, P)
     shiny = METALLIC.get(scene, P)
     if os.path.exists(d + "meta.json") and not test:
         return
     car = build(scene, view, car_id)
     setup(W, H, spp, thr)
+    if "THREADS" in os.environ:
+        bpy.context.scene.render.threads_mode = "FIXED"
+        bpy.context.scene.render.threads = int(os.environ["THREADS"])
     M = car["M"]
     pb = bsdf(car["paint"])
     SOL = dict(spec=0, metal=0, rough=0.45, coat=1, coatr=0.02)
@@ -206,7 +211,7 @@ def job(scene, view, car_id="pw-one", spp=26, thr=0.06, test=False):
 
     def go(name, rect=None, full=None):
         border(rect)
-        a = render(S + "tmpr")
+        a = render(S + f"tmpr-{os.getpid()}")
         L[name] = (a, rect)
         q = 88 if rect is None else 86
         enc(a, ev).save(d + name + ".webp", quality=q, method=6)
@@ -265,7 +270,7 @@ def job(scene, view, car_id="pw-one", spp=26, thr=0.06, test=False):
             setp(pb, color=c)
             a = go("direct", cr)
             return L, m, ev
-        if not real:
+        if not real or car["spec"].get("matte"):
             paint(P, MAT, 0.05)
             go("matte", cr)
             feather("matte")
@@ -288,24 +293,29 @@ def job(scene, view, car_id="pw-one", spp=26, thr=0.06, test=False):
             for o in car["roof"]:
                 for s in o.material_slots:
                     s.material = car["paint"]
-        if gm:
+        if gm and not real:
             put["leather"](P)
             go("leather", gm)
             put["leather"](0)
+        if gm and not (real and car["spec"].get("tint") == DARK):
             tv = tuple(car["tint"].default_value)
             car["tint"].default_value = (0.03, 0.034, 0.036, 1)
             go("privacy", gm)
             car["tint"].default_value = tv
         if wm and real:
-            # The base picture already has the silver wheels.
-            for f in ("black", "bronze"):
-                setp(rim, **FIN[f])
-                go(f"std-{f}", wm)
-            setp(rim, **FIN["silver"])
-            if car["calipers"]:
-                put["caliper"](P)
-                go("std-caliper", wm)
-                put["caliper"](0)
+            for de in car["wheels"]:
+                set_wheel(car, de)
+                for f, look in FIN.items():
+                    # The base picture already has the car's own wheels in silver.
+                    if (de, f) != ("std", "silver"):
+                        setp(rim, **look)
+                        go(f"{de}-{f}", wm)
+                setp(rim, **FIN["silver"])
+                if car["calipers"]:
+                    put["caliper"](P)
+                    go(f"{de}-caliper", wm)
+                    put["caliper"](0)
+            set_wheel(car, "std")
         elif wm:
             for de in car["wheels"]:
                 set_wheel(car, de)
@@ -384,7 +394,7 @@ def wheel_job(scene, view, car_id):
         put[part](0)
     setp(bsdf(car["paint"]), color=(0, 0, 0), spec=0, metal=0, rough=0.45, coat=1, coatr=0.02)
     car["flake"].inputs["Strength"].default_value = 0
-    ev = {"day": 0.2, "night": 0.25, "studio": 0}[scene]
+    ev = EXPOSURE[scene]
     base = Image.open(done / "base.webp").convert("RGB")
     tw, th = 240, 135
     old = Image.open(done / "thumb.webp").convert("RGB")

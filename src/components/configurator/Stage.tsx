@@ -16,15 +16,8 @@ import {
 import { defaultBuild, type Build } from "@/lib/configurator/build";
 import { catalogOf, posterOf } from "@/lib/configurator/catalog";
 import { modelOf } from "@/lib/configurator/models";
-import { hasScene, recipeFor } from "@/lib/configurator/renders";
-import {
-  renderScene,
-  scenes,
-  views,
-  type SceneId,
-  type Setting,
-  type ViewId,
-} from "@/lib/configurator/views";
+import { recipeFor, scenesOf, viewsOf } from "@/lib/configurator/renders";
+import { scenes, views, type SceneId, type ViewId } from "@/lib/configurator/views";
 import { cn } from "@/lib/utils";
 import { CarPicture } from "./CarPicture";
 
@@ -37,13 +30,13 @@ type Props = {
   build: Build;
   view: ViewId;
   onView: (view: ViewId) => void;
-  setting: Setting;
-  onSetting: (setting: Setting) => void;
+  scene: SceneId;
+  onScene: (scene: SceneId) => void;
 };
 
 const labelOf = (view: ViewId) => views.find((v) => v.id === view)!.label;
 
-export function Stage({ build, view, onView, setting, onSetting }: Props) {
+export function Stage({ build, view, onView, scene, onScene }: Props) {
   const [mode, setMode] = useState<StageMode>("picture");
   const [adjusting, setAdjusting] = useState(false);
   const [large, setLarge] = useState(false);
@@ -58,9 +51,9 @@ export function Stage({ build, view, onView, setting, onSetting }: Props) {
     <div>
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-[#cfccc6] lg:rounded-3xl">
         {mode === "spin" ? (
-          <Spin build={build} night={setting.night} />
+          <Spin build={build} scene={scene} />
         ) : (
-          <Picture build={build} view={view} setting={setting} compare={mode === "compare"} />
+          <Picture build={build} view={view} scene={scene} compare={mode === "compare"} />
         )}
 
         <div className="absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] items-end gap-2 lg:bottom-4 lg:left-4">
@@ -68,8 +61,8 @@ export function Stage({ build, view, onView, setting, onSetting }: Props) {
             {adjusting && !inside && mode !== "spin" && (
               <ScenePicker
                 build={build}
-                setting={setting}
-                onSetting={onSetting}
+                scene={scene}
+                onScene={onScene}
                 onClose={() => setAdjusting(false)}
               />
             )}
@@ -118,13 +111,13 @@ export function Stage({ build, view, onView, setting, onSetting }: Props) {
         </div>
       </div>
 
-      <Strip build={build} view={mode === "spin" ? null : view} setting={setting} onView={pick} />
+      <Strip build={build} view={mode === "spin" ? null : view} scene={scene} onView={pick} />
 
       {large && (
         <Lightbox
           build={build}
           view={view}
-          setting={setting}
+          scene={scene}
           onView={onView}
           onClose={() => setLarge(false)}
         />
@@ -174,16 +167,15 @@ function Tool({
 function Picture({
   build,
   view,
-  setting,
+  scene,
   compare,
 }: {
   build: Build;
   view: ViewId;
-  setting: Setting;
+  scene: SceneId;
   compare?: boolean;
 }) {
   const [split, setSplit] = useState(50);
-  const scene = renderScene(view, setting);
   const full = useMemo(() => recipeFor(build, scene, view), [build, scene, view]);
   const small = useMemo(() => recipeFor(build, scene, view, true), [build, scene, view]);
   const standard = useMemo(
@@ -191,7 +183,7 @@ function Picture({
     [build.car, scene, view],
   );
   const isPoster =
-    scene === "day" &&
+    scene === scenesOf(catalogOf(build.car))[0].id &&
     view === "front" &&
     JSON.stringify(build) === JSON.stringify(defaultBuild(build.car));
 
@@ -256,11 +248,14 @@ function Picture({
 }
 
 /** Live 3D, for walking around the car, opening the doors and sitting inside. */
-function Spin({ build, night }: { build: Build; night: boolean }) {
+function Spin({ build, scene }: { build: Build; scene: SceneId }) {
+  const night = !!scenes.find((s) => s.id === scene)?.dark;
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [lightsOn, setLightsOn] = useState(night);
   const [inside, setInside] = useState(false);
-  const poster = posterOf(catalogOf(build.car));
+  const catalog = catalogOf(build.car);
+  const hasCabin = viewsOf(catalog).some((v) => v.inside);
+  const poster = posterOf(catalog);
   const still = <img src={poster} alt="" className="h-full w-full object-cover" />;
   return (
     <div className={cn("absolute inset-0", night ? "bg-[#15181c]" : "bg-[#e6e8eb]")}>
@@ -271,7 +266,7 @@ function Spin({ build, night }: { build: Build; night: boolean }) {
             inside={inside}
             doorsOpen={doorsOpen}
             lightsOn={lightsOn}
-            mode={night ? "night" : "day"}
+            scene={scene}
             poster={poster}
           />
         </Suspense>
@@ -281,9 +276,11 @@ function Spin({ build, night }: { build: Build; night: boolean }) {
         aria-label="Car"
         className="absolute right-2 top-2 flex gap-0.5 rounded-lg bg-black/45 p-1 text-white backdrop-blur-md lg:right-4 lg:top-4"
       >
-        <Tool label={inside ? "Go outside" : "Sit inside"} onClick={() => setInside((v) => !v)}>
-          <Rotate3d />
-        </Tool>
+        {hasCabin && (
+          <Tool label={inside ? "Go outside" : "Sit inside"} onClick={() => setInside((v) => !v)}>
+            <Rotate3d />
+          </Tool>
+        )}
         {modelOf(build.car).doors && (
           <Tool label="Doors open" active={doorsOpen} onClick={() => setDoorsOpen((v) => !v)}>
             <DoorOpen />
@@ -299,13 +296,13 @@ function Spin({ build, night }: { build: Build; night: boolean }) {
 
 function ScenePicker({
   build,
-  setting,
-  onSetting,
+  scene,
+  onScene,
   onClose,
 }: {
   build: Build;
-  setting: Setting;
-  onSetting: (setting: Setting) => void;
+  scene: SceneId;
+  onScene: (scene: SceneId) => void;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -314,75 +311,42 @@ function ScenePicker({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const catalog = catalogOf(build.car);
-  const places = scenes.filter((s) => s.id !== "studio" || hasScene(catalog, "studio"));
-
   return (
-    <div className="absolute bottom-full left-0 z-20 mb-2 flex w-max gap-7 rounded-xl bg-background p-4 text-foreground shadow-[0_12px_40px_-8px_rgb(0_0_0/0.35)]">
-      <fieldset>
-        <legend className="mb-2.5 text-sm font-semibold">Background</legend>
-        <div className="flex gap-2.5">
-          {places.map((s) => (
-            <label key={s.id} title={s.label} className="relative cursor-pointer">
-              <input
-                type="radio"
-                name="scene"
-                checked={setting.scene === s.id}
-                onChange={() => onSetting({ ...setting, scene: s.id as SceneId })}
-                aria-label={s.label}
-                className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              />
-              <CarPicture
-                recipe={recipeFor(
-                  build,
-                  renderScene("front", { ...setting, scene: s.id }),
-                  "front",
-                  true,
-                )}
-                crop={[0.55, 0, 0.45, 0.8]}
-                width={128}
-                height={128}
-                className="h-14 w-14 rounded-lg outline-2 outline-offset-2 outline-transparent peer-checked:outline-foreground peer-focus-visible:outline-highlight"
-              />
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset
-        disabled={setting.scene === "studio" || !hasScene(catalog, "night")}
-        className="disabled:opacity-40"
-      >
-        <legend className="mb-2.5 text-sm font-semibold">Time of day</legend>
-        <div className="flex rounded-lg bg-secondary p-1">
-          {[false, true].map((night) => (
-            <label key={String(night)} className="cursor-pointer">
-              <input
-                type="radio"
-                name="time"
-                checked={setting.night === night}
-                onChange={() => onSetting({ ...setting, night })}
-                className="peer sr-only"
-              />
-              <span className="block rounded-md px-4 py-2 text-sm peer-checked:bg-background peer-checked:font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-highlight">
-                {night ? "Night" : "Day"}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </div>
+    <fieldset className="absolute bottom-full left-0 z-20 mb-2 w-max max-w-[calc(100vw-3rem)] rounded-xl bg-background p-4 text-foreground shadow-[0_12px_40px_-8px_rgb(0_0_0/0.35)]">
+      <legend className="sr-only">Place</legend>
+      <div className="flex gap-3">
+        {scenesOf(catalogOf(build.car)).map((s) => (
+          <label key={s.id} className="relative w-24 cursor-pointer sm:w-28">
+            <input
+              type="radio"
+              name="scene"
+              checked={scene === s.id}
+              onChange={() => onScene(s.id)}
+              className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+            <CarPicture
+              recipe={recipeFor(build, s.id, "front", true)}
+              width={224}
+              height={126}
+              className="aspect-video rounded-lg outline-2 outline-offset-2 outline-transparent peer-checked:outline-foreground peer-focus-visible:outline-highlight"
+            />
+            <span className="mt-2 block text-center text-xs sm:text-sm">{s.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
 function Strip({
   build,
   view,
-  setting,
+  scene,
   onView,
 }: {
   build: Build;
   view: ViewId | null;
-  setting: Setting;
+  scene: SceneId;
   onView: (view: ViewId) => void;
 }) {
   const row = useRef<HTMLUListElement>(null);
@@ -401,7 +365,7 @@ function Strip({
       aria-label="Views"
       className="relative mt-2 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] lg:mt-3 lg:gap-2.5"
     >
-      {views.map((v) => (
+      {viewsOf(catalogOf(build.car)).map((v) => (
         <li key={v.id} className="w-[4.75rem] shrink-0 lg:w-auto lg:min-w-[4.5rem] lg:flex-1">
           <button
             type="button"
@@ -415,7 +379,7 @@ function Strip({
             )}
           >
             <CarPicture
-              recipe={recipeFor(build, renderScene(v.id, setting), v.id, true)}
+              recipe={recipeFor(build, scene, v.id, true)}
               width={320}
               height={180}
               className="aspect-[16/10] bg-secondary"
@@ -430,21 +394,22 @@ function Strip({
 function Lightbox({
   build,
   view,
-  setting,
+  scene,
   onView,
   onClose,
 }: {
   build: Build;
   view: ViewId;
-  setting: Setting;
+  scene: SceneId;
   onView: (view: ViewId) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [zoomed, setZoomed] = useState(false);
-  const index = views.findIndex((v) => v.id === view);
-  const step = (by: number) => onView(views[(index + by + views.length) % views.length].id);
+  const all = viewsOf(catalogOf(build.car));
+  const index = all.findIndex((v) => v.id === view);
+  const step = (by: number) => onView(all[(index + by + all.length) % all.length].id);
 
   useEffect(() => {
     // Closing here as well would fire onClose when React re-runs effects in development.
@@ -477,7 +442,7 @@ function Lightbox({
             zoomed ? "w-[190vw] max-md:w-[320vw]" : "w-[min(100vw,177.78dvh)]",
           )}
         >
-          <Picture build={build} view={view} setting={setting} />
+          <Picture build={build} view={view} scene={scene} />
         </div>
       </div>
       <button
@@ -513,7 +478,7 @@ function Lightbox({
         <ArrowRight className="h-5 w-5" />
       </button>
       <span className="absolute bottom-4 right-4 rounded-full bg-white px-3.5 py-1.5 text-sm tabular-nums text-black">
-        {index + 1} / {views.length}
+        {index + 1} / {all.length}
       </span>
     </dialog>
   );

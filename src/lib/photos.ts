@@ -22,20 +22,45 @@ const licences = {
 };
 
 const photos: Record<string, Entry[]> = {
-  "porsche-911-gt3": [
-    { file: "porsche-911-gt3", alt: "Porsche 911 GT3 on a snowy pass in the Alps" },
+  "porsche-911-turbo-s": [
+    { file: "porsche-911-turbo-s", alt: "Silver Porsche 911 Turbo S under a cloudy sky" },
+    { file: "porsche-911-turbo-s-2", alt: "Red Porsche 911 Turbo S from the side" },
+    { file: "porsche-911-turbo-s-3", alt: "Rear of a grey Porsche 911 Turbo S in the rain" },
   ],
-  "audi-rs7": [{ file: "audi-rs7", alt: "White Audi RS 7 on a mountain road at sunset" }],
-  "mclaren-720s": [{ file: "mclaren-720s", alt: "White McLaren 720S in front of a wooden lodge" }],
-  "volvo-xc60": [{ file: "volvo-xc60", alt: "Blue Volvo XC60 in a harvested field" }],
-  "porsche-718-spyder": [
-    { file: "porsche-718-spyder", alt: "Yellow Porsche 718 Spyder with the roof down" },
+  "audi-rs7": [
+    { file: "audi-rs7", alt: "White Audi RS 7 on a mountain road at sunset" },
+    { file: "audi-rs7-2", alt: "White Audi RS 7 from behind, next to an RS 6" },
+    { file: "audi-rs7-3", alt: "Grey Audi RS 7 Sportback in a harbour" },
   ],
-  "tesla-model-3": [{ file: "tesla-model-3", alt: "White Tesla Model 3 below green hills" }],
-  "bmw-m5": [{ file: "bmw-m5", alt: "White BMW M5 driving past palm trees" }],
-  "mercedes-amg-gt-r": [{ file: "mercedes-amg-gt-r", alt: "Matte grey Mercedes-AMG GT R" }],
+  "mclaren-720s": [
+    { file: "mclaren-720s", alt: "White McLaren 720S in front of a wooden lodge" },
+    { file: "mclaren-720s-2", alt: "Orange McLaren 720S in front of a city skyline" },
+    { file: "mclaren-720s-3", alt: "Red McLaren 720S from the side" },
+  ],
+  "range-rover-sport": [
+    { file: "range-rover-sport", alt: "Rear of a grey Range Rover Sport in a workshop" },
+  ],
+  "porsche-718-cayman-gt4": [
+    { file: "porsche-718-cayman-gt4", alt: "Pink Porsche 718 Cayman GT4 on a rooftop car park" },
+  ],
+  "tesla-model-3": [
+    { file: "tesla-model-3", alt: "White Tesla Model 3 below green hills" },
+    { file: "tesla-model-3-2", alt: "Grey Tesla Model 3 on a hill at sunset" },
+    { file: "tesla-model-3-3", alt: "White Tesla Model 3 on the motorway" },
+  ],
+  "bmw-m3": [
+    { file: "bmw-m3", alt: "Grey BMW M3 in an autumn forest" },
+    { file: "bmw-m3-2", alt: "Blue BMW M3 from above" },
+    { file: "bmw-m3-3", alt: "Rear of a grey BMW M3" },
+  ],
+  "mercedes-amg-gt-r": [
+    { file: "mercedes-amg-gt-r", alt: "Matte grey Mercedes-AMG GT R" },
+    { file: "mercedes-amg-gt-r-2", alt: "Matte grey Mercedes-AMG GT R from the side" },
+    { file: "mercedes-amg-gt-r-3", alt: "Yellow Mercedes-AMG GT R on a city street" },
+  ],
   "chevrolet-camaro-ss": [
     { file: "chevrolet-camaro-ss", alt: "Blue Chevrolet Camaro in the desert at sunset" },
+    { file: "chevrolet-camaro-ss-2", alt: "Blue Chevrolet Camaro on a steel bridge" },
   ],
   "pagani-zonda": [
     {
@@ -55,11 +80,19 @@ const photos: Record<string, Entry[]> = {
       page: "https://commons.wikimedia.org/wiki/File:1964_Austin_Mini_Cooper_S.jpg",
     },
   ],
-  // No free photograph of these yet, so they show a studio picture made with the build page.
-  "nissan-gt-r": [{ file: "nissan-gt-r", alt: "Dark grey Nissan GT-R in a studio" }],
+  "nissan-gt-r": [
+    { file: "nissan-gt-r", alt: "Red Nissan GT-R overlooking the coast" },
+    { file: "nissan-gt-r-2", alt: "Front of a red Nissan GT-R" },
+  ],
+  // No free photograph of this one yet: a studio picture made with the build page.
   "volvo-s90": [{ file: "volvo-s90", alt: "Black Volvo S90 in a studio" }],
-  "mercedes-e-class": [{ file: "mercedes-e-class", alt: "White Mercedes-Benz E 350 in a studio" }],
-  "honda-e": [{ file: "honda-e", alt: "Yellow Honda e in a studio" }],
+  "mercedes-e-class": [
+    {
+      file: "mercedes-e-class",
+      alt: "Black Mercedes-Benz E-Class driving through a city at night",
+    },
+  ],
+  "honda-e": [{ file: "honda-e", alt: "Front of a yellow Honda e" }],
 };
 
 export const licenceUrl = (name: keyof typeof licences) => licences[name];

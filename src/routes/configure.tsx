@@ -29,9 +29,9 @@ import {
   type SectionId,
 } from "@/lib/configurator/build";
 import { catalogOf, posterOf } from "@/lib/configurator/catalog";
-import { RENDER_HEIGHT, RENDER_WIDTH, recipeFor } from "@/lib/configurator/renders";
+import { RENDER_HEIGHT, RENDER_WIDTH, recipeFor, scenesOf } from "@/lib/configurator/renders";
 import { useSavedBuilds } from "@/lib/configurator/saved";
-import { renderScene, type Setting, type ViewId } from "@/lib/configurator/views";
+import type { SceneId, ViewId } from "@/lib/configurator/views";
 import { useStore } from "@/lib/store";
 
 const buildable = cars.filter((c) => c.buildable);
@@ -66,7 +66,7 @@ const CART_CROP: Crop = [0.02, 0, 0.84375, 1];
 async function photograph(
   build: Build,
   view: ViewId,
-  setting: Setting,
+  scene: SceneId,
   width: number,
   crop: Crop = [0, 0, 1, 1],
 ) {
@@ -76,7 +76,7 @@ async function photograph(
   try {
     const compositor = getCompositor();
     if (!compositor) return null;
-    await compositor.draw(recipeFor(build, renderScene(view, setting), view), canvas, crop);
+    await compositor.draw(recipeFor(build, scene, view), canvas, crop);
     return canvas.toDataURL("image/jpeg", 0.9);
   } catch {
     return null;
@@ -141,7 +141,7 @@ function Builder({ build }: { build: Build }) {
   const navigate = useNavigate();
   const { addBuildToCart } = useStore();
   const [view, setView] = useState<ViewId>("front");
-  const [setting, setSetting] = useState<Setting>({ scene: "courtyard", night: false });
+  const [scene, setScene] = useState<SceneId>(() => scenesOf(catalogOf(build.car))[0].id);
   const [dialog, setDialog] = useState<"data" | "load" | null>(null);
   const [adding, setAdding] = useState(false);
   const { saved, save, remove } = useSavedBuilds();
@@ -162,7 +162,7 @@ function Builder({ build }: { build: Build }) {
   );
 
   const update: Update = (patch, subject) => {
-    const good = viewsFor(subject);
+    const good = viewsFor(subject, catalog);
     if (good.length && !good.includes(view)) setView(good[0]);
     void open({ ...build, ...patch });
   };
@@ -176,7 +176,7 @@ function Builder({ build }: { build: Build }) {
     setAdding(true);
     addBuildToCart(
       build,
-      await photograph(build, "front", { scene: "courtyard", night: false }, 780, CART_CROP),
+      await photograph(build, "front", scenesOf(catalog)[0].id, 780, CART_CROP),
     );
     toast.success(`Your ${catalog.name} is in the cart`);
     void navigate({ to: "/checkout" });
@@ -192,7 +192,7 @@ function Builder({ build }: { build: Build }) {
   };
 
   const savePicture = async () => {
-    const url = await photograph(build, view, setting, RENDER_WIDTH);
+    const url = await photograph(build, view, scene, RENDER_WIDTH);
     if (!url) return void toast.error("The picture could not be made. Try again in a moment.");
     const a = document.createElement("a");
     a.href = url;
@@ -256,13 +256,7 @@ function Builder({ build }: { build: Build }) {
           aria-label="Your car"
           className="sticky top-16 z-20 -mx-3 self-start bg-background px-3 pb-1 pt-1 sm:-mx-6 sm:px-6 lg:top-[9.25rem] lg:mx-0 lg:px-0"
         >
-          <Stage
-            build={build}
-            view={view}
-            onView={setView}
-            setting={setting}
-            onSetting={setSetting}
-          />
+          <Stage build={build} view={view} onView={setView} scene={scene} onScene={setScene} />
         </section>
 
         <div className="mt-4 min-w-0 space-y-5 lg:mt-0 lg:pr-1">
@@ -331,7 +325,7 @@ function Builder({ build }: { build: Build }) {
                         className="block w-full text-left transition-colors hover:bg-secondary"
                       >
                         <CarPicture
-                          recipe={recipeFor(s.build, "day", "front", true)}
+                          recipe={recipeFor(s.build, scenesOf(r.catalog)[0].id, "front", true)}
                           width={320}
                           height={180}
                           className="aspect-video bg-secondary"

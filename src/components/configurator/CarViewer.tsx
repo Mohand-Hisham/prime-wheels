@@ -13,9 +13,11 @@ import { CameraControls, CameraControlsImpl, useProgress } from "@react-three/dr
 import type { Build } from "@/lib/configurator/build";
 import { catalogOf } from "@/lib/configurator/catalog";
 import { modelOf, type Model } from "@/lib/configurator/models";
+import type { SceneId } from "@/lib/configurator/views";
 import { CarModel } from "./CarModel";
 import { RealCarModel } from "./RealCarModel";
-import { Studio, type StudioMode } from "./Studio";
+import { isPlace, Place } from "./Place";
+import { Studio } from "./Studio";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -128,7 +130,7 @@ export type CarViewerProps = {
   inside: boolean;
   doorsOpen: boolean;
   lightsOn: boolean;
-  mode: StudioMode;
+  scene: SceneId;
   poster: string;
 };
 
@@ -137,7 +139,7 @@ export default function CarViewer({
   inside,
   doorsOpen,
   lightsOn,
-  mode,
+  scene,
   poster,
 }: CarViewerProps) {
   const [ready, setReady] = useState(false);
@@ -148,6 +150,8 @@ export default function CarViewer({
     setBake((n) => n + 1);
   }, []);
 
+  const place = isPlace(scene) ? scene : null;
+  const mode = scene === "night" ? "night" : "day";
   const { concept, name } = catalogOf(build.car);
   const model = modelOf(build.car);
   const Car = concept ? CarModel : RealCarModel;
@@ -167,6 +171,7 @@ export default function CarViewer({
       <Canvas
         frameloop="demand"
         dpr={[1, 2]}
+        shadows
         gl={{ antialias: true, powerPreference: "high-performance" }}
         camera={{ position: view.position, fov: view.fov, near: 0.1, far: 60 }}
         onCreated={({ gl }) => {
@@ -183,11 +188,11 @@ export default function CarViewer({
             doorsOpen={doorsOpen}
             lightsOn={lightsOn}
             inside={inside}
-            reflection={!compact}
+            reflection={!compact && !place}
             onSettled={onSettled}
           />
           {/* The studio lights barely reach the cabin, so it gets its own soft light. */}
-          {inside && (
+          {inside && !place && (
             <>
               <ambientLight intensity={mode === "day" ? 1.6 : 0.5} />
               <pointLight
@@ -197,7 +202,11 @@ export default function CarViewer({
               />
             </>
           )}
-          <Studio mode={mode} reflective={!compact} shadowKey={`${mode}-${bake}`} />
+          {place ? (
+            <Place id={place} shadowKey={`${place}-${bake}`} />
+          ) : (
+            <Studio mode={mode} reflective={!compact} shadowKey={`${mode}-${bake}`} />
+          )}
         </Suspense>
         <CameraRig inside={inside} model={model} />
       </Canvas>
