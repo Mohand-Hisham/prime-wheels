@@ -2,6 +2,7 @@ import {
   Component,
   Suspense,
   useCallback,
+  useDeferredValue,
   useEffect,
   useRef,
   useState,
@@ -134,6 +135,22 @@ export type CarViewerProps = {
   poster: string;
 };
 
+/** Keeps the old place until the photo of the next one is there. */
+function Surroundings({
+  scene,
+  reflective,
+  bake,
+}: {
+  scene: SceneId;
+  reflective: boolean;
+  bake: number;
+}) {
+  const shown = useDeferredValue(scene);
+  if (isPlace(shown)) return <Place key={shown} id={shown} shadowKey={`${shown}-${bake}`} />;
+  const mode = shown === "night" ? "night" : "day";
+  return <Studio mode={mode} reflective={reflective} shadowKey={`${mode}-${bake}`} />;
+}
+
 export default function CarViewer({
   build,
   inside,
@@ -202,11 +219,7 @@ export default function CarViewer({
               />
             </>
           )}
-          {place ? (
-            <Place id={place} shadowKey={`${place}-${bake}`} />
-          ) : (
-            <Studio mode={mode} reflective={!compact} shadowKey={`${mode}-${bake}`} />
-          )}
+          <Surroundings scene={scene} reflective={!compact} bake={bake} />
         </Suspense>
         <CameraRig inside={inside} model={model} />
       </Canvas>

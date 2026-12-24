@@ -124,12 +124,14 @@ const folderOf = ({ carId, concept }: Catalog, scene: SceneId, view: ViewId) =>
   concept ? `${scene}/${view}` : `cars/${carId}/${scene}/${view}`;
 
 /** The places this car can be shown in, which is wherever it was rendered from every side. */
-export const scenesOf = (catalog: Catalog) =>
-  scenes.filter((s) => views.every((v) => v.inside || folderOf(catalog, s.id, v.id) in entries));
+export const scenesOf = (catalog: Catalog) => {
+  const outside = viewsOf(catalog).filter((v) => !v.inside);
+  return scenes.filter((s) => outside.every((v) => folderOf(catalog, s.id, v.id) in entries));
+};
 
 /** The views this car has. Not every 3D model has a cabin that is good enough to sit in. */
 export const viewsOf = (catalog: Catalog) =>
-  views.filter((v) => !v.inside || scenes.some((s) => folderOf(catalog, s.id, v.id) in entries));
+  views.filter((v) => scenes.some((s) => folderOf(catalog, s.id, v.id) in entries));
 
 /** The cabin is only shown in one place, whatever the others are set to. */
 const sceneFor = (catalog: Catalog, scene: SceneId, view: ViewId) =>

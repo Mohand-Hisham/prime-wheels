@@ -42,6 +42,9 @@ export function Stage({ build, view, onView, scene, onScene }: Props) {
   const [large, setLarge] = useState(false);
   const inside = !!views.find((v) => v.id === view)?.inside;
 
+  // The cabin is only shown in one place.
+  const canAdjust = mode === "spin" || !inside;
+
   const pick = (next: ViewId) => {
     if (mode === "spin") setMode("picture");
     onView(next);
@@ -58,7 +61,7 @@ export function Stage({ build, view, onView, scene, onScene }: Props) {
 
         <div className="absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] items-end gap-2 lg:bottom-4 lg:left-4">
           <div className="relative">
-            {adjusting && !inside && mode !== "spin" && (
+            {adjusting && canAdjust && (
               <ScenePicker
                 build={build}
                 scene={scene}
@@ -73,8 +76,8 @@ export function Stage({ build, view, onView, scene, onScene }: Props) {
             >
               <Tool
                 label="Adjust scene"
-                active={adjusting && !inside && mode !== "spin"}
-                disabled={inside || mode === "spin"}
+                active={adjusting && canAdjust}
+                disabled={!canAdjust}
                 onClick={() => setAdjusting((v) => !v)}
                 expanded={adjusting}
               >

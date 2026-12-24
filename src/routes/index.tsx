@@ -173,20 +173,11 @@ function Index() {
       {/* Body styles */}
       <section className="mx-auto max-w-7xl px-6 pt-28">
         <h2 className="text-4xl font-semibold md:text-5xl">Shop by body style</h2>
-        <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-6">
+        <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
           {categories.map((c, i) => {
             const count = cars.filter((car) => car.category === c).length;
             return (
-              <li
-                key={c}
-                className={
-                  i < 2
-                    ? "lg:col-span-3"
-                    : i < 4
-                      ? "lg:col-span-2"
-                      : "max-lg:col-span-2 lg:col-span-2"
-                }
-              >
+              <li key={c} className={i % 3 === 0 ? "lg:col-span-3" : "lg:col-span-2"}>
                 <Link
                   to="/browse"
                   search={{ category: c }}

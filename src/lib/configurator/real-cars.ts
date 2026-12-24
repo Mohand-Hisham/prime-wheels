@@ -129,14 +129,14 @@ const details: Record<string, Details> = {
     paints: [
       paint("white", "White", "solid", "#e4e5e3", 0),
       paint("black", "Black", "solid", "#060607", 0),
-      paint("guards", "Guards Red", "solid", "#b5080c", 0),
+      paint("guards", "Guards Red", "solid", "#93070b", 0),
       paint("racing", "Racing Yellow", "solid", "#f0b400", 0),
       paint("gt-silver", "GT Silver", "metallic", "#a6a9aa", 0),
       paint("agate", "Agate Grey", "metallic", "#3f4346", 0),
       paint("gentian", "Gentian Blue", "metallic", "#0c2652", 0),
       paint("crayon", "Crayon", "solid", "#a9a89f", 3_270),
       paint("miami", "Miami Blue", "solid", "#0a93b5", 3_270),
-      paint("lava", "Lava Orange", "solid", "#d63c0a", 3_270),
+      paint("lava", "Lava Orange", "solid", "#c23408", 3_270),
     ],
     defaults: { paint: "gt-silver" },
     roofs: [],
@@ -267,7 +267,7 @@ const details: Record<string, Details> = {
     paints: [
       paint("white", "White", "solid", "#e4e5e3", 0),
       paint("black", "Black", "solid", "#060607", 0),
-      paint("guards", "Guards Red", "solid", "#b5080c", 0),
+      paint("guards", "Guards Red", "solid", "#93070b", 0),
       paint("racing", "Racing Yellow", "solid", "#f0b400", 0),
       paint("gt-silver", "GT Silver", "metallic", "#a6a9aa", 710),
       paint("agate", "Agate Grey", "metallic", "#3f4346", 710),
@@ -423,7 +423,7 @@ const details: Record<string, Details> = {
       paint("green-hell", "AMG Green Hell Magno", "matte", "#2f7d1f", 9_900),
       paint("polar", "Polar White", "solid", "#e2e4e4", 0),
       paint("black", "Black", "solid", "#060607", 0),
-      paint("jupiter", "Jupiter Red", "solid", "#a5080e", 0),
+      paint("jupiter", "Jupiter Red", "solid", "#8a070c", 0),
       paint("iridium", "Iridium Silver", "metallic", "#a4a8ab", 720),
       paint("selenite", "Selenite Grey", "metallic", "#4b4f53", 720),
       paint("brilliant", "Brilliant Blue", "metallic", "#0c3f8f", 720),
@@ -473,7 +473,7 @@ const details: Record<string, Details> = {
       },
     ],
     paints: [
-      paint("red-hot", "Red Hot", "solid", "#b3090f", 0),
+      paint("red-hot", "Red Hot", "solid", "#93080d", 0),
       paint("summit", "Summit White", "solid", "#e3e4e2", 0),
       paint("black", "Black", "solid", "#060607", 0),
       paint("silver-ice", "Silver Ice", "metallic", "#a7aaac", 0),
@@ -670,7 +670,7 @@ const details: Record<string, Details> = {
   "nissan-gt-r": {
     engine: { name: "Premium", detail: "3.8-litre twin-turbo V6, all-wheel drive", weight: 3858 },
     paints: [
-      paint("solid-red", "Solid Red", "solid", "#a80810", 0),
+      paint("solid-red", "Solid Red", "solid", "#8c070e", 0),
       paint("super-silver", "Super Silver", "metallic", "#b1b5b8", 3_000),
       paint("gun", "Gun Metallic", "metallic", "#2f3236", 0),
       paint("titanium", "Titanium", "metallic", "#6b6c69", 0),
