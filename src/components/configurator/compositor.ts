@@ -63,7 +63,7 @@ vec3 added(vec3 pale, vec3 dark, float low, float high) {
   return d * smoothstep(low, high, share);
 }
 
-// What a real camera adds: slightly darker corners and a fine grain, most of it in the mid tones.
+// What a real camera adds: slightly darker corners and a fine grain, strongest in the mid tones.
 float hash(vec2 c) {
   vec3 q = fract(vec3(c.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -75,6 +75,9 @@ vec3 camera(vec3 c, vec2 p) {
   vec2 cell = floor(p * vec2(1600.0, 900.0));
   float grain = hash(cell) + hash(cell + 71.7) - 1.0;
   float light = dot(c, vec3(0.3, 0.6, 0.1));
+  // Cameras hold back very strong colours, so a red car in the sun keeps its shape.
+  float strong = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  c = mix(c, vec3(light), 0.24 * strong * strong);
   return c + grain * 0.034 * sqrt(max(light * (1.0 - light), 0.0));
 }
 
