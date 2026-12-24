@@ -87,8 +87,8 @@ const photos: Record<string, Entry[]> = {
     { file: "nissan-gt-r", alt: "Red Nissan GT-R overlooking the coast" },
     { file: "nissan-gt-r-2", alt: "Front of a red Nissan GT-R" },
   ],
-  // No free photograph of this one yet: a studio picture made with the build page.
-  "volvo-s90": [{ file: "volvo-s90", alt: "Black Volvo S90 in a studio" }],
+  // No free photograph of this one yet: a road picture made with the build page.
+  "volvo-s90": [{ file: "volvo-s90", alt: "Black Volvo S90 on a coast road" }],
   "mercedes-e-class": [
     {
       file: "mercedes-e-class",
