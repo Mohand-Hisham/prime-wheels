@@ -20,7 +20,7 @@ Range Rover Sport: that one, the adapted `range-rover-sport.glb` and the picture
 | `porsche-911-turbo-s.glb`    | [Porsche 911 Turbo S](https://sketchfab.com/3d-models/68d8ef218d7e42adbd4425dc43629705)                      | [SeKali](https://sketchfab.com/zh.200.c)                    |
 | `porsche-718-cayman-gt4.glb` | [Porsche 718 Cayman GT4](https://sketchfab.com/3d-models/ed3df4f78ebf49f0a1dd3cf850beba4e)                   | [SeKali](https://sketchfab.com/zh.200.c)                    |
 | `bmw-m3.glb`                 | [BMW M3 Sedan topaz blue car](https://sketchfab.com/3d-models/981462d1149b48628fc3d8d993a3f959)              | [stefrolland](https://sketchfab.com/stefrolland)            |
-| `mercedes-amg-gt-r.glb`      | [Mercedes-Benz AMG GT-R (2017)](https://sketchfab.com/3d-models/2c21b97ff3dc4fc3b1ef9e4bb0164318)            | [SimonStrikesBack](https://sketchfab.com/SimonStrikesBack)  |
+| `lamborghini-aventador.glb`  | [( FREE ) Lamborghini Aventador LP 700-4](https://sketchfab.com/3d-models/df69d51ba10146f79c8c765810ca2132)   | [Lambo_SC04](https://sketchfab.com/Lambo_SC04)              |
 | `tesla-model-3.glb`          | [Tesla Model 3](https://sketchfab.com/3d-models/bcecd9bf5ffe43d7bac744332fc12d82)                            | [David_Holiday](https://sketchfab.com/David_Holiday)        |
 | `chevrolet-camaro-ss.glb`    | [Chevrolet Camaro SS 2016](https://sketchfab.com/3d-models/52a8e833445142eebd6e0cae8b72cfc6)                 | [David_Holiday](https://sketchfab.com/David_Holiday)        |
 | `range-rover-sport.glb`      | [2016 Custom Land Rover Range Rover Sport](https://sketchfab.com/3d-models/54b717eea6ab44f9820736cbbc4dd566) | [K E N 3DModels](https://sketchfab.com/KEN3DModels)         |
@@ -34,6 +34,7 @@ Changes made for PrimeWheels:
 - Cars scaled to their real length, and paint, glass, metal, rubber and leather given new materials
 - Colours of paint, wheels, brakes, upholstery and trim can be changed at runtime
 - Number plates left blank
+- Doors of the Lamborghini swung shut
 - Gauge faces drawn for the Mini, which came with blank ones
 - Fewer triangles, geometry compressed with meshopt, textures converted to WebP
 

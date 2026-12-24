@@ -239,25 +239,25 @@ export const cars: Car[] = [
     ],
   },
   {
-    id: "mercedes-amg-gt-r",
-    name: "GT R",
-    tagline: "Long bonnet, short temper",
-    brand: "Mercedes-AMG",
+    id: "lamborghini-aventador",
+    name: "Aventador LP 700-4",
+    tagline: "Doors up, twelve cylinders",
+    brand: "Lamborghini",
     category: "Coupe",
     powertrain: "Petrol",
-    year: 2020,
-    price: 162900,
-    image: photo("mercedes-amg-gt-r"),
-    specs: { hp: 577, torque: 516, zeroSixty: 3.5, topSpeed: 198 },
+    year: 2012,
+    price: 387000,
+    image: photo("lamborghini-aventador"),
+    specs: { hp: 700, torque: 509, zeroSixty: 2.9, topSpeed: 217 },
     description:
-      "The engine sits behind the front axle and the driver sits almost on the rear one. Active aerodynamics and nine-stage traction control do the rest.",
+      "A naturally aspirated V12 behind the seats, all-wheel drive and doors that swing up instead of out. Nothing about it is subtle, and that is the point.",
     highlights: [
-      "4.0-litre twin-turbo V8",
-      "Rear-wheel drive",
-      "Active aerodynamics",
-      "Nine-stage traction control",
-      "Rear-axle steering",
-      "Seven-speed dual-clutch",
+      "6.5-litre V12",
+      "All-wheel drive",
+      "Scissor doors",
+      "Carbon-fibre structure",
+      "Seven-speed gearbox",
+      "Pushrod suspension",
     ],
   },
   {
@@ -413,7 +413,7 @@ const concept: Car = {
 
 export const brands = [...new Set(cars.map((c) => c.brand))];
 
-export const maxCarPrice = 300_000;
+export const maxCarPrice = 400_000;
 
 export const getCar = (id: string) => [...cars, concept].find((c) => c.id === id);
 

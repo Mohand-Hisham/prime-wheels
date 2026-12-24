@@ -461,34 +461,86 @@ M3 = dict(
         r"Object_(10|11|20|21|76|78)(-wheel\d)?": "darkmetal",
         r"Object_(8|9|26)(-wheel\d)?": "satin",
         r"Object_(97|98|100|101|102)": "rubber",
+        # Inside the headlights everything was window glass: light rings, projectors, reflectors.
+        r"Object_110": "lamp",
+        r"Object_(113|114)": "lampglass",
+        r"Object_(7|69|111|117|118)": "chrome",
+        r"Object_(112|115)": "satin",
+        r"Object_116": "gloss",
     },
     keep=".*",
 )
 
-AMG = dict(
-    file="gtr_ss.glb",
+
+
+def close_scissor_doors():
+    """The Aventador's file has its doors up. Swings the left one shut and mirrors it to the right."""
+    car = D.objects["car_29"].matrix_world.to_quaternion()
+    door, bone = D.objects["Plane.030_3"], D.objects["Bone.001_4"]
+    hinge = bone.matrix_world.translation.copy()
+    back = (car @ door.matrix_world.to_quaternion().inverted()).to_matrix().to_4x4()
+    # The file's own hinge is a centimetre off, which leaves the gaps uneven.
+    ahead = car.to_matrix().to_4x4() @ Matrix.Rotation(-math.pi / 2, 4, "Z") @ Vector((0, -0.025, 0))
+    shut = Matrix.Translation(hinge + ahead) @ back @ Matrix.Translation(-hinge)
+    body = [Vector(v) for v in world_verts(D.objects["Object_65"])[::50]]
+    across = car.to_matrix() @ Matrix.Rotation(-math.pi / 2, 3, "Z") @ Vector((1, 0, 0))
+    side = [v.dot(across) for v in body]
+    middle = Matrix.Translation(across * (min(side) + max(side)) / 2)
+    mirror = middle @ Matrix.Scale(-1, 4, across) @ middle.inverted()
+    left = [o for o in door.children_recursive if o.type == "MESH"]
+    for o in [o for o in D.objects["Plane.000_7"].children_recursive if o.type == "MESH"]:
+        D.objects.remove(o)
+    for o in left:
+        other = o.copy()
+        other.name = f"{o.name}-right"
+        bpy.context.scene.collection.objects.link(other)
+        for part, M in ((other, mirror @ shut @ o.matrix_world), (o, shut @ o.matrix_world)):
+            part.data = part.data.copy()
+            part.data.transform(M)
+            if M.determinant() < 0:
+                part.data.flip_normals()
+            part.parent = None
+            part.matrix_world = Matrix()
+    bpy.context.view_layer.update()
+
+
+AVENTADOR = dict(
+    file="avent.glb",
+    prepare=close_scissor_doors,
     matte=True,
-    turn=270,
+    turn=-1.49,
     wheels=("five", "mesh"),
-    length=4.551,
-    interior=False,
-    tint=(0.12, 0.13, 0.135),
+    length=4.78,
+    ceiling=1.05,
+    inside=cabin_views(eye=0.95, back=0.2),
+    fill=2.4,
     roles={
-        "Metal_Car_Color": "paint",
-        "Metal": "chrome",
-        "Black_Metal": "gloss",
-        "Rubber": "tyre",
-        "Dark_Grey_Leather|Light_Grey_Leather": "soft",
-        "White_Emission": "lamp",
-        "Black": "void",
-        "Mirror": "chrome",
-        "Brake_Disc": "disc",
-        "Brake_Metal": "caliper",
-        "Glass": "glass",
-        "Red_Metal": "redlens",
-        "Red_Emission": "tail",
+        "carpaint_BABY_BLUE": "paint",
+        "jante": "rim",
+        "Pneu": "tyre",
+        "etrier": "caliper",
+        "DISQUE|disque": "disc",
+        "Vitre|vitre.001": "glass",
+        "vitrephare": "lens",
+        "vitrephare.001": "redlens",
+        "light": "lamp",
+        "backlight|pharearriere.002": "tail",
+        "pharearriere|pharearriere.001": "red",
+        "phareavant|retro|Material.005": "chrome",
+        "plastique.001": "satin",
+        "chrome": "darkmetal",
+        "plastique|plastique.002|grille": "plastic",
+        "Metal_noire|material_0|noirvitre|etiquette|cran|logo|rougeplastique": "gloss",
+        "holdout|tapis": "void",
+        "siege": "leather",
+        "ceinture|plastiquenoir": "soft",
     },
-    objects={"Object_(131|137|144|150|157|163|170|176)": "rim"},
+    objects={
+        "Object_123": "chrome",
+        "Object_140": "satin",
+        "Object_68": "tail",
+        "Object_160": "soft",
+    },
 )
 
 MODEL3 = dict(
@@ -601,7 +653,7 @@ SPECS = {
     "porsche-911-turbo-s": TURBO,
     "porsche-718-cayman-gt4": GT4,
     "bmw-m3": M3,
-    "mercedes-amg-gt-r": AMG,
+    "lamborghini-aventador": AVENTADOR,
     "tesla-model-3": MODEL3,
     "chevrolet-camaro-ss": CAMARO,
     "range-rover-sport": RANGE,
@@ -763,6 +815,8 @@ def load_real(car_id, steer=0.0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=S + spec["file"])
     bpy.context.view_layer.update()
+    if "prepare" in spec:
+        spec["prepare"]()
     for o in list(D.objects):
         if re.fullmatch(spec.get("drop", "-"), o.name):
             D.objects.remove(o)

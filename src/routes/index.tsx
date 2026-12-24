@@ -39,11 +39,11 @@ const featured = pick(
   "chevrolet-camaro-ss",
 );
 const electric = getCar("tesla-model-3")!;
-const compared = pick("bmw-m3", "mercedes-amg-gt-r");
+const compared = pick("bmw-m3", "chevrolet-camaro-ss");
 
 /** The car that stands for each body style. */
 const bodyStyles: Record<Category, string> = {
-  Coupe: "mercedes-amg-gt-r",
+  Coupe: "lamborghini-aventador",
   Sedan: "bmw-m3",
   SUV: "range-rover-sport",
   Hatchback: "mini-cooper-s",

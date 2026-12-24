@@ -28,7 +28,7 @@ const models: Record<string, Model> = Object.fromEntries([
   real("porsche-718-cayman-gt4", 4.46, [0.36, 1.02, -0.1]),
   real("tesla-model-3", 4.69, [0.36, 1.1, -0.2]),
   real("bmw-m3", 4.67, [0.36, 1.08, -0.2]),
-  real("mercedes-amg-gt-r", 4.55, [0.36, 1, -0.4]),
+  real("lamborghini-aventador", 4.78, [0.36, 0.95, -0.2]),
   real("chevrolet-camaro-ss", 4.78, [0.36, 1.05, -0.2]),
   real("audi-rs7", 5.01, [0.36, 1.1, -0.2]),
   real("pagani-zonda", 4.4, [0.36, 0.93, 0.05]),

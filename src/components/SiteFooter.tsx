@@ -14,7 +14,7 @@ const modellers = [
   ["SeKali", "68d8ef218d7e42adbd4425dc43629705"],
   ["SeKali (GT4)", "ed3df4f78ebf49f0a1dd3cf850beba4e"],
   ["stefrolland", "981462d1149b48628fc3d8d993a3f959"],
-  ["SimonStrikesBack", "2c21b97ff3dc4fc3b1ef9e4bb0164318"],
+  ["Lambo_SC04", "df69d51ba10146f79c8c765810ca2132"],
   ["David_Holiday", "bcecd9bf5ffe43d7bac744332fc12d82"],
   ["David_Holiday (Camaro)", "52a8e833445142eebd6e0cae8b72cfc6"],
 ];

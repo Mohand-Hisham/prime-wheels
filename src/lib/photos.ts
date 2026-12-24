@@ -53,10 +53,13 @@ const photos: Record<string, Entry[]> = {
     { file: "bmw-m3-2", alt: "Blue BMW M3 from above" },
     { file: "bmw-m3-3", alt: "Rear of a grey BMW M3" },
   ],
-  "mercedes-amg-gt-r": [
-    { file: "mercedes-amg-gt-r", alt: "Matte grey Mercedes-AMG GT R" },
-    { file: "mercedes-amg-gt-r-2", alt: "Matte grey Mercedes-AMG GT R from the side" },
-    { file: "mercedes-amg-gt-r-3", alt: "Yellow Mercedes-AMG GT R on a city street" },
+  "lamborghini-aventador": [
+    { file: "lamborghini-aventador", alt: "Blue Lamborghini Aventador at night" },
+    { file: "lamborghini-aventador-2", alt: "Black Lamborghini Aventador on a city street" },
+    {
+      file: "lamborghini-aventador-3",
+      alt: "Rear of a black Lamborghini Aventador with its doors up",
+    },
   ],
   "chevrolet-camaro-ss": [
     { file: "chevrolet-camaro-ss", alt: "Blue Chevrolet Camaro in the desert at sunset" },

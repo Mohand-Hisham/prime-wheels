@@ -1573,6 +1573,85 @@
       "metallic": 0.3
     }
   },
+  "cars/chevrolet-camaro-ss/coast/front": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        96,
+        176,
+        1344,
+        756
+      ],
+      "metallic": [
+        96,
+        176,
+        1344,
+        756
+      ],
+      "privacy": [
+        480,
+        256,
+        1120,
+        376
+      ],
+      "std-black": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "std-bronze": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "five-silver": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "five-black": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "five-bronze": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "mesh-silver": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "mesh-black": [
+        664,
+        440,
+        1264,
+        728
+      ],
+      "mesh-bronze": [
+        664,
+        440,
+        1264,
+        728
+      ]
+    },
+    "grey": {
+      "metallic": 0.3
+    }
+  },
   "cars/honda-e/day/driver": {
     "layers": {
       "base": [
@@ -9408,6 +9487,31 @@
       "metallic": 0.3
     }
   },
+  "cars/porsche-911-turbo-s/coast/tail": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        256,
+        96,
+        1344,
+        764
+      ],
+      "metallic": [
+        256,
+        96,
+        1344,
+        764
+      ]
+    },
+    "grey": {
+      "metallic": 0.3
+    }
+  },
   "cars/porsche-911-turbo-s/coast/wheel": {
     "layers": {
       "base": [
@@ -9493,6 +9597,97 @@
         304,
         1024,
         760
+      ]
+    },
+    "grey": {
+      "metallic": 0.3
+    }
+  },
+  "cars/range-rover-sport/coast/front": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        152,
+        240,
+        1312,
+        740
+      ],
+      "metallic": [
+        152,
+        240,
+        1312,
+        740
+      ],
+      "std-black": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "std-bronze": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "std-caliper": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "five-silver": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "five-black": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "five-bronze": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "five-caliper": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "mesh-silver": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "mesh-black": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "mesh-bronze": [
+        336,
+        448,
+        1232,
+        720
+      ],
+      "mesh-caliper": [
+        336,
+        448,
+        1232,
+        720
       ]
     },
     "grey": {
