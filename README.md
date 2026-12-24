@@ -2,7 +2,7 @@
 
 A responsive web storefront for modern performance and luxury cars. Visitors can browse and compare fifteen real models, save favorites, build every one of them to order, and go through a demo checkout.
 
-**Live demo:** https://prime-wheels.mohandhisham4-b15.workers.dev/
+**Live demo:** https://ardenne-cars.vercel.app/
 
 > This is a portfolio project. The car data is a local dataset and the checkout is a UI demo. No payment is processed and no card data leaves the browser.
 
@@ -34,7 +34,7 @@ A responsive web storefront for modern performance and luxury cars. Visitors can
 | Data       | Typed local dataset in `src/lib/cars.ts`                                            |
 | State      | React Context store with `localStorage` persistence (`src/lib/store.tsx`)           |
 | Build tool | Vite 7                                                                              |
-| Hosting    | Cloudflare Workers (`wrangler.jsonc`)                                               |
+| Hosting    | Vercel; also builds for Cloudflare Workers (`wrangler.jsonc`)                       |
 
 ## Project structure
 
