@@ -1,102 +1,429 @@
-import hero from "@/assets/hero-ephantom.jpg";
-import sapphire from "@/assets/car-sapphire.jpg";
-import taycan from "@/assets/car-taycan.jpg";
-import neuron from "@/assets/car-neuron.jpg";
-import plaid from "@/assets/car-plaid.jpg";
-import folgore from "@/assets/car-folgore.jpg";
+import pwOne from "@/assets/pw-one.jpg";
+import { photosOf } from "@/lib/photos";
+import {
+  BASE_PRICE,
+  CONFIGURABLE_CAR_ID,
+  batteries,
+  drivetrains,
+} from "@/lib/configurator/options";
+
+export const categories = ["Coupe", "Sedan", "SUV", "Hatchback"] as const;
+export type Category = (typeof categories)[number];
+
+export const powertrains = ["Petrol", "Electric", "Plug-in hybrid"] as const;
 
 export type Car = {
   id: string;
   name: string;
   tagline: string;
   brand: string;
-  category: "Sedan" | "Coupe" | "SUV" | "Hypercar";
+  category: Category;
+  powertrain: (typeof powertrains)[number];
+  year: number;
   price: number;
+  /** Where the price comes from, when it is not a US list price. */
+  priceNote?: string;
   image: string;
-  specs: { hp: number; zeroSixty: number; range: number; topSpeed: number };
+  /** Power in hp, torque in lb-ft, 0-60 mph in seconds, top speed in mph. */
+  specs: { hp: number; torque: number; zeroSixty: number; topSpeed: number };
+  /** Electric driving range in miles, for fully electric cars. */
+  range?: number;
   description: string;
+  highlights: string[];
   badge?: string;
+  /** Our own design rather than a real car. */
+  concept?: boolean;
 };
+
+const photo = (id: string) => photosOf(id)[0].src;
 
 export const cars: Car[] = [
   {
-    id: "e-phantom",
-    name: "E-Phantom Equilibrium",
-    tagline: "Limited Series Release",
-    brand: "Kinetic",
-    category: "Hypercar",
-    price: 248000,
-    image: hero,
-    specs: { hp: 1020, zeroSixty: 1.92, range: 480, topSpeed: 248 },
-    description:
-      "The convergence of architectural minimalism and raw electric force. Hand-assembled in our Atelier, limited to 250 units worldwide.",
-    badge: "Flagship",
-  },
-  {
-    id: "air-sapphire",
-    name: "Air Sapphire Edition",
-    tagline: "Executive Performance",
-    brand: "Kinetic",
-    category: "Sedan",
-    price: 145000,
-    image: sapphire,
-    specs: { hp: 540, zeroSixty: 3.4, range: 412, topSpeed: 168 },
-    description:
-      "A thoroughbred grand tourer. Aerodynamic profile, 540 horsepower, and a cabin lined in milled aluminum.",
-    badge: "In Stock",
-  },
-  {
-    id: "taycan-turbo-gt",
-    name: "Taycan Turbo GT",
-    tagline: "Track-bred precision",
-    brand: "Apex",
+    id: "porsche-911-turbo-s",
+    name: "911 Turbo S",
+    tagline: "0 to 60 before you finish this line",
+    brand: "Porsche",
     category: "Coupe",
-    price: 162000,
-    image: taycan,
-    specs: { hp: 760, zeroSixty: 2.2, range: 280, topSpeed: 190 },
+    powertrain: "Petrol",
+    year: 2021,
+    price: 203500,
+    image: photo("porsche-911-turbo-s"),
+    specs: { hp: 640, torque: 590, zeroSixty: 2.6, topSpeed: 205 },
     description:
-      "Engineered on the Nürburgring. Active aero, torque vectoring, and a carbon monocoque shell.",
+      "A twin-turbo flat-six behind the rear axle, all-wheel drive and launch control that works every time. As calm on a school run as it is violent on an empty road.",
+    highlights: [
+      "3.7-litre twin-turbo flat-six",
+      "All-wheel drive",
+      "Eight-speed PDK",
+      "Rear-axle steering",
+      "Ceramic brakes",
+      "Active front and rear spoilers",
+    ],
   },
   {
-    id: "neuron-gt",
-    name: "Neuron GT",
-    tagline: "Architectural minimalism",
-    brand: "Kinetic",
-    category: "Hypercar",
-    price: 142500,
-    image: neuron,
-    specs: { hp: 820, zeroSixty: 2.4, range: 480, topSpeed: 195 },
-    description:
-      "A sculptural object that happens to move. The Neuron pairs ultra-light composites with neural ride dynamics.",
-    badge: "New",
-  },
-  {
-    id: "model-s-plaid",
-    name: "Model S Plaid",
-    tagline: "Vivid red velocity",
-    brand: "Vector",
+    id: "audi-rs7",
+    name: "RS 7 Sportback",
+    tagline: "Quiet until you ask it not to be",
+    brand: "Audi",
     category: "Sedan",
-    price: 89990,
-    image: plaid,
-    specs: { hp: 1020, zeroSixty: 1.99, range: 396, topSpeed: 200 },
+    powertrain: "Petrol",
+    year: 2021,
+    price: 114000,
+    image: photo("audi-rs7"),
+    specs: { hp: 591, torque: 590, zeroSixty: 3.5, topSpeed: 155 },
     description:
-      "Tri-motor architecture paired with intelligent cooling. Daily driver discipline with track-day capability.",
+      "A long, low five-door with a twin-turbo V8 and quattro all-wheel drive. Comfortable all day, and very fast when the road clears.",
+    highlights: [
+      "4.0-litre twin-turbo V8",
+      "Quattro all-wheel drive",
+      "Rear-axle steering",
+      "Air suspension",
+      "Matrix LED headlights",
+      "Five-door body",
+    ],
   },
   {
-    id: "granturismo-folgore",
-    name: "GranTurismo Folgore",
-    tagline: "Pearl crossover GT",
-    brand: "Maranello",
-    category: "SUV",
-    price: 190000,
-    image: folgore,
-    specs: { hp: 760, zeroSixty: 2.7, range: 280, topSpeed: 202 },
+    id: "mclaren-720s",
+    name: "720S",
+    tagline: "The fastest car we list",
+    brand: "McLaren",
+    category: "Coupe",
+    powertrain: "Petrol",
+    year: 2018,
+    price: 284745,
+    image: photo("mclaren-720s"),
+    specs: { hp: 710, torque: 568, zeroSixty: 2.8, topSpeed: 212 },
     description:
-      "Italian heritage, electrified. Three permanent-magnet motors, 800V architecture, bespoke leather throughout.",
+      "A carbon-fibre tub, doors that take part of the roof with them and 710 hp behind your head. Surprisingly easy to drive slowly.",
+    highlights: [
+      "4.0-litre twin-turbo V8",
+      "Carbon-fibre structure",
+      "Dihedral doors",
+      "Active rear wing",
+      "Linked hydraulic suspension",
+      "Seven-speed dual-clutch",
+    ],
+  },
+  {
+    id: "range-rover-sport",
+    name: "Range Rover Sport",
+    tagline: "Mud on Saturday, opera on Sunday",
+    brand: "Land Rover",
+    category: "SUV",
+    powertrain: "Petrol",
+    year: 2017,
+    price: 80650,
+    priceNote: "List price of the V8 Supercharged. This one has custom bumpers and vents.",
+    image: photo("range-rover-sport"),
+    specs: { hp: 510, torque: 461, zeroSixty: 5.0, topSpeed: 140 },
+    description:
+      "A supercharged V8 in a big, comfortable SUV that can still wade through a river. This one wears a custom body kit with deeper bumpers and wide vents.",
+    highlights: [
+      "5.0-litre supercharged V8",
+      "Permanent four-wheel drive",
+      "Air suspension",
+      "Custom bumpers and side vents",
+      "Black contrast roof",
+      "Seats five",
+    ],
+  },
+  {
+    id: "nissan-gt-r",
+    name: "GT-R Premium",
+    tagline: "The one they call Godzilla",
+    brand: "Nissan",
+    category: "Coupe",
+    powertrain: "Petrol",
+    year: 2009,
+    price: 79090,
+    image: photo("nissan-gt-r"),
+    specs: { hp: 480, torque: 430, zeroSixty: 3.5, topSpeed: 193 },
+    description:
+      "A hand-built twin-turbo V6, clever all-wheel drive and a screen full of gauges. It embarrassed cars at three times the price when it arrived, and it still does.",
+    highlights: [
+      "3.8-litre twin-turbo V6",
+      "Rear-mounted dual-clutch gearbox",
+      "All-wheel drive",
+      "Brembo brakes",
+      "Performance data screen",
+      "Seats four",
+    ],
+  },
+  {
+    id: "porsche-718-cayman-gt4",
+    name: "718 Cayman GT4",
+    tagline: "Three pedals, 8,000 rpm",
+    brand: "Porsche",
+    category: "Coupe",
+    powertrain: "Petrol",
+    year: 2020,
+    price: 99200,
+    image: photo("porsche-718-cayman-gt4"),
+    specs: { hp: 414, torque: 309, zeroSixty: 4.2, topSpeed: 188 },
+    description:
+      "Mid-engined and manual, with a fixed wing that does real work. The 4.0-litre flat-six has no turbo and no filter between you and the noise.",
+    highlights: [
+      "4.0-litre flat-six",
+      "Six-speed manual",
+      "Mid-engined",
+      "Fixed rear wing",
+      "Rear-wheel drive",
+      "Two seats",
+    ],
+  },
+  {
+    id: "tesla-model-3",
+    name: "Model 3 Long Range",
+    tagline: "322 miles on a charge",
+    brand: "Tesla",
+    category: "Sedan",
+    powertrain: "Electric",
+    year: 2020,
+    price: 46990,
+    image: photo("tesla-model-3"),
+    specs: { hp: 425, torque: 376, zeroSixty: 4.4, topSpeed: 145 },
+    range: 322,
+    description:
+      "The electric sedan that made the case for everyone else. Dual motors, a single central screen and enough range for a long weekend.",
+    highlights: [
+      "Dual-motor all-wheel drive",
+      "322-mile EPA range",
+      "Glass roof",
+      "15-inch centre screen",
+      "Over-the-air updates",
+      "Front and rear storage",
+    ],
+  },
+  {
+    id: "bmw-m3",
+    name: "M3",
+    tagline: "The sports sedan the others copy",
+    brand: "BMW",
+    category: "Sedan",
+    powertrain: "Petrol",
+    year: 2015,
+    price: 62000,
+    image: photo("bmw-m3"),
+    specs: { hp: 425, torque: 406, zeroSixty: 4.1, topSpeed: 155 },
+    description:
+      "Four doors, five seats and a twin-turbo straight-six that pulls from anywhere. Rear-wheel drive and a six-speed manual, the way an M3 should be.",
+    highlights: [
+      "3.0-litre twin-turbo straight-six",
+      "Rear-wheel drive",
+      "Six-speed manual",
+      "Active M differential",
+      "Bonnet power dome",
+      "Seats five",
+    ],
+  },
+  {
+    id: "volvo-s90",
+    name: "S90 Recharge T8",
+    tagline: "Calm, quick and plugged in",
+    brand: "Volvo",
+    category: "Sedan",
+    powertrain: "Plug-in hybrid",
+    year: 2021,
+    price: 60050,
+    image: photo("volvo-s90"),
+    specs: { hp: 400, torque: 472, zeroSixty: 4.6, topSpeed: 112 },
+    description:
+      "A long, quiet sedan that covers the daily drive on electricity and the weekend on petrol. The cabin is the reason to buy it: real wood, crystal gear selector and some of the best seats made.",
+    highlights: [
+      "400 hp plug-in hybrid",
+      "21 miles on electricity",
+      "All-wheel drive",
+      "Crystal gear selector",
+      "Open-pore wood trim",
+      "Seats five",
+    ],
+  },
+  {
+    id: "lamborghini-aventador",
+    name: "Aventador LP 700-4",
+    tagline: "Doors up, twelve cylinders",
+    brand: "Lamborghini",
+    category: "Coupe",
+    powertrain: "Petrol",
+    year: 2012,
+    price: 387000,
+    image: photo("lamborghini-aventador"),
+    specs: { hp: 700, torque: 509, zeroSixty: 2.9, topSpeed: 217 },
+    description:
+      "A naturally aspirated V12 behind the seats, all-wheel drive and doors that swing up instead of out. Nothing about it is subtle, and that is the point.",
+    highlights: [
+      "6.5-litre V12",
+      "All-wheel drive",
+      "Scissor doors",
+      "Carbon-fibre structure",
+      "Seven-speed gearbox",
+      "Pushrod suspension",
+    ],
+  },
+  {
+    id: "pagani-zonda",
+    name: "Zonda C12",
+    tagline: "Where Pagani began",
+    brand: "Pagani",
+    category: "Coupe",
+    powertrain: "Petrol",
+    year: 1999,
+    price: 280000,
+    priceNote: "About what it cost new.",
+    image: photo("pagani-zonda"),
+    specs: { hp: 394, torque: 420, zeroSixty: 4.2, topSpeed: 185 },
+    description:
+      "The first Pagani. A carbon-fibre tub, an AMG V12 in the middle and four exhaust pipes in a ring at the back. Only five were made with the 6.0-litre engine.",
+    highlights: [
+      "6.0-litre AMG V12",
+      "Carbon-fibre structure",
+      "Rear-wheel drive",
+      "Six-speed manual",
+      "Quad centre exhaust",
+      "Seats two",
+    ],
+    badge: "Rare",
+  },
+  {
+    id: "mercedes-e-class",
+    name: "E 350 4MATIC",
+    tagline: "The sensible choice, done properly",
+    brand: "Mercedes-Benz",
+    category: "Sedan",
+    powertrain: "Petrol",
+    year: 2014,
+    price: 54400,
+    image: photo("mercedes-e-class"),
+    specs: { hp: 302, torque: 273, zeroSixty: 6.6, topSpeed: 130 },
+    description:
+      "The E-Class that will outlast most of the cars around it. A smooth V6, all-wheel drive and a cabin where every switch is where you expect it to be.",
+    highlights: [
+      "3.5-litre V6",
+      "4MATIC all-wheel drive",
+      "Seven-speed automatic",
+      "LED headlights",
+      "Burl walnut trim",
+      "Seats five",
+    ],
+  },
+  {
+    id: "chevrolet-camaro-ss",
+    name: "Camaro SS",
+    tagline: "V8 for under $40,000",
+    brand: "Chevrolet",
+    category: "Coupe",
+    powertrain: "Petrol",
+    year: 2018,
+    price: 37000,
+    image: photo("chevrolet-camaro-ss"),
+    specs: { hp: 455, torque: 455, zeroSixty: 4.0, topSpeed: 165 },
+    description:
+      "A 6.2-litre V8 and rear-wheel drive, for the price of a well-equipped hatchback. The best value for power in our range.",
+    highlights: [
+      "6.2-litre V8",
+      "Rear-wheel drive",
+      "Brembo front brakes",
+      "Eight-speed automatic available",
+      "Driver mode selector",
+      "Seats four",
+    ],
+    badge: "Best value",
+  },
+  {
+    id: "honda-e",
+    name: "e Advance",
+    tagline: "A small car with five screens",
+    brand: "Honda",
+    category: "Hatchback",
+    powertrain: "Electric",
+    year: 2021,
+    price: 41000,
+    priceNote: "It was never sold in the US, so this is a guide based on the UK price.",
+    image: photo("honda-e"),
+    specs: { hp: 152, torque: 232, zeroSixty: 8.3, topSpeed: 90 },
+    range: 131,
+    description:
+      "Round lights, cameras instead of door mirrors and a dashboard that is one long screen above a shelf of wood. It turns on a coin and makes every city street more fun.",
+    highlights: [
+      "Rear-wheel drive",
+      "131-mile WLTP range",
+      "Camera door mirrors",
+      "Full-width screens",
+      "Sofa-style cloth seats",
+      "Tight turning circle",
+    ],
+  },
+  {
+    id: "mini-cooper-s",
+    name: "Cooper S 1275",
+    tagline: "Won the Monte Carlo Rally, fits any space",
+    brand: "Mini",
+    category: "Hatchback",
+    powertrain: "Petrol",
+    year: 1964,
+    price: 45000,
+    priceNote: "A classic has no list price, so this is our estimate.",
+    image: photo("mini-cooper-s"),
+    specs: { hp: 76, torque: 79, zeroSixty: 11.2, topSpeed: 97 },
+    description:
+      "Three metres long, four seats and a rally trophy cabinet. The original Cooper S is slow on paper and quicker than you would believe on a narrow road.",
+    highlights: [
+      "1,275 cc A-series engine",
+      "Front-wheel drive",
+      "Four-speed manual",
+      "Front disc brakes",
+      "Chrome bumpers and grille",
+      "Seats four",
+    ],
+    badge: "Classic",
   },
 ];
 
-export const getCar = (id: string) => cars.find((c) => c.id === id);
+/** Our own concept. Not in the shop, but carts and links from before still lead to it. */
+const concept: Car = {
+  id: CONFIGURABLE_CAR_ID,
+  name: "PW One",
+  tagline: "Our own concept, built the way you want it",
+  brand: "Ardenne",
+  category: "Coupe",
+  powertrain: "Electric",
+  year: 2027,
+  price: BASE_PRICE,
+  image: pwOne,
+  specs: {
+    hp: drivetrains[0].hp,
+    torque: drivetrains[0].torque,
+    zeroSixty: drivetrains[0].zeroSixty,
+    topSpeed: drivetrains[0].topSpeed,
+  },
+  range: batteries[0].range,
+  description:
+    "A mid-size electric coupe concept. Choose the drivetrain, paint, wheels, brakes and interior in 3D, and watch the price and performance change with every choice.",
+  highlights: [
+    "13 paints in four finishes",
+    "Three wheel designs",
+    "Up to 871 hp",
+    "Up to 413 miles of range",
+    "Leather in six colours",
+    "Seven optional extras",
+  ],
+  badge: "Concept",
+  concept: true,
+};
 
-export const formatPrice = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+export const brands = [...new Set(cars.map((c) => c.brand))];
+
+export const maxCarPrice = 400_000;
+
+export const getCar = (id: string) => [...cars, concept].find((c) => c.id === id);
+
+/** "Audi RS7", but not "Ardenne PW One". */
+export const fullName = (car: Car) => (car.concept ? car.name : `${car.brand} ${car.name}`);
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+export const formatPrice = (n: number) => usd.format(n);

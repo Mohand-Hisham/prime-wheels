@@ -2,24 +2,42 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trash2, Check } from "lucide-react";
 import { toast } from "sonner";
-import { cars, formatPrice } from "@/lib/cars";
+import { formatPrice, fullName, getCar } from "@/lib/cars";
+import { buildName, buildToParams, resolveBuild, type Build } from "@/lib/configurator/build";
 import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Secure Checkout — PrimeWheels" },
+      { title: "Checkout — Ardenne" },
       { name: "description", content: "Review your order and complete your reservation." },
     ],
   }),
   component: CheckoutPage,
 });
 
+/** The choices that matter most, in one line. */
+function describe(build: Build) {
+  const r = resolveBuild(build);
+  const { concept } = r.catalog;
+  return [
+    !concept && r.drivetrain.name,
+    r.paint.name,
+    concept ? r.wheel.name : `${r.wheel.name} wheels in ${r.wheelFinish.name}`,
+    r.roof && !concept && `${r.roof.name} roof`,
+    r.seat && (concept ? `${r.seat.name} leather` : r.seat.name),
+    r.battery?.name,
+    ...r.extras.map((e) => e.name),
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 function CheckoutPage() {
-  const { cart, removeFromCart, clearCart } = useStore();
+  const { cart, removeFromCart, clearCart, cartPrice, builds } = useStore();
   const [placed, setPlaced] = useState(false);
-  const items = cart.map((id) => cars.find((c) => c.id === id)!).filter(Boolean);
-  const subtotal = items.reduce((s, c) => s + c.price, 0);
+  const items = cart.map((id) => getCar(id)!).filter(Boolean);
+  const subtotal = items.reduce((s, c) => s + cartPrice(c.id), 0);
   const fees = items.length ? 2400 : 0;
   const total = subtotal + fees;
 
@@ -27,19 +45,24 @@ function CheckoutPage() {
     e.preventDefault();
     setPlaced(true);
     clearCart();
-    toast.success("Order confirmed. A concierge will contact you within 24 hours.");
+    toast.success("Order placed. This is a demo, so nothing was charged.");
   };
 
   if (placed) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-32 text-center">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-primary/15 text-primary">
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent text-highlight">
           <Check className="h-7 w-7" />
         </div>
-        <h1 className="mt-8 font-display text-4xl font-bold">Order confirmed.</h1>
-        <p className="mt-4 text-muted-foreground">Thank you. Your concierge will contact you within 24 hours to schedule your fitting and delivery.</p>
-        <Link to="/browse" className="mt-10 inline-block rounded-sm bg-primary px-6 py-3 font-mono text-xs uppercase tracking-widest text-primary-foreground">
-          Continue browsing
+        <h1 className="mt-8 text-4xl font-semibold">Order placed</h1>
+        <p className="mt-4 text-muted-foreground">
+          Thank you. This is a demo store, so no payment was taken and no car is on its way.
+        </p>
+        <Link
+          to="/browse"
+          className="mt-10 inline-block rounded-md bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground"
+        >
+          See all cars
         </Link>
       </div>
     );
@@ -48,10 +71,13 @@ function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-32 text-center">
-        <h1 className="font-display text-4xl font-bold">Your cart is empty.</h1>
-        <p className="mt-3 text-muted-foreground">Find a vehicle that moves you.</p>
-        <Link to="/browse" className="mt-8 inline-block rounded-sm bg-primary px-6 py-3 font-mono text-xs uppercase tracking-widest text-primary-foreground">
-          Explore Atelier
+        <h1 className="text-4xl font-semibold">Your cart is empty</h1>
+        <p className="mt-3 text-muted-foreground">Pick a car, or build your own.</p>
+        <Link
+          to="/browse"
+          className="mt-8 inline-block rounded-md bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground"
+        >
+          See all cars
         </Link>
       </div>
     );
@@ -59,25 +85,49 @@ function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
-      <div className="label-eyebrow">Step 02 — Review</div>
-      <h1 className="mt-3 font-display text-5xl font-bold">Review Order.</h1>
+      <h1 className="text-5xl font-semibold">Your order</h1>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_440px]">
-        <div className="space-y-4">
+        <div>
           {items.map((c) => (
-            <div key={c.id} className="flex gap-5 rounded-sm border border-border bg-card p-4">
-              <img src={c.image} alt={c.name} className="h-28 w-40 rounded-sm object-cover" />
+            <div
+              key={c.id}
+              className="flex gap-5 border-t border-border py-6 first:border-0 first:pt-0"
+            >
+              <img
+                src={builds[c.id]?.image || c.image}
+                alt={fullName(c)}
+                className="aspect-[3/2] w-32 self-start rounded-md object-cover sm:w-52"
+              />
               <div className="flex flex-1 flex-col justify-between">
                 <div>
-                  <div className="label-eyebrow">{c.brand}</div>
-                  <div className="font-display text-lg font-bold">{c.name}</div>
-                  <div className="text-sm text-muted-foreground">Performance · Bespoke spec</div>
+                  <div className="text-lg font-semibold">
+                    {builds[c.id] ? buildName(builds[c.id].build) : fullName(c)}
+                  </div>
+                  {builds[c.id] ? (
+                    <>
+                      <div className="mt-1 text-sm text-muted-foreground">
+                        {describe(builds[c.id].build)}
+                      </div>
+                      <Link
+                        to="/configure"
+                        search={buildToParams(builds[c.id].build)}
+                        className="mt-2 inline-block text-sm text-highlight underline-offset-4 hover:underline"
+                      >
+                        Edit build
+                      </Link>
+                    </>
+                  ) : (
+                    <div className="mt-1 text-sm text-muted-foreground">
+                      {c.year} · {c.category} · {c.powertrain}
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="font-mono">{formatPrice(c.price)}</div>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <div className="font-semibold tabular-nums">{formatPrice(cartPrice(c.id))}</div>
                   <button
                     onClick={() => removeFromCart(c.id)}
-                    className="inline-flex items-center gap-2 rounded-sm border border-border px-3 py-2 text-xs hover:border-destructive hover:text-destructive"
+                    className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-xs hover:border-destructive hover:text-destructive"
                   >
                     <Trash2 className="h-3 w-3" /> Remove
                   </button>
@@ -87,9 +137,15 @@ function CheckoutPage() {
           ))}
         </div>
 
-        <form onSubmit={place} className="space-y-6 rounded-sm border border-border bg-card p-8 lg:sticky lg:top-24 lg:self-start">
+        <form
+          onSubmit={place}
+          className="space-y-6 rounded-lg bg-secondary p-7 lg:sticky lg:top-24 lg:self-start"
+        >
           <div>
-            <div className="label-eyebrow mb-3">Secure Checkout</div>
+            <h2 className="mb-1 text-lg font-semibold">Payment</h2>
+            <p className="mb-5 text-sm text-muted-foreground">
+              Demo only. Do not enter a real card.
+            </p>
             <Field label="Full name" required />
             <Field label="Email" type="email" required />
             <Field label="Card number" required placeholder="•••• •••• •••• 4242" />
@@ -101,15 +157,15 @@ function CheckoutPage() {
 
           <div className="space-y-2 border-t border-border pt-4 text-sm">
             <Row label="Subtotal" value={formatPrice(subtotal)} />
-            <Row label="Concierge & delivery" value={formatPrice(fees)} />
+            <Row label="Delivery and paperwork" value={formatPrice(fees)} />
             <Row label="Total" value={formatPrice(total)} bold />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-sm bg-primary py-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[var(--shadow-glow)]"
+            className="w-full rounded-md bg-primary py-4 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/85"
           >
-            Confirm & Place Order
+            Place order
           </button>
         </form>
       </div>
@@ -117,13 +173,16 @@ function CheckoutPage() {
   );
 }
 
-function Field({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+function Field({
+  label,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <label className="mb-3 block">
       <span className="label-eyebrow">{label}</span>
       <input
         {...props}
-        className="mt-1 w-full rounded-sm border border-border bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary"
+        className="mt-1 w-full rounded-md border border-input bg-background px-3 py-3 text-sm outline-none transition-colors focus:border-highlight"
       />
     </label>
   );
@@ -131,9 +190,13 @@ function Field({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> 
 
 function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
-    <div className={"flex justify-between " + (bold ? "font-display text-lg font-bold pt-3 border-t border-border" : "")}>
+    <div
+      className={
+        "flex justify-between " + (bold ? "text-lg font-semibold pt-3 border-t border-border" : "")
+      }
+    >
       <span className={bold ? "" : "text-muted-foreground"}>{label}</span>
-      <span className="font-mono">{value}</span>
+      <span className="tabular-nums">{value}</span>
     </div>
   );
 }

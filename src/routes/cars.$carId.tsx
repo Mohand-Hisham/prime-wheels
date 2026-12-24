@@ -1,8 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Heart, Check, ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { Heart, Check, ArrowLeft, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-import { getCar, formatPrice, cars } from "@/lib/cars";
+import { getCar, formatPrice, cars, fullName, type Car } from "@/lib/cars";
+import { catalogOf, posterOf } from "@/lib/configurator/catalog";
+import { licenceUrl, photosOf, type Photo } from "@/lib/photos";
 import { useStore } from "@/lib/store";
+import { CarCard } from "@/components/CarCard";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cars/$carId")({
@@ -14,9 +18,9 @@ export const Route = createFileRoute("/cars/$carId")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.car.name} — PrimeWheels` },
+          { title: `${fullName(loaderData.car)} — Ardenne` },
           { name: "description", content: loaderData.car.description },
-          { property: "og:title", content: `${loaderData.car.name} — PrimeWheels` },
+          { property: "og:title", content: `${fullName(loaderData.car)} — Ardenne` },
           { property: "og:description", content: loaderData.car.description },
           { property: "og:image", content: loaderData.car.image },
         ]
@@ -24,125 +28,137 @@ export const Route = createFileRoute("/cars/$carId")({
   }),
   notFoundComponent: () => (
     <div className="mx-auto max-w-md px-6 py-32 text-center">
-      <h1 className="font-display text-3xl font-bold">Vehicle not found</h1>
-      <Link to="/browse" className="mt-6 inline-block text-primary underline">Back to atelier</Link>
+      <h1 className="text-3xl font-semibold">We could not find that car</h1>
+      <p className="mt-3 text-muted-foreground">It may have been sold or removed.</p>
+      <Link
+        to="/browse"
+        className="mt-6 inline-block text-highlight underline-offset-4 hover:underline"
+      >
+        See all cars
+      </Link>
     </div>
   ),
-  errorComponent: () => <div className="p-12 text-center text-muted-foreground">Something went wrong.</div>,
+  errorComponent: () => (
+    <div className="p-12 text-center text-muted-foreground">
+      This page did not load. Refresh to try again.
+    </div>
+  ),
   component: CarPage,
 });
 
 function CarPage() {
   const { car } = Route.useLoaderData();
   const { addToCart, inCart, isFavorite, toggleFavorite } = useStore();
+  const fav = isFavorite(car.id);
 
   const onAdd = () => {
     addToCart(car.id);
-    toast.success(`${car.name} added to your cart`);
+    toast.success(`${fullName(car)} is in your cart`);
   };
 
-  const related = cars.filter((c) => c.id !== car.id).slice(0, 3);
+  const others = cars.filter((c) => c.id !== car.id);
+  const related = [
+    ...others.filter((c) => c.category === car.category),
+    ...others.filter((c) => c.category !== car.category),
+  ].slice(0, 3);
+
+  const facts: [string, string][] = [
+    ["Year", String(car.year)],
+    ["Body", car.category],
+    ["Powertrain", car.powertrain],
+    ...(car.range ? ([["Electric range", `${car.range} mi`]] as [string, string][]) : []),
+    ["Torque", `${car.specs.torque} lb-ft`],
+  ];
 
   return (
     <div>
-      <div className="mx-auto max-w-7xl px-6 pt-10">
-        <Link to="/browse" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-3 w-3" /> Back to atelier
+      <div className="relative">
+        <Gallery key={car.id} car={car} />
+        <Link
+          to="/browse"
+          className="absolute left-4 top-4 inline-flex h-10 items-center gap-2 rounded-md bg-background px-4 text-sm font-medium transition-colors hover:bg-secondary sm:left-6 sm:top-6"
+        >
+          <ArrowLeft className="h-4 w-4" /> All cars
         </Link>
       </div>
 
-      <section className="relative mt-10 overflow-hidden">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-sm border border-border bg-card">
-            <img src={car.image} alt={car.name} className="h-full w-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/40 to-transparent p-10">
-              <div className="label-eyebrow">{car.brand} · {car.category}</div>
-              <h1 className="mt-3 font-display text-5xl font-extrabold md:text-7xl">{car.name}</h1>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto mt-16 grid max-w-7xl gap-12 px-6 lg:grid-cols-[1fr_400px]">
+      <section className="mx-auto mt-10 grid max-w-7xl gap-12 px-6 lg:mt-14 lg:grid-cols-[1fr_380px]">
         <div>
-          <div className="label-eyebrow">Technical Prowess</div>
-          <h2 className="mt-3 font-display text-3xl font-bold">A study in equilibrium.</h2>
-          <p className="mt-4 max-w-2xl text-muted-foreground">{car.description}</p>
+          <h1 className="text-5xl font-semibold md:text-6xl">{fullName(car)}</h1>
+          <p className="mt-3 text-xl text-muted-foreground">{car.tagline}</p>
 
-          <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-4">
-            <Spec label="HP" value={car.specs.hp} />
-            <Spec label="0–60" value={`${car.specs.zeroSixty}s`} />
-            <Spec label="Range" value={`${car.specs.range}mi`} />
-            <Spec label="Top Speed" value={`${car.specs.topSpeed}mph`} />
-          </div>
+          <dl className="mt-10 grid grid-cols-3 gap-6 border-y border-border py-7">
+            <Spec label="Power" value={car.specs.hp} unit="hp" />
+            <Spec label="0–60 mph" value={car.specs.zeroSixty.toFixed(1)} unit="s" />
+            <Spec label="Top speed" value={car.specs.topSpeed} unit="mph" />
+          </dl>
 
-          <div className="mt-10">
-            <div className="label-eyebrow">Patron Experience</div>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {[
-                "Open Sky Glass Roof",
-                "Premium Audio Suite",
-                "Onboard EV Diagnostics",
-                "Bespoke Leather Trim",
-                "Heated Performance Seats",
-                "Concierge Delivery",
-              ].map((f) => (
-                <div key={f} className="flex items-center gap-3 rounded-sm border border-border bg-card p-4 text-sm">
-                  <Check className="h-4 w-4 text-primary" /> {f}
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="mt-10 max-w-2xl text-lg leading-relaxed">{car.description}</p>
+
+          <h2 className="mt-12 text-2xl font-semibold">What you get</h2>
+          <ul className="mt-5 grid gap-x-10 gap-y-3.5 sm:grid-cols-2">
+            {car.highlights.map((f) => (
+              <li key={f} className="flex items-start gap-3">
+                <Check className="mt-1 h-4 w-4 shrink-0 text-highlight" /> {f}
+              </li>
+            ))}
+          </ul>
+
+          <BuildTeaser car={car} />
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-sm border border-border bg-card p-8">
-            <div className="label-eyebrow">Investment</div>
-            <div className="mt-2 font-display text-4xl font-bold">{formatPrice(car.price)}</div>
-            <p className="mt-2 text-xs text-muted-foreground">Excludes destination & options. Delivery in 6–10 weeks.</p>
-
-            <button
-              onClick={onAdd}
-              disabled={inCart(car.id)}
-              className="mt-6 w-full rounded-sm bg-primary py-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[var(--shadow-glow)] disabled:opacity-60"
-            >
-              {inCart(car.id) ? "In your cart" : "Add to Cart"}
-            </button>
-            <button
-              onClick={() => toggleFavorite(car.id)}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-sm border border-border py-3 font-mono text-xs uppercase tracking-widest hover:border-primary"
-            >
-              <Heart className={cn("h-4 w-4", isFavorite(car.id) && "fill-primary text-primary")} />
-              {isFavorite(car.id) ? "Saved" : "Save to Favorites"}
-            </button>
-
-            <div className="mt-8 space-y-3 border-t border-border pt-6 text-sm">
-              <Row label="Configuration" value="Performance" />
-              <Row label="Warranty" value="8 yr / 100k mi" />
-              <Row label="Charging" value="350 kW DC" />
+          <div className="rounded-lg bg-secondary p-7">
+            <div className="text-sm text-muted-foreground">Price from</div>
+            <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
+              {formatPrice(car.price)}
             </div>
+            {car.priceNote && <p className="mt-2 text-sm text-muted-foreground">{car.priceNote}</p>}
+
+            {!car.concept && (
+              <button
+                type="button"
+                onClick={onAdd}
+                disabled={inCart(car.id)}
+                className="mt-6 h-12 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 disabled:pointer-events-none disabled:opacity-55"
+              >
+                {inCart(car.id) ? "In your cart" : "Add to cart"}
+              </button>
+            )}
+            <Link
+              to="/configure"
+              search={{ car: car.id }}
+              className="mt-2.5 flex h-12 w-full items-center justify-center rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
+            >
+              Build your own
+            </Link>
+            <button
+              type="button"
+              onClick={() => toggleFavorite(car.id)}
+              aria-pressed={fav}
+              className="mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-input text-sm font-semibold transition-colors hover:border-foreground"
+            >
+              <Heart className={cn("h-4 w-4", fav && "fill-destructive text-destructive")} />
+              {fav ? "Saved" : "Save"}
+            </button>
+
+            <dl className="mt-7 space-y-3 border-t border-border pt-6 text-sm">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="font-medium tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </aside>
       </section>
 
-      <section className="mx-auto mt-32 max-w-7xl px-6">
-        <div className="label-eyebrow">More from the atelier</div>
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
+      <section className="mx-auto mt-28 max-w-7xl px-6">
+        <h2 className="text-3xl font-semibold">You might also like</h2>
+        <div className="mt-8 grid gap-x-6 gap-y-12 md:grid-cols-3">
           {related.map((c) => (
-            <Link
-              key={c.id}
-              to="/cars/$carId"
-              params={{ carId: c.id }}
-              className="group overflow-hidden rounded-sm border border-border bg-card transition-colors hover:border-primary/60"
-            >
-              <div className="aspect-[4/3] overflow-hidden">
-                <img src={c.image} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
-              </div>
-              <div className="flex items-center justify-between p-4">
-                <div className="font-display font-bold">{c.name}</div>
-                <div className="font-mono text-sm">{formatPrice(c.price)}</div>
-              </div>
-            </Link>
+            <CarCard key={c.id} car={c} />
           ))}
         </div>
       </section>
@@ -150,20 +166,97 @@ function CarPage() {
   );
 }
 
-function Spec({ label, value }: { label: string; value: string | number }) {
+/** The photographs of a car: one large, the others underneath to pick from. */
+function Gallery({ car }: { car: Car }) {
+  const photos = car.concept ? [{ src: car.image, alt: fullName(car) }] : photosOf(car.id);
+  const [current, setCurrent] = useState(0);
+  const photo: Photo = photos[current];
   return (
-    <div className="bg-card p-6">
-      <div className="label-eyebrow">{label}</div>
-      <div className="mt-2 font-display text-3xl font-bold">{value}</div>
+    <>
+      <img
+        src={photo.src}
+        alt={photo.alt || fullName(car)}
+        width={1800}
+        height={1200}
+        className="h-[58dvh] min-h-80 w-full bg-muted object-cover object-[50%_62%] lg:h-[72dvh]"
+      />
+      {(photos.length > 1 || photo.by) && (
+        <div className="mx-auto mt-3 flex max-w-7xl flex-wrap items-start justify-between gap-x-8 gap-y-3 px-6">
+          {photos.length > 1 && (
+            <div className="flex gap-2.5">
+              {photos.map((p, i) => (
+                <button
+                  key={p.src}
+                  type="button"
+                  onClick={() => setCurrent(i)}
+                  aria-label={`Photo ${i + 1}: ${p.alt}`}
+                  aria-pressed={i === current}
+                  className="h-14 w-[5.25rem] overflow-hidden rounded-md outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-foreground sm:h-20 sm:w-[7.5rem]"
+                >
+                  <img src={p.src} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+          {photo.by && (
+            <p className="text-xs text-muted-foreground">
+              Photo by{" "}
+              <a href={photo.page} className="underline underline-offset-2 hover:text-foreground">
+                {photo.by}
+              </a>
+              ,{" "}
+              <a
+                href={licenceUrl(photo.licence!)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {photo.licence}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function BuildTeaser({ car }: { car: Car }) {
+  const catalog = catalogOf(car.id);
+  return (
+    <div className="group relative mt-14 grid items-center gap-6 rounded-lg bg-secondary p-5 sm:grid-cols-2">
+      <img
+        src={posterOf(catalog)}
+        alt=""
+        loading="lazy"
+        className="aspect-video w-full rounded-md object-cover"
+      />
+      <div>
+        <h2 className="text-2xl font-semibold">Make it yours</h2>
+        <p className="mt-2 text-muted-foreground">
+          {catalog.paints.length} colours, {catalog.wheels.length} wheel designs and{" "}
+          {catalog.extras.length} extras to choose from.
+        </p>
+        <Link
+          to="/configure"
+          search={{ car: car.id }}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          <span aria-hidden className="absolute inset-0 rounded-lg" />
+          Build your own
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
     </div>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Spec({ label, value, unit }: { label: string; value: string | number; unit: string }) {
   return (
-    <div className="flex justify-between">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-mono">{value}</span>
+    <div className="flex flex-col-reverse">
+      <dt className="mt-1 text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-3xl font-semibold tracking-tight tabular-nums md:text-5xl">
+        {value}
+        <span className="ml-1 text-base font-normal tracking-normal md:text-lg">{unit}</span>
+      </dd>
     </div>
   );
 }

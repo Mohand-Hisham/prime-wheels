@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
-import { cars, formatPrice } from "@/lib/cars";
+import { cars, formatPrice, fullName } from "@/lib/cars";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account — PrimeWheels" },
-      { name: "description", content: "Your PrimeWheels account." },
+      { title: "Account — Ardenne" },
+      { name: "description", content: "Your Ardenne account." },
     ],
   }),
   component: AccountPage,
@@ -16,25 +16,28 @@ function AccountPage() {
   const { cart, favorites } = useStore();
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
-      <div className="label-eyebrow">Patron</div>
-      <h1 className="mt-3 font-display text-5xl font-bold">Alexander G.</h1>
+      <h1 className="text-5xl font-semibold">Alexander G.</h1>
       <p className="mt-2 text-muted-foreground">Member since 2024 · Modena, Italy</p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
-        <Stat label="Saved Configurations" value={favorites.length} />
-        <Stat label="In Cart" value={cart.length} />
-        <Stat label="Loyalty Tier" value="Equilibrium" />
+        <Stat label="Favorites" value={favorites.length} />
+        <Stat label="In your cart" value={cart.length} />
+        <Stat label="Cars bought" value={0} />
       </div>
 
-      <div className="mt-12 rounded-sm border border-border bg-card p-8">
-        <div className="label-eyebrow">Recently viewed</div>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {cars.slice(0, 3).map((c) => (
-            <Link key={c.id} to="/cars/$carId" params={{ carId: c.id }} className="overflow-hidden rounded-sm border border-border">
-              <img src={c.image} alt={c.name} className="aspect-[4/3] w-full object-cover" />
-              <div className="flex items-center justify-between p-3">
-                <div className="font-display font-bold">{c.name}</div>
-                <div className="font-mono text-xs">{formatPrice(c.price)}</div>
+      <div className="mt-16">
+        <h2 className="text-2xl font-semibold">Recently viewed</h2>
+        <div className="mt-5 grid gap-6 md:grid-cols-3">
+          {cars.slice(1, 4).map((c) => (
+            <Link key={c.id} to="/cars/$carId" params={{ carId: c.id }} className="group">
+              <img
+                src={c.image}
+                alt={fullName(c)}
+                className="aspect-[3/2] w-full rounded-lg object-cover"
+              />
+              <div className="flex items-center justify-between gap-3 pt-3">
+                <div className="font-semibold">{fullName(c)}</div>
+                <div className="text-sm tabular-nums">{formatPrice(c.price)}</div>
               </div>
             </Link>
           ))}
@@ -46,9 +49,9 @@ function AccountPage() {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-sm border border-border bg-card p-6">
+    <div className="rounded-lg bg-secondary p-6">
       <div className="label-eyebrow">{label}</div>
-      <div className="mt-2 font-display text-3xl font-bold">{value}</div>
+      <div className="mt-2 text-3xl font-semibold">{value}</div>
     </div>
   );
 }
