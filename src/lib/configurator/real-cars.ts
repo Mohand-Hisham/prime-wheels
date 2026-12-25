@@ -293,7 +293,8 @@ const details: Record<string, Details> = {
       ["mesh", 15, 390],
     ],
     wheelFinishes: wheelColours("Polished", 90, 120),
-    calipers: caliperChoices("black", 60),
+    // The 3D model has no calipers, so a colour for them would not show.
+    calipers: [],
     seats: [],
     trims: [],
     extras: [
