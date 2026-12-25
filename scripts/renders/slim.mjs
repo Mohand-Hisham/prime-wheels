@@ -1,6 +1,6 @@
 // Makes the exported cars small enough for the web: fewer triangles, WebP textures, meshopt.
 // Needs: npm install @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
-// Use:   node slim.mjs work/audi-rs7-full.glb ../../public/models/audi-rs7.glb "credit line" [triangles besides paint and glass]
+// Use:   node slim.mjs work/porsche-macan-s-full.glb ../../public/models/porsche-macan-s.glb "credit line" [triangles besides paint and glass]
 import { statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
