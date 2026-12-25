@@ -185,6 +185,8 @@ function Picture({
     () => recipeFor(defaultBuild(build.car), scene, view),
     [build.car, scene, view],
   );
+  const cabin =
+    !compare && views.find((v) => v.id === view)?.inside && catalogOf(build.car).cabinFrom;
   const isPoster =
     scene === scenesOf(catalogOf(build.car))[0].id &&
     view === "front" &&
@@ -209,6 +211,11 @@ function Picture({
         label={`Your car, ${labelOf(view).toLowerCase()}`}
         className="absolute inset-0"
       />
+      {cabin && (
+        <span className="absolute left-3 top-3 rounded-md bg-black/45 px-2.5 py-1 text-xs text-white backdrop-blur-md lg:left-5 lg:top-5">
+          Colours shown in a {catalogOf(cabin).name}
+        </span>
+      )}
       {compare && (
         <>
           <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
@@ -257,7 +264,7 @@ function Spin({ build, scene }: { build: Build; scene: SceneId }) {
   const [lightsOn, setLightsOn] = useState(night);
   const [inside, setInside] = useState(false);
   const catalog = catalogOf(build.car);
-  const hasCabin = viewsOf(catalog).some((v) => v.inside);
+  const hasCabin = !catalog.cabinFrom && viewsOf(catalog).some((v) => v.inside);
   const poster = posterOf(catalog);
   const still = <img src={poster} alt="" className="h-full w-full object-cover" />;
   return (

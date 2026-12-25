@@ -1120,6 +1120,34 @@
       ]
     }
   },
+  "cars/porsche-911-carrera-4s/coast/driver": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
   "cars/porsche-911-carrera-4s/coast/front": {
     "layers": {
       "base": [
@@ -1325,6 +1353,34 @@
     },
     "grey": {
       "metallic": 0.3
+    }
+  },
+  "cars/porsche-911-carrera-4s/coast/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
     }
   },
   "cars/porsche-911-carrera-4s/coast/side": {
@@ -2360,6 +2416,34 @@
     },
     "grey": {
       "metallic": 0.3
+    }
+  },
+  "cars/porsche-911-gt3-rs/coast/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
     }
   },
   "cars/porsche-911-gt3-rs/coast/side": {
@@ -4247,6 +4331,34 @@
       ]
     }
   },
+  "cars/porsche-911-turbo-s/coast/driver": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
   "cars/porsche-911-turbo-s/coast/front": {
     "layers": {
       "base": [
@@ -4452,6 +4564,34 @@
     },
     "grey": {
       "metallic": 0.3
+    }
+  },
+  "cars/porsche-911-turbo-s/coast/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
     }
   },
   "cars/porsche-911-turbo-s/coast/side": {
@@ -6736,6 +6876,28 @@
       "metallic": 0.3
     }
   },
+  "cars/porsche-cayman-s/coast/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
   "cars/porsche-cayman-s/coast/side": {
     "layers": {
       "base": [
@@ -8837,6 +8999,34 @@
       ]
     }
   },
+  "cars/porsche-panamera-4s/coast/driver": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
+    }
+  },
   "cars/porsche-panamera-4s/coast/front": {
     "layers": {
       "base": [
@@ -9108,6 +9298,34 @@
     },
     "grey": {
       "metallic": 0.3
+    }
+  },
+  "cars/porsche-panamera-4s/coast/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "trim": [
+        0,
+        0,
+        1600,
+        900
+      ]
     }
   },
   "cars/porsche-panamera-4s/coast/side": {
@@ -10401,6 +10619,28 @@
     },
     "grey": {
       "metallic": 0.3
+    }
+  },
+  "cars/porsche-taycan-turbo-s/coast/seats": {
+    "layers": {
+      "base": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "solid": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "leather": [
+        0,
+        0,
+        1600,
+        900
+      ]
     }
   },
   "cars/porsche-taycan-turbo-s/coast/side": {

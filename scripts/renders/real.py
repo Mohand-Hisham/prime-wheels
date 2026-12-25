@@ -1,8 +1,11 @@
 """Loads the real cars. Gives passes.py the same handles as car.py does for the PW One."""
 
+import os
 import re
+import tempfile
 
 from car import *
+from screens import ROUND, screen
 
 import bmesh  # only exists once car.py has loaded bpy
 
@@ -31,6 +34,11 @@ def edge(v, lo, hi):
 
 
 def everything(rgb):
+    return np.ones(rgb.shape[:2])
+
+
+def whole(rgb):
+    """Everything, without the shading, for textures that are black in places."""
     return np.ones(rgb.shape[:2])
 
 
@@ -328,9 +336,27 @@ TURBO930 = dict(
     keep=".*",
 )
 
+def ready_gt3rs():
+    free_wheels(r"Material2\.00[3-6]", "Material2")
+    D.materials.new("seat centre").use_fake_user = True
+
+
+def seat_centres_gt3rs():
+    """The middle of each seat is saved with the body paint. It is fabric, so it gets its own colour."""
+    o = D.objects["Material2"]
+    piece, boxes = loose_pieces(o)
+    seats = [i for i, (a, b) in boxes.items() if (np.abs((a + b) / 2)[0] > 0.2) and a[1] > -0.4 and b[1] < 0.6]
+    seats = [i for i in seats if (piece == i).sum() > 400 and boxes[i][1][2] < 0.8]
+    print("seat centres:", len(seats))
+    part = separate(o, np.isin(piece, seats), "seat centres")
+    for s in part.material_slots:
+        s.material = D.materials["seat centre"]
+
+
 GT3RS = dict(
     file="gt3rs.glb",
-    prepare=lambda: free_wheels(r"Material2\.00[3-6]", "Material2"),
+    prepare=ready_gt3rs,
+    placed=seat_centres_gt3rs,
     turn=0,
     wheels=("five", "mesh"),
     length=4.557,
@@ -338,12 +364,25 @@ GT3RS = dict(
     trim=dict(metal=0, rough=0.7),
     ceiling=1.2,
     # Low enough to leave out the rear-view mirror, which has no glass in this file.
-    inside=cabin_views(eye=1.05, back=0.1, driver=dict(look=(0.24, -1.0, 0.6))),
+    inside=cabin_views(
+        eye=1.05,
+        back=0.1,
+        driver=dict(look=(0.24, -1.0, 0.6)),
+        seats=dict(pos=(-0.08, -0.46, 1.0), look=(0.06, 1.0, 0.42)),
+    ),
     # Every painted panel is in the file twice, once in grey. The rest are drawing lines.
+    displays=[
+        ("tachometer rs", (0.34, -0.493, 0.808), 0.108, 0.108, (0, 0.95, 0.3)),
+        ("speedometer round", (0.43, -0.489, 0.79), 0.086, 0.086, (0, 0.95, 0.3)),
+        ("trip round", (0.25, -0.488, 0.788), 0.086, 0.086, (0, 0.95, 0.3)),
+        ("clock", (0.005, -0.642, 0.866), 0.05, 0.05, (0, 0.93, 0.36)),
+        ("centre tall", (-0.012, -0.405, 0.708), 0.15, 0.112, (0, 0.95, 0.31)),
+    ],
     drop=r"Material2\.0(09|10|11|16|17|18|19|20)|Material3\.0(05|06|20|22|23)|Material4.*",
     one_piece_wheels=r"Material2\.00[1-8]|Material2\.012|Material3\.00[47]",
     roles={
         "auto_15": "paint",
+        "seat centre": "leather",
         "auto_2": "carbon",
         "auto_12": "soft",
         "auto_3|auto_11": "plastic",
@@ -394,6 +433,13 @@ TAYCAN = dict(
     wheels=("five", "mesh"),
     brake_discs=True,
     length=4.963,
+    displays=[
+        ("cluster", (0.366, -0.571, 0.935), 0.3, 0.085, (0.0, 0.97, 0.26)),
+        ("centre", (-0.02, -0.535, 0.865), 0.232, 0.088, (0, 0.99, 0.17)),
+        ("passenger", (-0.33, -0.532, 0.862), 0.25, 0.088, (0, 0.99, 0.17)),
+        ("climate", (0.0, -0.356, 0.711), 0.165, 0.162, (0, 0.58, 0.81)),
+        ("clock", (-0.002, -0.745, 0.999), 0.056, 0.056, (0, 0.95, 0.32)),
+    ],
     ceiling=1.24,
     inside=cabin_views(eye=1.08),
     one_piece_wheels=r"Object_(47|48|49|55|56|57)",
@@ -430,7 +476,9 @@ CAYMAN = dict(
     wheels=("five", "mesh"),
     length=4.341,
     ceiling=1.2,
-    inside=cabin_views(eye=1.05, back=0.12),
+    inside=cabin_views(
+        eye=1.05, back=0.12, seats=dict(pos=(-0.08, -0.5, 0.95), look=(0.06, 1.0, 0.33))
+    ),
     one_piece_wheels=r"Object_(4[4-9]|5[0-6]|58|59|6[0-3])",
     roles={
         "Body": "paint",
@@ -538,6 +586,23 @@ PANAMERA_PARTS = {
     "gloss": "198/1115 198/1241 198/390 198/290 198/72 b086/243 a087/243 b086/93 a087/93 198/469 198/823 087/45",
     "void": "b086/109 b086/106 b006/1044",
 }
+# What the parts of the cabin are made of. Only pieces between the bonnet and the rear window count.
+PANAMERA_CABIN = {
+    "leather": """087/4202 087/3322 149/822 149/1698 087/753 087/836 087/5005 149/1202 087/699 149/581 087/240
+        149/28 a087/2193 087/2193 a087/1571 a087/1046 087/1223 087/806 b086/1136""",
+    "trim": "087/427 198/909 198/895 198/23",
+    "lining": "198/8600 198/1484 198/1483 149/2742 149/2743 b086/197 a087/197 149/621 149/620 b086/700 087/320",
+    "carpet": "198/3895 198/3812 008/1464 008/1617",
+    "gloss": """b006/757 b006/175 087/1167 b006/112 198/31 087/239 087/37 087/44 087/2104 087/1455 087/772
+        087/1062 a087/1074 198/1149 b006/8 006/8""",
+    "satin": """087/499 198/285 198/696 198/54 198/124 198/66 198/29 087/152 087/58 215/113 006/140 177/140
+        b006/950 087/1392 087/480""",
+    "rubber": "198/104 087/180",
+    "plastic": "215/1472 198/1782 198/2048 198/1072 149/3241 149/3242",
+    "drop": "215/2 215/19",
+}
+# Blank dials and displays: the piece, and the picture from screens.py that goes on it.
+PANAMERA_SCREENS = {"a087/2": "centre", "b006/29": "tachometer", "b006/157 left": "speedometer", "b006/157 right": "trip"}
 PANAMERA_LAYERS = {
     "wire_006134006": "b006",
     "wire_134006006": "006",
@@ -552,9 +617,181 @@ PANAMERA_LAYERS = {
 }
 
 
+def show(o, name):
+    """Puts one of our drawn displays on a blank panel that faces the driver."""
+    v = world_verts(o)
+    lo, size = v.min(0), np.ptp(v, axis=0)
+    loops = np.empty(len(o.data.loops), np.int64)
+    o.data.loops.foreach_get("vertex_index", loops)
+    uv = ((v - lo) / size)[loops][:, [0, 2]]
+    uv[:, 0] = 1 - uv[:, 0]  # the driver looks towards -y, so +x is on the left
+    layer = o.data.uv_layers.active or o.data.uv_layers.new(name="screen")
+    layer.data.foreach_set("uv", uv.astype(np.float32).ravel())
+    o.data.materials.clear()
+    o.data.materials.append(screen_material(name))
+
+
+def add_displays(spec):
+    """Puts our drawn dials and screens in front of the blank ones. Sizes are in metres, on the finished car."""
+    for i, (name, middle, across, up, normal) in enumerate(spec.get("displays", [])):
+        n = Vector(normal).normalized()
+        right = Vector((0, 0, 1)).cross(n).normalized()
+        top = n.cross(right)
+        c = Vector(middle) + n * 0.0015
+        if name in ROUND:
+            edge_of = [(math.cos(t * math.pi / 24) / 2, math.sin(t * math.pi / 24) / 2) for t in range(48)]
+        else:
+            edge_of = [(-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5)]
+        me = D.meshes.new(f"display {i}")
+        me.from_pydata([c + right * (x * across) + top * (y * up) for x, y in edge_of], [], [list(range(len(edge_of)))])
+        uv = me.uv_layers.new(name="screen")
+        uv.data.foreach_set("uv", np.array([(x + 0.5, y + 0.5) for x, y in edge_of], np.float32).ravel())
+        o = D.objects.new(f"display {i}", me)
+        bpy.context.scene.collection.objects.link(o)
+        m = screen_material(name)
+        light(m, spec.get("screen", 0.7))
+        me.materials.append(m)
+
+
+def light(m, strength):
+    """A display glows with its own picture."""
+    b = bsdf(m)
+    if not b.inputs["Emission Color"].links and b.inputs["Base Color"].links:
+        m.node_tree.links.new(b.inputs["Base Color"].links[0].from_socket, b.inputs["Emission Color"])
+    setp(b, rough=0.12, coat=1, coatr=0.02, emits=strength)
+
+
+def screen_material(name):
+    m = newmat(f"screen {name}", color=(0, 0, 0), rough=0.12)
+    path = os.path.join(tempfile.gettempdir(), f"screen-{name}-{os.getpid()}.png")
+    screen(name).save(path)
+    N, L = nodes(m)
+    t = N.new("ShaderNodeTexImage")
+    t.image = D.images.load(path)
+    t.image.pack()
+    os.remove(path)
+    L.new(t.outputs[0], bsdf(m).inputs["Base Color"])
+    return m
+
+
+def shut_door_992():
+    """The driver's door stands open in this file. The other door, mirrored, shows where it belongs."""
+
+    def mesh(name):
+        return next(o for o in D.objects if o.type == "MESH" and o.name.startswith(name))
+
+    def at_corners(o):
+        loops = np.empty(len(o.data.loops), np.int64)
+        o.data.loops.foreach_get("vertex_index", loops)
+        return world_verts(o)[loops].reshape(-1, 3, 3).mean(1)
+
+    shut, open_ = (at_corners(mesh(f"leather_door_{i}_leather_int")) for i in (1, 2))
+    middle = world_verts(mesh("body_all_body_main"))
+    middle = (middle[:, 1].min() + middle[:, 1].max()) / 2
+    shut = shut * (1, -1, 1) + (0, 2 * middle, 0)
+    a, b = open_ - open_.mean(0), shut - shut.mean(0)
+    U, _, V = np.linalg.svd(a.T @ b)
+    turn = V.T @ np.diag([1, 1, np.sign(np.linalg.det(V.T @ U.T))]) @ U.T
+    print("door fits to", np.linalg.norm(a @ turn.T - b, axis=1).mean().round(4))
+    M = Matrix(turn.tolist()).to_4x4()
+    M.translation = Vector(shut.mean(0) - turn @ open_.mean(0))
+    for o in D.objects:
+        if o.type == "MESH" and "door_2" in o.name:
+            in_world(o)
+            o.matrix_world = M
+    bpy.context.view_layer.update()
+
+
+def black_wheel_992():
+    """The steering wheel shares its leather with the seats, but it is always black."""
+    for o in [o for o in D.objects if o.type == "MESH" and o.name.startswith("leather_all_leather_")]:
+        n = len(o.data.polygons)
+        c = np.empty(n * 3, np.float32)
+        o.data.polygons.foreach_get("center", c)
+        M = np.array(o.matrix_world)
+        c = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+        wheel = ((c > (0.13, -0.32, 0.58)) & (c < (0.55, -0.15, 1.05))).all(1)
+        if wheel.any():
+            part = separate(o, wheel, f"steering {o.name}")
+            for s in part.material_slots:
+                s.material = D.materials["pl_leather_int"]
+
+
+# In front of the dashboard and below the mirror.
+FROM_THE_DASHBOARD = dict(pos=(-0.08, -0.4, 1.0), look=(0.06, 1.0, 0.44))
+CABIN_992 = dict(
+    file="cabin992.glb",
+    prepare=shut_door_992,
+    placed=black_wheel_992,
+    displays=[
+        ("speedometer", (0.466, -0.448, 0.85), 0.165, 0.112, (-0.32, 0.94, 0.1)),
+        ("tachometer", (0.341, -0.459, 0.846), 0.1, 0.1, (0, 0.99, 0.1)),
+        ("trip", (0.2135, -0.448, 0.85), 0.165, 0.112, (0.32, 0.94, 0.1)),
+        ("centre", (-0.048, -0.4385, 0.811), 0.325, 0.106, (0, 1, 0.07)),
+        ("clock", (0.005, -0.643, 0.923), 0.05, 0.05, (0, 0.95, 0.3)),
+    ],
+    turn=-90,
+    length=4.535,
+    trims=True,
+    trim=dict(metal=0.3, rough=0.32, coat=0.6, coatr=0.05),
+    ceiling=1.2,
+    inside=cabin_views(eye=1.06, back=0.12, seats=FROM_THE_DASHBOARD),
+    drop="(number_plate|.*invisible_all|.*windows_dots).*",
+    roles={
+        "body_main": "paint",
+        "windows|monitor": "glass",
+        "windows_edge|bl_pl__GL_int_ext|lights|headlights_pattern|red_light_main": "gloss",
+        "leather_int|leather_perforated": "leather",
+        "carbon_int": "trim",
+        "pl_leather_int|leather_seam": "soft",
+        "bl_pl_M_int|bl_pl_M_ext|interior_grid|hedlights_grid|headlights_plastic_ring|reisin": "plastic",
+        "upholstery": "lining",
+        "rug_interior": "carpet",
+        "belts": "rubber",
+        "chrom_int": "satin",
+        "Mirror|pipes_chrom": "chrome",
+        "black_metal": "darkmetal",
+        "brakes": "caliper",
+        "Discs": "disc",
+        "rim_.*": "rim",
+        "tires": "tyre",
+    },
+    objects={"monitors_.*": "gloss"},
+    keep="LOGO1|dynamics|reflectors",
+)
+
+CABIN_991 = dict(
+    file="cabin991.glb",
+    turn=0,
+    length=4.491,
+    trims=True,
+    trim=dict(metal=0.3, rough=0.32, coat=0.6, coatr=0.05),
+    ceiling=1.18,
+    inside=cabin_views(eye=1.05, back=0.12, seats=FROM_THE_DASHBOARD),
+    displays=[("centre tall", (-0.007, -0.404, 0.745), 0.158, 0.112, (0, 0.96, 0.29))],
+    drop="Icosphere.*",
+    swap={"zuoyi_t": {"leather": whole}},
+    roles={
+        "waike_t": "paint",
+        "Dials_Glass_t": "glass",
+        "Wheel_Ft_t|wheel_Bk_t": "tyre",
+        "yibiao_t": "screen",
+        "material|material_10|Spoiler_Mechanisem_t": "gloss",
+    },
+    objects={
+        ".*_door_Body_Paint_Jet_Black_.*": "paint",
+        ".*_door_Leather_Dashboard_.*": "leather",
+        "Metal_Black1_.*": "plastic",
+        "Aluminum1_.*": "trim",
+    },
+    keep=".*",
+)
+
+
 def sort_panamera():
     """Puts every part of the Panamera into an object named after what it is made of."""
     made_of = {part: r for r, parts in PANAMERA_PARTS.items() for part in parts.split()}
+    cabin = {part: r for r, parts in PANAMERA_CABIN.items() for part in parts.split()}
     for o in [o for o in D.objects if o.type == "MESH"]:
         in_world(o)
     for name, short in PANAMERA_LAYERS.items():
@@ -569,7 +806,13 @@ def sort_panamera():
         role = []
         for i, n in zip(ids, count):
             lo, hi = boxes[i]
-            r = made_of.get(f"{short}/{n}")
+            part = f"{short}/{n}"
+            r = made_of.get(part)
+            if lo[1] > -1.35 and hi[1] < 1.7 and lo[2] > 0.18:
+                if part == "b006/157":
+                    part += " left" if lo[0] > 0.38 else " right"
+                blank = part in PANAMERA_SCREENS and lo[2] > 0.8 and hi[1] < -0.55
+                r = f"screen {PANAMERA_SCREENS[part]}" if blank else cabin.get(part, r)
             middle = lo[0] > -0.26 and hi[0] < 0.23
             if (middle and lo[1] > 2.34 and lo[2] > 0.6 and hi[2] < 0.76) or (
                 middle and hi[1] < -2.53 and lo[2] > 0.46
@@ -588,6 +831,9 @@ def sort_panamera():
         for r in np.unique(role):
             part = separate(o, role == r, f"{r} {short}")
             role = role[role != r]
+            if r.startswith("screen "):
+                show(part, r[7:])
+                continue
             part.data.materials.clear()
             part.data.materials.append(D.materials.get(f"pan {r}") or D.materials.new(f"pan {r}"))
         D.objects.remove(o)
@@ -600,12 +846,19 @@ PANAMERA = dict(
     turn=0,
     wheels=("five", "mesh"),
     length=5.049,
-    interior=False,
+    trims=True,
+    trim=dict(metal=0.3, rough=0.32, coat=0.6, coatr=0.05),
+    ceiling=1.3,
     tint=DARK,
+    inside=cabin_views(eye=1.12, x=0.38, back=0.1),
     drop="drop .*",
     one_piece_wheels="(tyre|rim|disc|caliper) .*",
-    roles={f"pan {r}": r for r in (*PANAMERA_PARTS, "tail", "soft", "plastic") if r != "drop"},
+    roles={f"pan {r}": r for r in (*PANAMERA_PARTS, *PANAMERA_CABIN, "tail", "soft") if r != "drop"}
+    | {"screen .*": "screen"},
 )
+
+TURBO["cabin"] = CABIN_992
+CARRERA["cabin"] = CABIN_991
 
 SPECS = {
     "porsche-panamera-4s": PANAMERA,
@@ -686,7 +939,7 @@ def swap_colour(mat, choices):
         mid = np.median(lum[w > 0.6])
         data = np.ones((*w.shape, 4), np.float32)
         data[..., 0] = w
-        data[..., 1] = np.clip(lum / mid, 0, 2) / 2
+        data[..., 1] = 0.5 if test is whole else np.clip(lum / mid, 0, 2) / 2
         im = D.images.new(f"{mat.name}-{name}", w.shape[1], w.shape[0], float_buffer=True)
         im.colorspace_settings.name = "Non-Color"
         im.pixels.foreach_set(data.ravel())
@@ -764,8 +1017,14 @@ def special_role(spec, o):
 OURS = {"Paint", "Glass", "Lens", "RedLens", "Rim", "Caliper", "Leather", "Trim", "Carbon", "Headlight", "Brakelight"}
 
 
-def load_real(car_id, steer=0.0):
+def spec_of(car_id, inside=False):
+    """Some cars were modelled without a cabin. Their inside comes from another file of the same car."""
     spec = SPECS[car_id]
+    return spec.get("cabin", spec) if inside else spec
+
+
+def load_real(car_id, steer=0.0, inside=False):
+    spec = spec_of(car_id, inside)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=S + spec["file"])
     bpy.context.view_layer.update()
@@ -822,6 +1081,10 @@ def load_real(car_id, steer=0.0):
         if o.parent is None:
             o.matrix_world = move @ o.matrix_world
     bpy.context.view_layer.update()
+    if "placed" in spec:
+        spec["placed"]()
+        meshes = [o for o in D.objects if o.type == "MESH"]
+        special = {o.name: special_role(spec, o) for o in meshes}
     parts = {o: world_verts(o) for o in meshes}
     is_tyre = [o for o in meshes if special[o.name] == "tyre" or (not special[o.name] and uses(o, tyres))]
     ty = np.concatenate([parts[o] for o in is_tyre])
@@ -938,11 +1201,7 @@ def load_real(car_id, steer=0.0):
             if r in made and s.material.name not in kept:
                 s.material = made[r]
             elif r == "screen":
-                b = bsdf(s.material)
-                if not b.inputs["Emission Color"].links and b.inputs["Base Color"].links:
-                    lit = b.inputs["Base Color"].links[0].from_socket
-                    s.material.node_tree.links.new(lit, b.inputs["Emission Color"])
-                setp(b, rough=0.12, coat=1, coatr=0.02, emits=spec.get("screen", 0.7))
+                light(s.material, spec.get("screen", 0.7))
     front = car["hubs"]["front", "left"][0][1] + 0.25
     for o in meshes:
         clear_headlights(o, made["lens"], front)
@@ -956,6 +1215,7 @@ def load_real(car_id, steer=0.0):
     car["fits"] = fits
     if spec.get("wheels"):
         fit_wheels(car, fits, made["rim"], made["satin"], made["disc"])
+    add_displays(spec)
     car["M"] = D.materials
     car["O"] = D.objects
 

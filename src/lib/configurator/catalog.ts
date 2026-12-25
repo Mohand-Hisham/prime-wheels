@@ -16,7 +16,11 @@ export type Catalog = {
   wheelFinishes: Swatch[];
   calipers: Swatch[];
   seats: Swatch[];
+  /** What the choice of seats is called, when it is not the whole upholstery. */
+  seatsLabel?: string;
   trims: Swatch[];
+  /** The car whose cabin is pictured instead, for cars that have no 3D cabin of their own. */
+  cabinFrom?: string;
   extras: Extra[];
   /** Included on every car, whatever is chosen. */
   standardEquipment: { group: string; items: string[] }[];

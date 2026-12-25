@@ -35,11 +35,22 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   }`,
 );
 
+/** A cabin is dark, so the camera lets in more light there. The photo outside stays as it is. */
+const CABIN_LIGHT = 1.8;
+
 /**
  * A real place that was photographed all around. The photo is laid out on the ground and stands up
  * behind the car, and its light falls on the car and shows in the paint.
  */
-export function Place({ id, shadowKey }: { id: PlaceId; shadowKey: string }) {
+export function Place({
+  id,
+  inside,
+  shadowKey,
+}: {
+  id: PlaceId;
+  inside: boolean;
+  shadowKey: string;
+}) {
   const { eye, turn, centre, exposure, sun }: Place = places[id];
   const gl = useThree((s) => s.gl);
   // Phones get the smaller photo: the big one needs about 130 MB on the graphics card.
@@ -76,13 +87,13 @@ export function Place({ id, shadowKey }: { id: PlaceId; shadowKey: string }) {
     scene.environment = light;
     scene.environmentRotation.set(0, turn, 0);
     gl.toneMapping = THREE.CustomToneMapping;
-    gl.toneMappingExposure = exposure;
+    gl.toneMappingExposure = exposure * (inside ? CABIN_LIGHT : 1);
     invalidate();
     return () => {
       [scene.environment, gl.toneMapping, gl.toneMappingExposure] = before;
       scene.environmentRotation.set(0, 0, 0);
     };
-  }, [scene, gl, light, turn, exposure, invalidate]);
+  }, [scene, gl, light, turn, exposure, inside, invalidate]);
 
   return (
     <>

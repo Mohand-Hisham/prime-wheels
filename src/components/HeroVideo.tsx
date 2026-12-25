@@ -27,17 +27,18 @@ export function HeroVideo({ className }: { className: string }) {
     <>
       <video
         ref={video}
-        poster="/film/911-turbo-s.jpg"
+        poster="/film/911-targas.jpg"
         muted
         loop
         playsInline
         preload="metadata"
-        aria-label="A Porsche 911 Turbo S driving on a road"
+        aria-label="Two classic Porsche 911 Targas on a country road, filmed from a drone"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         className={className}
       >
-        <source src="/film/911-turbo-s.mp4" type="video/mp4" />
+        <source src="/film/911-targas-phone.mp4" type="video/mp4" media="(max-width: 639px)" />
+        <source src="/film/911-targas.mp4" type="video/mp4" />
       </video>
       <button
         type="button"

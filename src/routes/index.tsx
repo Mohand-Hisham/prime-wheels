@@ -58,7 +58,7 @@ function Index() {
     <div>
       {/* Hero */}
       <section className="relative">
-        <HeroVideo className="h-[82dvh] min-h-[34rem] w-full object-cover object-[50%_60%]" />
+        <HeroVideo className="h-[82dvh] min-h-[34rem] w-full object-cover object-[57%_60%] sm:object-[50%_60%]" />
         {/* Shades the sky behind the headline, and the road behind the figures. */}
         <div className="absolute inset-0 bg-linear-to-b from-black/55 via-black/5 via-55% to-black/65" />
         <div className="absolute inset-x-0 top-0 mx-auto max-w-7xl px-6 pt-14 text-white md:pt-20">
@@ -84,8 +84,11 @@ function Index() {
           <Link
             to="/cars/$carId"
             params={{ carId: hero.id }}
-            className="group inline-flex items-center gap-2 text-lg font-semibold"
+            className="group inline-flex flex-wrap items-center gap-x-2 text-lg font-semibold"
           >
+            <span className="w-full text-sm font-normal">
+              On film: classic 911 Targas. In our showroom:
+            </span>
             {fullName(hero)}
             <span className="font-normal tabular-nums">{formatPrice(hero.price)}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

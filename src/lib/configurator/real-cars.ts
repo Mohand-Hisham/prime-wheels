@@ -51,6 +51,22 @@ const caliperChoices = (first: keyof typeof calipers, price: number) => [
     .map((c) => ({ ...c, price })),
 ];
 
+const leather = {
+  black: "#101011",
+  red: "#4c0c12",
+  beige: "#97805f",
+  grey: "#77787a",
+  brown: "#4a2a18",
+  blue: "#141d33",
+  chalk: "#a9a59b",
+};
+const trimChoices = (price: number): Swatch[] => [
+  swatch("black", "High-gloss black", "#0c0c0d"),
+  swatch("aluminium", "Brushed aluminium", "#8f9294", price),
+  swatch("walnut", "Dark walnut", "#3d2415", price * 2),
+  swatch("silver", "GT Silver", "#a9aaa8", price * 2),
+];
+
 const designs = {
   five: { name: "five Y-spoke", detail: "Open and sporty, shows off the brakes" },
   mesh: { name: "fifteen-spoke", detail: "Fine, polished-looking spokes" },
@@ -136,8 +152,15 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 1_200, 1_600),
     calipers: caliperChoices("yellow", 900),
-    seats: [],
-    trims: [],
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Bordeaux red leather", leather.red, 3_830),
+      swatch("beige", "Mojave beige leather", leather.beige, 3_830),
+      swatch("grey", "Slate grey leather", leather.grey, 3_830),
+      swatch("brown", "Truffle brown leather", leather.brown, 5_120),
+      swatch("blue", "Graphite blue leather", leather.blue, 5_120),
+    ],
+    trims: trimChoices(990),
     extras: [
       extra(
         "Performance",
@@ -199,7 +222,13 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 1_180, 1_500),
     calipers: caliperChoices("red", 800),
-    seats: [],
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Bordeaux red leather", leather.red, 2_950),
+      swatch("beige", "Luxor beige leather", leather.beige, 2_950),
+      swatch("grey", "Platinum grey leather", leather.grey, 2_950),
+      swatch("brown", "Espresso leather", leather.brown, 3_890),
+    ],
     trims: [],
     extras: [
       extra("Performance", "exhaust", "Sport exhaust", "Louder at the press of a button", 2_950),
@@ -244,7 +273,13 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 1_200, 1_600),
     calipers: caliperChoices("yellow", 900),
-    seats: [],
+    seatsLabel: "Seat centres",
+    seats: [
+      swatch("black", "Black Alcantara", leather.black),
+      swatch("grey", "Grey Alcantara", leather.grey, 890),
+      swatch("red", "Red Alcantara", leather.red, 890),
+      swatch("blue", "Blue Alcantara", leather.blue, 890),
+    ],
     trims: [
       swatch("lizard", "Lizard Green accents", "#4fae0a"),
       swatch("red", "Guards Red accents", "#93070b"),
@@ -295,7 +330,12 @@ const details: Record<string, Details> = {
     wheelFinishes: wheelColours("Polished", 90, 120),
     // The 3D model has no calipers, so a colour for them would not show.
     calipers: [],
-    seats: [],
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Burgundy leather", leather.red, 1_450),
+      swatch("beige", "Champagne leather", leather.beige, 1_450),
+      swatch("brown", "Brown leather", leather.brown, 1_450),
+    ],
     trims: [],
     extras: [
       extra("Performance", "diff", "Limited-slip differential", "40 percent lock", 345),
@@ -349,7 +389,13 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 1_120, 1_400),
     calipers: caliperChoices("red", 700),
-    seats: [],
+    cabinFrom: "porsche-911-carrera-4s",
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Bordeaux red leather", leather.red, 2_710),
+      swatch("grey", "Agate grey leather", leather.grey, 2_710),
+      swatch("beige", "Luxor beige leather", leather.beige, 2_710),
+    ],
     trims: [],
     extras: [
       extra("Performance", "ceramic", "Ceramic brakes", "Half the weight of iron discs", 8_000, {
@@ -409,10 +455,11 @@ const details: Record<string, Details> = {
     wheelFinishes: wheelColours("Silver", 800, 950),
     calipers: caliperChoices("red", 500),
     seats: [
-      swatch("black", "Black leather", "#101011"),
-      swatch("sand", "Sand beige leather", "#a08a68", 890),
-      swatch("grey", "Stone grey leather", "#77787a", 890),
-      swatch("terracotta", "Terracotta leather", "#6d2e17", 1_550),
+      swatch("black", "Black leather", leather.black),
+      swatch("sand", "Sand beige leather", leather.beige, 890),
+      swatch("grey", "Stone grey leather", leather.grey, 890),
+      swatch("red", "Carrera red leather", leather.red, 1_550),
+      swatch("brown", "Cocoa leather", leather.brown, 1_550),
     ],
     trims: [],
     extras: [
@@ -461,10 +508,12 @@ const details: Record<string, Details> = {
     wheelFinishes: wheelColours("Silver", 1_200, 1_600),
     calipers: caliperChoices("yellow", 900),
     seats: [
-      swatch("black", "Black leather", "#101011"),
-      swatch("red", "Bordeaux red leather", "#4c0c12", 1_580),
-      swatch("beige", "Atacama beige leather", "#97805f", 1_580),
-      swatch("grey", "Slate grey leather-free", "#4d4f52", 3_150),
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Bordeaux red leather", leather.red, 1_580),
+      swatch("beige", "Atacama beige leather", leather.beige, 1_580),
+      swatch("grey", "Slate grey leather-free", leather.grey, 3_150),
+      swatch("blue", "Night blue leather", leather.blue, 3_150),
+      swatch("chalk", "Chalk leather", leather.chalk, 3_150),
     ],
     trims: [],
     extras: [
@@ -509,8 +558,15 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 1_200, 1_600),
     calipers: caliperChoices("black", 900),
-    seats: [],
-    trims: [],
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Bordeaux red leather", leather.red, 2_620),
+      swatch("beige", "Luxor beige leather", leather.beige, 2_620),
+      swatch("brown", "Saddle brown leather", leather.brown, 3_410),
+      swatch("grey", "Agate grey leather", leather.grey, 2_620),
+      swatch("chalk", "Chalk leather", leather.chalk, 4_120),
+    ],
+    trims: trimChoices(850),
     extras: [
       extra("Performance", "chrono", "Sport Chrono package", "Launch control and a dial", 2_330),
       extra("Performance", "exhaust", "Sport exhaust", "Louder at the press of a button", 2_950),
@@ -554,8 +610,15 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 1_290, 1_600),
     calipers: caliperChoices("red", 900),
-    seats: [],
-    trims: [],
+    cabinFrom: "porsche-panamera-4s",
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Bordeaux red leather", leather.red, 2_480),
+      swatch("beige", "Mojave beige leather", leather.beige, 2_480),
+      swatch("brown", "Truffle brown leather", leather.brown, 3_260),
+      swatch("grey", "Slate grey leather", leather.grey, 2_480),
+    ],
+    trims: trimChoices(790),
     extras: [
       extra("Performance", "steering", "Rear-axle steering", "Turns tighter in town", 1_620),
       extra("Performance", "chassis", "Dynamic Chassis Control", "Stays flat in bends", 3_590),
@@ -599,8 +662,14 @@ const details: Record<string, Details> = {
     ],
     wheelFinishes: wheelColours("Silver", 900, 1_200),
     calipers: caliperChoices("black", 600),
-    seats: [],
-    trims: [],
+    cabinFrom: "porsche-panamera-4s",
+    seats: [
+      swatch("black", "Black leather", leather.black),
+      swatch("red", "Garnet red leather", leather.red, 2_010),
+      swatch("beige", "Luxor beige leather", leather.beige, 2_010),
+      swatch("grey", "Agate grey leather", leather.grey, 2_010),
+    ],
+    trims: trimChoices(650),
     extras: [
       extra("Performance", "chrono", "Sport Chrono package", "Launch control and a dial", 1_360),
       extra("Performance", "exhaust", "Sport exhaust", "Louder at the press of a button", 2_930),

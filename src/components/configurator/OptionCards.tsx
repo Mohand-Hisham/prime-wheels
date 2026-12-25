@@ -18,12 +18,15 @@ const goodViews: Record<SectionId, ViewId[]> = {
   paint: ["front", "side", "rear", "top", "nose", "tail", "wheel"],
   roof: ["top", "side"],
   wheels: ["wheel", "side"],
-  interior: ["driver"],
+  interior: ["driver", "seats"],
   extras: [],
 };
 
-export const viewsFor = (subject: SectionId, catalog: Catalog) =>
-  goodViews[subject].filter((id) => viewsOf(catalog).some((v) => v.id === id));
+export const viewsFor = (subject: SectionId, catalog: Catalog, patch: Partial<Build> = {}) => {
+  // Upholstery shows best on the seats, trim on the dashboard.
+  const good = "seat" in patch ? [...goodViews[subject]].reverse() : goodViews[subject];
+  return good.filter((id) => viewsOf(catalog).some((v) => v.id === id));
+};
 
 /** Where the front wheel sits in the close-up, for the pictures of the wheel designs. */
 const WHEEL_CROP: [number, number, number, number] = [0.29, 0.1, 0.43, 0.78];
@@ -208,7 +211,7 @@ function InteriorCard({ build, update }: Props) {
   return (
     <Card id="interior" title="Interior colours and material">
       {seat && (
-        <Group title="Upholstery" price={seat.price} value={seat.name}>
+        <Group title={catalog.seatsLabel ?? "Upholstery"} price={seat.price} value={seat.name}>
           <SwatchRow
             name="seat"
             kind="leather"
@@ -216,9 +219,7 @@ function InteriorCard({ build, update }: Props) {
             selected={build.seat}
             onSelect={(id) => update({ seat: id }, "interior")}
           />
-          <p className="mt-3 text-sm text-muted-foreground">
-            Seats and the parts of the cabin that match them.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">{cabinNote(catalog)}</p>
         </Group>
       )}
       {trim && (
@@ -234,6 +235,16 @@ function InteriorCard({ build, update }: Props) {
       )}
     </Card>
   );
+}
+
+/** Says honestly what the pictures of the inside show. */
+function cabinNote(catalog: Catalog) {
+  if (catalog.cabinFrom) {
+    return `We picture the colours in the cabin of a ${catalogOf(catalog.cabinFrom).name}. The dashboard of this car looks a little different.`;
+  }
+  return viewsOf(catalog).some((v) => v.inside)
+    ? "Seats and the parts of the cabin that match them."
+    : "We have no picture of the inside of this car. Your dealer can show you leather samples.";
 }
 
 function ExtrasCard({ build, update }: Props) {

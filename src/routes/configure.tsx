@@ -160,7 +160,7 @@ function Builder({ build }: { build: Build }) {
   );
 
   const update: Update = (patch, subject) => {
-    const good = viewsFor(subject, catalog);
+    const good = viewsFor(subject, catalog, patch);
     if (good.length && !good.includes(view)) setView(good[0]);
     void open({ ...build, ...patch });
   };

@@ -103,8 +103,21 @@ export function SiteFooter() {
               )
             </span>
           ))}
-          , cropped, with number plates blurred. The film is computer-made, with the 3D 911 Turbo S
-          by SeKali.
+          , cropped, with number plates blurred. The film is “
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Two_Porsche_911_Targa_driving_as_viewed_from_FPV_drone.webm"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Two Porsche 911 Targa driving as viewed from FPV drone
+          </a>
+          ” by SE FPV (
+          <a
+            href="https://creativecommons.org/licenses/by/3.0/"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            CC BY 3.0
+          </a>
+          ), shortened, slowed down and cropped, with number plates blurred.
         </p>
       </div>
     </footer>
