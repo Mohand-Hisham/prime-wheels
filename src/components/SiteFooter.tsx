@@ -10,6 +10,9 @@ const modellers = [
   ["Lionsharp Studios", "8568d9d14a994b9cae59499f0dbed21e"],
   ["martin002", "875072396ef541e3b106152e6dea6978"],
   ["David_Holiday", "37406df07eba477e898806606ccfeb5e"],
+  ["Kapi9526", "6c8fe385b7d047a0a3290521a5c84bf9"],
+  ["tonielpro520 (Cayenne)", "5bae7080e6e14151a8f74b14573fd8cb"],
+  ["tonielpro520 (Macan)", "14e73d3348d44fabb01ced4aa60c7db6"],
 ];
 
 export function SiteFooter() {

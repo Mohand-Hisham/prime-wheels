@@ -28,13 +28,13 @@ const featured = pick(
   "porsche-taycan-turbo-s",
   "porsche-panamera-turbo",
   "porsche-718-cayman-gt4",
-  "porsche-cayenne-turbo-coupe",
+  "porsche-cayenne-gts-coupe",
   "porsche-911-turbo-930",
 );
 const electric = getCar("porsche-taycan-turbo-s")!;
 const compared = pick("porsche-911-carrera-4s", "porsche-718-cayman-gt4");
 
-const priceSteps = [75_000, 100_000, 150_000, 200_000, maxCarPrice];
+const priceSteps = [60_000, 100_000, 150_000, 190_000, maxCarPrice];
 
 function Index() {
   const [line, setLine] = useState("");

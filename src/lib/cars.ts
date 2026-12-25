@@ -1,13 +1,13 @@
 import { photosOf } from "@/lib/photos";
 
 /** The model families, in the order the shop shows them. */
-export const lines = ["911", "718", "Taycan", "Panamera", "Cayenne", "Macan", "918"] as const;
+export const lines = ["911", "718", "Taycan", "Panamera", "Cayenne", "Macan"] as const;
 export type Line = (typeof lines)[number];
 
 export const categories = ["Coupe", "Convertible", "Sedan", "SUV"] as const;
 export type Category = (typeof categories)[number];
 
-export const powertrains = ["Petrol", "Electric", "Plug-in hybrid"] as const;
+export const powertrains = ["Petrol", "Electric"] as const;
 
 export type Car = {
   id: string;
@@ -162,24 +162,45 @@ const list: Omit<Car, "image">[] = [
     ],
   },
   {
-    id: "porsche-cayenne-turbo-coupe",
-    name: "Cayenne Turbo Coupe",
+    id: "porsche-panamera-4s",
+    name: "Panamera 4S",
+    tagline: "The long way home, on purpose",
+    line: "Panamera",
+    category: "Sedan",
+    powertrain: "Petrol",
+    year: 2017,
+    price: 99900,
+    specs: { hp: 440, torque: 405, zeroSixty: 4.2, topSpeed: 179 },
+    description:
+      "Everything the big Panamera does, with a lighter engine in the nose. Quiet with four people on board, and quick when they get out.",
+    highlights: [
+      "2.9-litre twin-turbo V6",
+      "All-wheel drive",
+      "Eight-speed PDK",
+      "Rear wing that unfolds",
+      "Seats four",
+      "Five-door body",
+    ],
+  },
+  {
+    id: "porsche-cayenne-gts-coupe",
+    name: "Cayenne GTS Coupe",
     tagline: "The big one, with a lower roof",
     line: "Cayenne",
     category: "SUV",
     powertrain: "Petrol",
-    year: 2020,
-    price: 130100,
-    specs: { hp: 541, torque: 567, zeroSixty: 3.7, topSpeed: 178 },
+    year: 2021,
+    price: 110500,
+    specs: { hp: 453, torque: 457, zeroSixty: 4.2, topSpeed: 168 },
     description:
-      "A Cayenne with a V8 and a roof that slopes like a 911's. It gives up a little boot space and gets a lot more attitude.",
+      "A Cayenne that sits lower, with a V8 and a roof that slopes like a 911's. It gives up a little boot space and gets a lot more attitude.",
     highlights: [
       "4.0-litre twin-turbo V8",
       "All-wheel drive",
       "Eight-speed automatic",
       "Fixed glass roof",
       "Rear spoiler that extends",
-      "Air suspension",
+      "Sport exhaust",
     ],
   },
   {
@@ -267,34 +288,12 @@ const list: Omit<Car, "image">[] = [
     ],
     badge: "Classic",
   },
-  {
-    id: "porsche-918-spyder",
-    name: "918 Spyder",
-    tagline: "Leaves in silence, arrives very loudly",
-    line: "918",
-    category: "Convertible",
-    powertrain: "Plug-in hybrid",
-    year: 2015,
-    price: 845000,
-    specs: { hp: 887, torque: 944, zeroSixty: 2.5, topSpeed: 214 },
-    description:
-      "Porsche made 918 of them. A racing V8 and two electric motors share the work, and the roof comes off in two panels.",
-    highlights: [
-      "4.6-litre V8 and two electric motors",
-      "All-wheel drive",
-      "Seven-speed PDK",
-      "Carbon-fibre body",
-      "Removable roof panels",
-      "918 built",
-    ],
-    badge: "Rare",
-  },
 ];
 
 export const cars: Car[] = list.map((car) => ({ ...car, image: photo(car.id) }));
 
 /** The dearest car costs a little less, so this is the end of the price filters. */
-export const maxCarPrice = 850_000;
+export const maxCarPrice = 210_000;
 
 export const getCar = (id: string) => cars.find((c) => c.id === id);
 

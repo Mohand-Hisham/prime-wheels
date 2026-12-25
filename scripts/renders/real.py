@@ -982,7 +982,161 @@ CAYMAN = dict(
     keep="Logo_Porsche",
 )
 
+CAYENNE = dict(
+    file="cayenne.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.939,
+    interior=False,
+    tint=DARK,
+    drop="Object_164",
+    one_piece_wheels=r"Object_(7[0-3]|98|99|14[6-9]|15[0-8])",
+    roles={
+        r".*_Mahogany_Metallic": "paint",
+        r".*_Windows": "glass",
+        r".*_Tires": "tyre",
+        r".*_Rims[12]": "rim",
+        r".*_Calipers": "caliper",
+        r".*_BrakeRotors1": "darkmetal",
+        r".*_BrakeRotors2": "disc",
+        r".*_BrakeRotorsScews|.*_HeadLightsBase|.*Logo.*|.*RimsBadges.*": "satin",
+        r".*_HeadLightsGlass": "lens",
+        r".*_BrakeLightsGlass|.*_Reflectors": "redlens",
+        r".*_RedMain1": "red",
+        r".*_DRLs": "lamp",
+        r".*_(Chrome1|Mirrors|Exhausts|Default_Material)": "chrome",
+        r".*_(BlackChrome|BlackBase1)": "gloss",
+        r".*_(BlackTrims2|Black1|Grille1|UnderCarrier)": "plastic",
+        r".*_Interior": "soft",
+        r".*_Defog": "void",
+    },
+    keep=".*Plate.*",
+)
+
+MACAN = dict(
+    file="macan.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.696,
+    interior=False,
+    tint=DARK,
+    drop="Object_59",
+    one_piece_wheels=r"Object_(19|2[0-2]|49|5[0-2])",
+    roles={
+        r".*_Mamba_Green_Metallic": "paint",
+        r".*_Windows": "glass",
+        r".*_Tires": "tyre",
+        r".*_Rims[12]": "rim",
+        r".*_Calipers": "caliper",
+        r".*_BrakeRotors1": "darkmetal",
+        r".*_BrakeRotors2": "disc",
+        r".*_(BrakeRotorsScrews|Icons)": "satin",
+        r".*_HeadLightsGlass": "lens",
+        r".*_BrakeLightsGlass|.*_Reflectors": "redlens",
+        r".*_(RedMain|DarkRed)": "red",
+        r".*_170_.*": "tail",
+        r".*_DRLs|.*_(069|091|151|187)_1_.*": "lamp",
+        r".*_(Chrome|Mirrors|Exhausts)|.*_(069|091|151|187)_0_.*": "chrome",
+        r".*_(BlackChrome|WindowsTrims|Black1)": "gloss",
+        r".*_(Grille[12]|UnderCarrier)|.*_077_.*": "plastic",
+        r".*_Interior": "soft",
+    },
+    keep=".*Badges.*|.*Plate.*",
+)
+
+# What the visible parts of the Panamera are made of. Its file only has a colour per layer, so parts
+# are found by the end of their layer's name and their number of faces.
+PANAMERA_PARTS = {
+    "paint": """087/11408 087/9846 087/1067 087/2486 087/2173 087/1515 087/1809 087/2741 087/1199 087/1882
+        087/527 087/368 087/198 087/242 087/204 006/2913 006/4142 006/1925 149/1801 149/2741 149/1805
+        149/368 b006/1523 b006/466 b006/854 177/1523 177/466 177/854""",
+    "glass": "b006/295 b006/60 b086/484 215/406 215/141 215/47 215/134 a087/141 a087/47",
+    "drop": "b006/293 b086/164 215/120 008/305 087/230 087/810",
+    "lens": "b006/431",
+    "redlens": "b006/982 b006/482",
+    "tyre": "006/964",
+    "rim": "215/7726 198/2442 215/275 215/30 a087/12",
+    "disc": "b086/648 087/48",
+    "caliper": "149/4829 149/806 198/4343",
+    "chrome": "215/1104 215/1447 215/394 215/355 215/605 215/703 087/45354 149/45330 087/616",
+    "satin": "a087/994 b006/208",
+    "lamp": "b006/292",
+    "gloss": "198/1115 198/1241 198/390 198/290 198/72 b086/243 a087/243 b086/93 a087/93 198/469 198/823 087/45",
+    "void": "b086/109 b086/106 b006/1044",
+}
+PANAMERA_LAYERS = {
+    "wire_006134006": "b006",
+    "wire_134006006": "006",
+    "wire_224198087": "087",
+    "wire_143224087": "a087",
+    "wire_087224198": "198",
+    "wire_177028149": "149",
+    "wire_028089177": "177",
+    "wire_224086086": "b086",
+    "wire_134110008": "008",
+    "wire_229166215": "215",
+}
+
+
+def sort_panamera():
+    """Puts every part of the Panamera into an object named after what it is made of."""
+    made_of = {part: r for r, parts in PANAMERA_PARTS.items() for part in parts.split()}
+    for o in [o for o in D.objects if o.type == "MESH"]:
+        in_world(o)
+    for name, short in PANAMERA_LAYERS.items():
+        layer = [o for o in D.objects if o.type == "MESH" and uses(o, {name})]
+        with bpy.context.temp_override(
+            active_object=layer[0], selected_editable_objects=layer, selected_objects=layer
+        ):
+            bpy.ops.object.join()
+        o = layer[0]
+        piece, boxes = loose_pieces(o)
+        ids, at, count = np.unique(piece, return_inverse=True, return_counts=True)
+        role = []
+        for i, n in zip(ids, count):
+            lo, hi = boxes[i]
+            r = made_of.get(f"{short}/{n}")
+            middle = lo[0] > -0.26 and hi[0] < 0.23
+            if (middle and lo[1] > 2.34 and lo[2] > 0.6 and hi[2] < 0.76) or (
+                middle and hi[1] < -2.53 and lo[2] > 0.46
+            ):
+                r = "drop"  # number plates
+            elif lo[0] > -0.12 and hi[0] < 0.17 and lo[1] > 2.2 and lo[2] > 0.2 and hi[2] < 0.48:
+                r = "drop"  # tow bar
+            elif middle and lo[1] > 2.3 and lo[2] > 0.82 and hi[2] < 0.915:
+                r = "satin"  # badge
+            elif r is None and lo[1] > 1.8 and lo[2] > 0.84 and hi[2] < 1:
+                r = "tail"
+            elif r is None and hi[1] < -1.7 and lo[2] > 0.68 and hi[2] < 0.95:
+                r = "satin" if n > 40 else "lamp"
+            role.append(r or ("soft" if lo[1] > -1.1 and hi[1] < 2 and lo[2] > 0.3 else "plastic"))
+        role = np.array(role)[at]
+        for r in np.unique(role):
+            part = separate(o, role == r, f"{r} {short}")
+            role = role[role != r]
+            part.data.materials.clear()
+            part.data.materials.append(D.materials.get(f"pan {r}") or D.materials.new(f"pan {r}"))
+        D.objects.remove(o)
+    bpy.context.view_layer.update()
+
+
+PANAMERA = dict(
+    file="pan971.glb",
+    prepare=sort_panamera,
+    turn=0,
+    wheels=("five", "mesh"),
+    length=5.049,
+    interior=False,
+    tint=DARK,
+    drop="drop .*",
+    one_piece_wheels="(tyre|rim|disc|caliper) .*",
+    roles={f"pan {r}": r for r in (*PANAMERA_PARTS, "tail", "soft", "plastic") if r != "drop"},
+)
+
 SPECS = {
+    "porsche-panamera-4s": PANAMERA,
+    "porsche-cayenne-gts-coupe": CAYENNE,
+    "porsche-macan-s": MACAN,
     "porsche-911-carrera-4s": CARRERA,
     "porsche-911-turbo-930": TURBO930,
     "porsche-911-turbo-1975": TURBO930,

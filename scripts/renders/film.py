@@ -59,9 +59,11 @@ def pose(s):
     x, y = (f + r) / 2
     dx, dy = f - r
     ahead = at(s + WHEELBASE / 2 + 0.6) - f
-    steer = math.atan2(ahead[1], ahead[0]) - math.atan2(dy, dx)
+    # From 0 to a full turn. The bend never passes the end of that range, so the blur can't spin the car round.
+    heading = math.atan2(dy, dx) % (2 * math.pi)
+    steer = math.atan2(ahead[1], ahead[0]) - heading
     # The car's nose points to -y.
-    return Vector((x, y, 0)), math.atan2(dy, dx) + math.pi / 2, (steer + math.pi) % (2 * math.pi) - math.pi
+    return Vector((x, y, 0)), heading + math.pi / 2, (steer + math.pi) % (2 * math.pi) - math.pi
 
 
 def photo_image():

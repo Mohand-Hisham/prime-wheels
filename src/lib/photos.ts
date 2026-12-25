@@ -56,6 +56,40 @@ const photos: Record<string, Entry[]> = {
       page: "https://commons.wikimedia.org/wiki/File:1976_Porsche_930_Turbo,_Emerald_Green_met,_front_left.jpg",
     },
   ],
+  "porsche-taycan-turbo-s": [
+    {
+      file: "porsche-taycan-turbo-s",
+      alt: "White Porsche Taycan Turbo S in a city street at night",
+      by: "Damian B Oh",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_Taycan_Turbo_S_White_(1).jpg",
+    },
+  ],
+  "porsche-718-spyder": [
+    {
+      file: "porsche-718-spyder",
+      alt: "Light grey Porsche 718 Spyder with the black roof up",
+      by: "Alexander Migl",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_718_Boxster_Spyder_DSC_7896.jpg",
+    },
+    {
+      file: "porsche-718-spyder-2",
+      alt: "Light grey Porsche 718 Spyder seen from the front",
+      by: "Alexander Migl",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_718_Boxster_Spyder_IMG_4277.jpg",
+    },
+  ],
+  "porsche-macan-s": [
+    {
+      file: "porsche-macan-s",
+      alt: "Light grey Porsche Macan S with black wheels",
+      by: "Vauxford",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:2019_Porsche_Macan_S_S-A_facelift_3.0_Front.jpg",
+    },
+  ],
   "porsche-panamera-turbo": [
     {
       file: "porsche-panamera-turbo",
@@ -64,6 +98,13 @@ const photos: Record<string, Entry[]> = {
   ],
   "porsche-718-cayman-gt4": [
     { file: "porsche-718-cayman-gt4", alt: "Pink Porsche 718 Cayman GT4 on a rooftop car park" },
+    {
+      file: "porsche-718-cayman-gt4-2",
+      alt: "Red Porsche 718 Cayman GT4 with black stripes",
+      by: "Alexander-93",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_718_Cayman_GT4_Motorworld_Munich_1X7A0061.jpg",
+    },
   ],
 };
 
@@ -74,8 +115,11 @@ export const creditedPhotos = Object.values(photos)
   .flat()
   .filter((p) => p.by);
 
+/** Cars we have no free photo of are shown as the picture from their own build page. */
 export const photosOf = (carId: string): Photo[] =>
-  photos[carId].map(({ file, ...rest }) => ({
+  photos[carId]?.map(({ file, ...rest }) => ({
     ...rest,
     src: files[`/src/assets/cars/${file}.jpg`],
-  }));
+  })) ?? [
+    { src: `/renders/cars/${carId}/poster.jpg`, alt: "The car on a coast road, made by computer" },
+  ];
