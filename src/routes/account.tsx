@@ -1,19 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { cars, formatPrice, fullName } from "@/lib/cars";
+import { useSavedBuilds } from "@/lib/configurator/saved";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
       { title: "Account — Ardenne" },
-      { name: "description", content: "Your Ardenne account." },
+      { name: "description", content: "Your favorites, selected cars and saved builds." },
     ],
   }),
   component: AccountPage,
 });
 
 function AccountPage() {
-  const { cart, favorites } = useStore();
+  const { selection, favorites } = useStore();
+  const { saved } = useSavedBuilds();
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
       <h1 className="text-5xl font-semibold">Alexander G.</h1>
@@ -21,8 +23,8 @@ function AccountPage() {
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
         <Stat label="Favorites" value={favorites.length} />
-        <Stat label="In your cart" value={cart.length} />
-        <Stat label="Cars bought" value={0} />
+        <Stat label="In your selection" value={selection.length} />
+        <Stat label="Saved builds" value={saved.length} />
       </div>
 
       <div className="mt-16">

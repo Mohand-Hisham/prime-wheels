@@ -186,62 +186,17 @@ function eightWheel() {
   return { face: merge([face, barrel()]), accent: merge([hubCap(0.071), ...nuts(0.075, 4)]) };
 }
 
-function aeroWheel() {
-  const slots = 7;
-  const disc = new THREE.Shape().absarc(0, 0, 0.292, 0, Math.PI * 2, false);
-  for (let i = 0; i < slots; i++) {
-    const a = (i / slots) * Math.PI * 2;
-    const slot = new THREE.Path();
-    // Each opening sweeps with the direction of rotation and widens towards the rim.
-    const outline: [number, number][] = [
-      [0.135, 0.03],
-      [0.19, 0.13],
-      [0.235, 0.27],
-      [0.262, 0.42],
-      [0.268, 0.6],
-      [0.258, 0.62],
-      [0.236, 0.5],
-      [0.205, 0.31],
-      [0.165, 0.13],
-    ];
-    const points = outline.map(
-      ([r, da]) => new THREE.Vector2(Math.cos(a + da) * r, Math.sin(a + da) * r),
-    );
-    slot.setFromPoints(new THREE.SplineCurve([...points, points[0]]).getPoints(40));
-    disc.holes.push(slot);
-  }
-  const face = new THREE.ExtrudeGeometry(disc, {
-    depth: 0.01,
-    bevelEnabled: true,
-    bevelThickness: 0.004,
-    bevelSize: 0.003,
-    bevelSegments: 3,
-    curveSegments: 96,
-  }).translate(0, 0, 0.09);
-  // The cover is modelled flat. Fanning the normals outwards makes it catch light like a dome.
-  const { position, normal } = face.attributes;
-  const n = new THREE.Vector3();
-  for (let i = 0; i < position.count; i++) {
-    if (normal.getZ(i) < 0.95) continue;
-    n.set(position.getX(i) * 1.5, position.getY(i) * 1.5, 1).normalize();
-    normal.setXYZ(i, n.x, n.y, n.z);
-  }
-  const ring = new THREE.TorusGeometry(0.115, 0.0022, 10, 96).translate(0, 0, 0.1045);
-  return { face: merge([face, barrel()]), accent: merge([ring, hubCap(0.102)]) };
-}
-
 export type WheelGeometry = { face: THREE.BufferGeometry; accent: THREE.BufferGeometry };
 
 const cache = new Map<Wheel["design"], WheelGeometry>();
 
 const builders: Partial<Record<Wheel["design"], () => WheelGeometry>> = {
-  aero: aeroWheel,
   mesh: meshWheel,
   five: fiveWheel,
   eight: eightWheel,
 };
 
-/** Geometry for designs that are not part of the car file. "blade" and "std" ship with the model. */
+/** Geometry for designs that are not part of the car file. "std" ships with the model. */
 export function wheelGeometry(design: Wheel["design"]): WheelGeometry | null {
   const make = builders[design];
   if (!make) return null;
@@ -251,51 +206,4 @@ export function wheelGeometry(design: Wheel["design"]): WheelGeometry | null {
     cache.set(design, geometry);
   }
   return geometry;
-}
-
-const TYRE = { bead: 0.292, belly: 0.334, shoulder: 0.361, tread: 0.3705 };
-
-let tyre: { side: THREE.BufferGeometry; tread: THREE.BufferGeometry } | null = null;
-
-/** The tyres in the car file have 36 sides, which shows in close-ups. These have 160. */
-export function tyreGeometry() {
-  if (tyre) return tyre;
-  const segments = 160;
-  const lathe = (profile: [number, number][]) =>
-    new THREE.LatheGeometry(
-      profile.map(([r, z]) => new THREE.Vector2(r, z)),
-      segments,
-    ).rotateX(Math.PI / 2);
-
-  const wall: [number, number][] = [];
-  const steps = 14;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const r = TYRE.bead + (TYRE.shoulder - TYRE.bead) * t;
-    wall.push([r, 0.112 + 0.03 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.02))]);
-  }
-  const [lastR, lastZ] = wall[wall.length - 1];
-  const outer = lathe(wall);
-  const inner = lathe(wall.map(([r, z]) => [r, -z] as [number, number]).reverse());
-  const side = mergeGeometries([outer, inner]);
-  // The sidewall artwork is a flat disc, so its UVs are a straight projection.
-  const { position, uv } = side.attributes;
-  for (let i = 0; i < position.count; i++) {
-    uv.setXY(i, 0.5 + position.getX(i) / 0.742, 0.5 - position.getY(i) / 0.742);
-  }
-
-  const crown: [number, number][] = [];
-  for (let i = 0; i <= 12; i++) {
-    const x = (i / 12) * 2 - 1;
-    const drop = Math.pow(Math.abs(x), 5) * (TYRE.tread - lastR);
-    crown.push([TYRE.tread - drop, -x * lastZ]);
-  }
-  const tread = lathe(crown);
-  // Lathe UVs run around then across. The tread pattern expects across then around.
-  const treadUv = tread.attributes.uv;
-  for (let i = 0; i < treadUv.count; i++) {
-    treadUv.setXY(i, treadUv.getY(i), treadUv.getX(i) * 34);
-  }
-  tyre = { side, tread };
-  return tyre;
 }

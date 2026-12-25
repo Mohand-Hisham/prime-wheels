@@ -25,49 +25,6 @@ FIXED = {
     "red": dict(color=(0.32, 0.004, 0.006), metal=0, rough=0.12, coat=1, coatr=0.02),
 }
 
-RS7 = dict(
-    file="rs7.glb",
-    trims=True,
-    turn=180,
-    wheels=("five", "mesh"),
-    length=5.009,
-    ceiling=1.27,
-    inside={
-        "driver": dict(pos=(0.36, 0.2, 1.1), look=(0.24, -1.0, 0.78), lens=17),
-        "cabin": dict(pos=(0.0, 0.42, 1.13), look=(0.0, -1.0, 0.72), lens=17),
-        "seats": dict(pos=(-0.1, -0.62, 1.1), look=(0.08, 1.0, 0.66), lens=17),
-    },
-    roles={
-        "carpaint": "paint",
-        "glass_dark": "glass",
-        "glass_clear|glass_lens": "lens",
-        "glass_red": "redlens",
-        "glass_red_Illum.*": "tail",
-        "ledBlue|glass_blue|material": "lamp",
-        "rimDark": "rim",
-        "rimBright": "rimface",
-        "caliper": "caliper",
-        "chrome_brushed_brakedisc": "disc",
-        "tire": "tyre",
-        "leather|leatherB": "leather",
-        "leatherC|interiorB|plasticblackD": "soft",
-        "silver": "trim",
-        "interiorA": "soft",
-        "plastic_int": "soft",
-        "plasticblack|plasticBB": "plastic",
-        "plasticGlossy|reflectDark": "gloss",
-        "reflect|chrome": "chrome",
-        "reflectB|white|grey": "white",
-        "metal_dark|metal_def": "darkmetal",
-        "black": "void",
-        "glass_orange": "orange",
-        "material_29": "red",
-        "carnon": "carbon",
-        "texInt": "screen",
-    },
-)
-
-
 
 def edge(v, lo, hi):
     return np.clip((v - lo) / (hi - lo), 0, 1)
@@ -85,18 +42,9 @@ def warm(rgb):
     return rgb[..., 0] / np.maximum(rgb[..., 2], 1e-4)
 
 
-def tan(rgb):
-    v = rgb.max(-1)
-    return edge(warm(rgb), 1.3, 1.42) * edge(v, 0.22, 0.32) * (1 - edge(v, 0.76, 0.84))
-
-
 def wood(rgb):
     v = rgb.max(-1)
     return edge(warm(rgb), 1.5, 1.8) * edge(v, 0.006, 0.012) * (1 - edge(v, 0.2, 0.24))
-
-
-def veneer(rgb):
-    return edge(warm(rgb), 1.5, 2.2)
 
 
 def cabin_views(side=1, eye=1.1, x=0.36, back=0.2, **change):
@@ -109,263 +57,8 @@ def cabin_views(side=1, eye=1.1, x=0.36, back=0.2, **change):
     return {k: {**v, **change.get(k, {})} for k, v in views.items()}
 
 
-S90 = dict(
-    file="s90.glb",
-    trims=True,
-    doors=dict(
-        parts=r"Door Front.*|Plane\.057.*|FrontDoorGlass.*|MIrror.*|Mirror.*",
-        hinge=(0.88, -0.9),
-    ),
-    turn=0,
-    wheels=("five", "mesh"),
-    length=4.969,
-    ceiling=1.33,
-    inside=cabin_views(eye=1.13),
-    roles={
-        "Car_Paint": "paint",
-        "Glass": "glass",
-        "Glass_headlights|heaxagon_glass|Glass_wavey": "lens",
-        "Glass_Taillight": "redlens",
-        "GlassRunninglight": "lamp",
-        "Translucent_Glass.*|emission": "tail",
-        "turnsignal|Turn_signaltaillight": "orange",
-        "Rims.001": "rim",
-        "caliper": "caliper",
-        "disc.001": "disc",
-        "Tire.001": "tyre",
-        "Chrome|Metal_Rough|Metal_Turnsignal|Taillight": "chrome",
-        "chrome.001|tailpipes": "satin",
-        "Metal_Rough.001|metal_rough.002": "darkmetal",
-        "Black_Glossy|Black_Glass": "gloss",
-        "Plastic|Plastic.001": "plastic",
-        "rubber|Metal_Black_Rough": "rubber",
-        "null|null.002": "void",
-        "Speedometer|infotainmentScreen": "screen",
-    },
-    keep="Front_Seat|Rear_Seats|Shell|Dashboard|DoorPanel.*|CenterConsole|Steeringwheel"
-    "|Headlight_Insides|crystal",
-    swap={
-        "Front_Seat": {"leather": tan},
-        "Rear_Seats": {"leather": tan},
-        "DoorPanelFront": {"leather": tan, "trim": wood},
-        "DoorPanelRear": {"leather": tan, "trim": wood},
-        "Dashboard": {"leather": tan, "trim": wood},
-        "CenterConsole": {"leather": tan},
-        "Steeringwheel": {"leather": tan},
-        "Shell": {"leather": tan},
-    },
-)
-
-HONDA = dict(
-    file="hondae.glb",
-    trims=True,
-    turn=90,
-    brake_discs=True,
-    wheels=("five", "mesh"),
-    rims="(Llanta|TaponLlanta|TornillosLlanta|HondaLogosRuedas).*",
-    rim=(0.245, 0.839),
-    length=3.894,
-    frame=4.25,
-    views={
-        "tail": dict(pos=(0, 7.6, 1.1), look=(0, 0, 0.68), lens=66),
-        "top": dict(pos=(4.25, -5.45, 5.45), look=(-0.02, 0.03, 0.38), lens=47),
-    },
-    drop="Xlay3d.*|Sombra.*",
-    ceiling=1.42,
-    inside=cabin_views(eye=1.2, x=0.33),
-    roles={
-        "CarPaintWhite": "paint",
-        "CarPaintBlack|BlackPlasticShiny|CameraLens_BlackShiny|RetroGlass|RetroScreens": "gloss",
-        "Cristal|CristalTintado": "glass",
-        "HeadLampGlasses|RearLampGlasses|CamerasCristal|CenterBigScreen": "lens",
-        "LedFrontLight|RoofLights": "lamp",
-        "LedRearLight": "tail",
-        "BackRedReflectors": "red",
-        "FullChrome|ChromedReflectors": "chrome",
-        "Chrome15|Pedales": "satin",
-        "Pneumatic": "tyre",
-        "WhiteClothCouches": "leather",
-        "InteriorWood": "trim",
-        "CameraPlasticMaterial.*|Plastic25|Plastic45|SpeakerRack": "plastic",
-        "Rubber|SeatBelt": "rubber",
-        "WindowsBlackSticker|BlackNoSplecular|CarUnderBlack": "void",
-        "ScreenTexture": "screen",
-        "Matricula": "gloss",
-    },
-    objects={
-        "Llanta.*|Tornillos.*|Tapon.*": "rim",
-        "Cristal(Faros|Luces|Plastico).*|FrontBajos.*Cristal.*": "lens",
-    },
-    keep=".*",
-    swap={
-        "WhiteClothCouches": {"leather": everything},
-        "InteriorWood": {"trim": everything},
-    },
-)
-
-ECLASS = dict(
-    file="eclass.glb",
-    trims=True,
-    doors=dict(parts="mesh_DoorF[LR].*", hinge=(0.86, -0.87)),
-    turn=180,
-    wheels=("five", "mesh"),
-    length=4.879,
-    ceiling=1.33,
-    inside=cabin_views(eye=1.13),
-    roles={
-        "mat_body": "paint",
-        "mat_glass": "glass",
-        "mat_lights_glass.*": "lens",
-        "mat_wheels": "rim",
-        "mat_tires": "tyre",
-        "mat_chrome": "chrome",
-        "mat_plastic": "plastic",
-        "mat_rubber": "rubber",
-        "mat_bottom": "void",
-        "mat_inside_gauges": "screen",
-        "mat_leather": "leather",
-    },
-    objects={"mesh_Brake[FR][LR].*": "caliper", "mesh_BrakeDisk.*": "disc"},
-    keep=".*",
-    swap={"mat_leather": {"leather": everything}, "mat_inside_panel": {"trim": veneer}},
-)
-
-MINI = dict(
-    file="mini.glb",
-    turn=0,
-    brake_discs=True,
-    wheels=("eight", "mesh"),
-    length=3.054,
-    frame=3.75,
-    views={"tail": dict(pos=(0, 6.7, 1.0), look=(0, 0, 0.62), lens=68)},
-    roof_choice="white",
-    ceiling=1.24,
-    inside=cabin_views(side=-1, eye=1.03, x=0.3, back=0.12, cabin=dict(pos=(0, 0.3, 1.1))),
-    # The faces in textures/mini-dials.png, left to right: centre and width of each.
-    dials=dict(
-        picture="mini-dials.png",
-        faces=[((-0.001, -0.597, 0.827), 0.096), ((0.097, -0.601, 0.826), 0.045), ((-0.099, -0.601, 0.826), 0.045)],
-        up=(0, -0.19, 0.98),
-    ),
-    roof="Body_Roof_0",
-    roles={
-        "Body|Roof": "paint",
-        "Glass(F|RS|RR|S)": "glass",
-        "Tire": "tyre",
-        "wheelDisk": "rim",
-        "Seat|SeatRear|DoorPanels": "leather",
-        "Headlight": "lampglass",
-        "StopLight": "tail",
-        "povorotnikR|signal": "orange",
-        "RearLamps": "white",
-        ".*[cC]hrome|Metalness|HeadlightEdging|BumperFr|BumperR|MirrorBody|DoorHandle"
-        "|BackdoorHandle|Grid|benzin|SignalChrome|WindowUp": "chrome",
-        "Mirror": "chrome",
-        "SeatKarkas|pedal|KppRu4ka": "satin",
-        "GridBack": "void",
-        "BodyObves|KppPipka|WindowUpp|wipers": "gloss",
-        "KppRuber|windowEdging": "rubber",
-        "Floor": "carpet",
-        "DashBoard|steeringWheel": "soft",
-    },
-    keep=".*",
-)
-
-GTR = dict(
-    file="gtr08.glb",
-    turn=0,
-    wheels=("five", "mesh"),
-    length=4.65,
-    ceiling=1.24,
-    inside=cabin_views(eye=1.07, seats=dict(pos=(-0.05, -0.28, 1.06))),
-    fill=1.8,
-    one_piece_wheels=r"defaultMaterial\.0(72|74|75|76|84|67|77)",
-    roles={
-        "lambert1": "paint",
-        "Glass|dark_glassw": "glass",
-        "WhiteLightGlass": "lens",
-        "RedightGlass": "redlens",
-        "RedLights": "tail",
-        "chrome_light|chrome": "chrome",
-        "wheel": "rim",
-        "tire": "tyre",
-        "stop_red": "caliper",
-        "leather": "leather",
-        "carbon": "trim",
-        "bottomBumpers": "plastic",
-        "mirror": "chrome",
-        "aluminium": "satin",
-        "black_aluminium": "darkmetal",
-        "Default_Material": "disc",
-        "side_light": "orange",
-    },
-    keep=".*",
-)
-
-ZONDA = dict(
-    file="zonda.glb",
-    turn=0,
-    wheels=("five", "mesh"),
-    length=4.395,
-    ceiling=1.06,
-    inside=cabin_views(eye=0.93, back=0.15, cabin=dict(pos=(0, 0.2, 0.97))),
-    one_piece_wheels="(tyre|steel_wheel|steel|red_metal).*",
-    roles={
-        "car_paint": "paint",
-        "glass": "glass",
-        "white_headlight_glass": "lampglass",
-        "yellow_glass": "orange",
-        "glass_red": "tail",
-        "black_glass": "gloss",
-        "steel": "satin",
-        "red_metal": "caliper",
-        "rubber": "rubber",
-        "chrome": "chrome",
-        "grill|black": "void",
-        "wood": "trim",
-        "white": "white",
-        "leather": "leather",
-        "plastic": "soft",
-        "cloth": "carpet",
-        "carbon_fibre": "carbon",
-    },
-    objects={"tyre.*": "tyre", "steel_wheel.*": "rim"},
-)
-
 DARK = (0.05, 0.058, 0.06)
 
-MC720 = dict(
-    file="mc720.glb",
-    turn=0,
-    wheels=("five", "mesh"),
-    brake_discs=True,
-    length=4.543,
-    interior=False,
-    tint=DARK,
-    drop="mesh_1.010|Object_22",
-    roles={
-        "McLaren": "paint",
-        "McLaren.black": "gloss",
-        "plastic.black": "plastic",
-        "glass": "glass",
-        "glass.headlights": "lens",
-        "headights.emissions|headights.*": "lamp",
-        "backights.off": "redlens",
-        "backights.emissions": "tail",
-        "side_indicators": "orange",
-        "mirrors": "chrome",
-        "Metal-red": "red",
-        "Metal-gray-smaller.*": "satin",
-        "Tyres": "void",
-        "FrontPlaqueImage": "gloss",
-        "Car_rubber.*": "tyre",
-        "Logo1.*|Weis.*|rot.*|material": "rim",
-        "Metal-Black.*": "darkmetal",
-        "Cromium.*": "chrome",
-        "Messing.*": "satin",
-    },
-    keep="Logo.rim_center.*",
-)
 
 def drop_mirrored_normals():
     """The mirrored parts of this file store normals that point the wrong way, which turned the right headlight black."""
@@ -438,242 +131,493 @@ GT4 = dict(
     keep=".*",
 )
 
-M3 = dict(
-    file="m3f80.glb",
-    turn=270,
-    wheels=("five", "mesh"),
-    length=4.671,
-    ceiling=1.24,
-    inside=cabin_views(eye=1.08),
-    one_piece_wheels=r"Object_(2|10|11|20|21|65|66|67|68|76|78|99|103|104|105|106|107)",
-    roles={
-        "body": "paint",
-        "chrome_ok": "chrome",
-        "alum": "rim",
-        "gris": "plastic",
-        "black": "plastic",
-        "tire": "tyre",
-        "etriers": "caliper",
-        "wire_087225143": "lens",
-        "wire_060110190": "chrome",
-        "wire_135110008": "orange",
-        "sieges": "leather",
-        "glass": "glass",
-        "r_glass": "redlens",
-        "black_dessous": "void",
-        "glass_toit": "gloss",
-        "miroir": "chrome",
-        "plate": "gloss",
-        "interior[13]": "screen",
-        "interior2": "screen",
-    },
-    objects={
-        r"Object_(65|66|67|68)(-wheel\d)?": "disc",
-        r"Object_(10|11|20|21|76|78)(-wheel\d)?": "darkmetal",
-        r"Object_(8|9|26)(-wheel\d)?": "satin",
-        r"Object_(97|98|100|101|102)": "rubber",
-        # Inside the headlights everything was window glass: light rings, projectors, reflectors.
-        r"Object_110": "lamp",
-        r"Object_(113|114)": "lampglass",
-        r"Object_(7|111|117|118)": "chrome",
-        r"Object_(112|115)": "satin",
-        r"Object_116": "gloss",
-    },
-    keep=".*",
-)
+
+def in_world(o):
+    """Puts an object's points where they are, so parts can be moved without their parents."""
+    M = o.matrix_world.copy()
+    o.data = o.data.copy()
+    o.data.transform(M)
+    if M.determinant() < 0:
+        o.data.flip_normals()
+    o.parent = None
+    o.matrix_world = Matrix()
 
 
+def tyres_of(pattern):
+    """Middle, half width and radius of every tyre: {(right, rear): (centre, half width, radius)}."""
+    v = np.concatenate([world_verts(o) for o in D.objects if o.type == "MESH" and re.fullmatch(pattern, o.name)])
+    mid = (v.min(0) + v.max(0)) / 2
+    out = {}
+    for x in (False, True):
+        for y in (False, True):
+            w = v[((v[:, 0] > mid[0]) == x) & ((v[:, 1] > mid[1]) == y)]
+            c = (w.min(0) + w.max(0)) / 2
+            out[x, y] = (c, float(np.ptp(w[:, 0]) / 2), float(np.ptp(w[:, 2]) / 2), w)
+    return out
 
-def close_scissor_doors():
-    """The Aventador's file has its doors up. Swings the left one shut and mirrors it to the right."""
-    car = D.objects["car_29"].matrix_world.to_quaternion()
-    door, bone = D.objects["Plane.030_3"], D.objects["Bone.001_4"]
-    hinge = bone.matrix_world.translation.copy()
-    back = (car @ door.matrix_world.to_quaternion().inverted()).to_matrix().to_4x4()
-    # The file's own hinge is a centimetre off, which leaves the gaps uneven.
-    ahead = car.to_matrix().to_4x4() @ Matrix.Rotation(-math.pi / 2, 4, "Z") @ Vector((0, -0.025, 0))
-    shut = Matrix.Translation(hinge + ahead) @ back @ Matrix.Translation(-hinge)
-    body = [Vector(v) for v in world_verts(D.objects["Object_65"])[::50]]
-    across = car.to_matrix() @ Matrix.Rotation(-math.pi / 2, 3, "Z") @ Vector((1, 0, 0))
-    side = [v.dot(across) for v in body]
-    middle = Matrix.Translation(across * (min(side) + max(side)) / 2)
-    mirror = middle @ Matrix.Scale(-1, 4, across) @ middle.inverted()
-    left = [o for o in door.children_recursive if o.type == "MESH"]
-    for o in [o for o in D.objects["Plane.000_7"].children_recursive if o.type == "MESH"]:
-        D.objects.remove(o)
-    for o in left:
-        other = o.copy()
-        other.name = f"{o.name}-right"
-        bpy.context.scene.collection.objects.link(other)
-        for part, M in ((other, mirror @ shut @ o.matrix_world), (o, shut @ o.matrix_world)):
-            part.data = part.data.copy()
-            part.data.transform(M)
-            if M.determinant() < 0:
-                part.data.flip_normals()
-            part.parent = None
-            part.matrix_world = Matrix()
+
+def separate(o, faces, name):
+    """Moves some faces of an object into an object of their own."""
+    part = o.copy()
+    part.data = o.data.copy()
+    part.name = name
+    bpy.context.scene.collection.objects.link(part)
+    for ob, gone in ((part, ~faces), (o, faces)):
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.flatnonzero(gone)], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+    return part
+
+
+def loose_pieces(o):
+    """Numbers the faces of an object by the piece they belong to, and gives every piece's box."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.transform(o.matrix_world)
+    bm.faces.ensure_lookup_table()
+    # The same corner is often in the file once per face, so corners are matched by place.
+    at = {}
+    parent = list(range(len(bm.faces)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    size = max(o.dimensions) * 1e-6
+    for f in bm.faces:
+        for v in f.verts:
+            key = tuple(round(c / size) for c in v.co)
+            parent[root(f.index)] = root(at.setdefault(key, f.index))
+    piece = np.array([root(i) for i in range(len(bm.faces))])
+    boxes = {}
+    for f in bm.faces:
+        lo, hi = boxes.setdefault(piece[f.index], (np.full(3, np.inf), np.full(3, -np.inf)))
+        for v in f.verts:
+            np.minimum(lo, v.co, out=lo)
+            np.maximum(hi, v.co, out=hi)
+    bm.free()
+    return piece, boxes
+
+
+def middles(o):
+    return np.array([(o.matrix_world @ f.center)[:] for f in o.data.polygons], np.float32)
+
+
+def free_wheels(tyres, parts):
+    """Some files draw bits of the wheels as part of the body. Gives every wheel its own bits."""
+    wheels = tyres_of(tyres)
+    for o in [o for o in D.objects if o.type == "MESH" and re.fullmatch(parts, o.name)]:
+        for i, (c, half, radius, _) in enumerate(wheels.values()):
+            m = middles(o)
+            if not len(m):
+                break
+            near = (np.abs(m[:, 0] - c[0]) < half * 1.05) & (
+                np.hypot(m[:, 1] - c[1], m[:, 2] - c[2]) < radius * 0.97
+            )
+            if near.any():
+                separate(o, near, f"wheelbit {i} {o.name}")
     bpy.context.view_layer.update()
 
 
-AVENTADOR = dict(
-    file="avent.glb",
-    prepare=close_scissor_doors,
-    matte=True,
-    turn=-1.49,
-    wheels=("five", "mesh"),
-    length=4.78,
-    ceiling=1.05,
-    inside=cabin_views(eye=0.95, back=0.2),
-    fill=2.4,
-    roles={
-        "carpaint_BABY_BLUE": "paint",
-        "jante": "rim",
-        "Pneu": "tyre",
-        "etrier": "caliper",
-        "DISQUE|disque": "disc",
-        "Vitre|vitre.001": "glass",
-        "vitrephare": "lens",
-        "vitrephare.001": "redlens",
-        "light": "lamp",
-        "backlight|pharearriere.002": "tail",
-        "pharearriere|pharearriere.001": "red",
-        "phareavant|retro|Material.005": "chrome",
-        "plastique.001": "satin",
-        "chrome": "darkmetal",
-        "plastique|plastique.002|grille": "plastic",
-        "Metal_noire|material_0|noirvitre|etiquette|cran|logo|rougeplastique": "gloss",
-        "holdout|tapis": "void",
-        "siege": "leather",
-        "ceinture|plastiquenoir": "soft",
-    },
-    objects={
-        "Object_123": "chrome",
-        "Object_140": "satin",
-        "Object_68": "tail",
-        "Object_160": "soft",
-    },
-)
+def straighten(tyres, parts):
+    """Turns front wheels that were saved mid-corner back to straight ahead."""
+    wheels = tyres_of(tyres)
+    for o in [o for o in D.objects if o.type == "MESH" and re.fullmatch(parts, o.name)]:
+        in_world(o)
+        for (_, rear), (c, _, _, w) in wheels.items():
+            if rear:
+                continue
+            flat = (w - w.mean(0))[:, :2]
+            axle = np.linalg.eigh(flat.T @ flat)[1][:, 0]
+            angle = math.atan2(axle[1], axle[0])
+            angle = (angle + math.pi / 2) % math.pi - math.pi / 2
+            v = np.empty(len(o.data.vertices) * 3, np.float32)
+            o.data.vertices.foreach_get("co", v)
+            v = v.reshape(-1, 3)
+            mine = (v[:, 0] > 0) == (c[0] > 0)
+            mine &= np.abs(v[:, 1] - c[1]) < np.ptp(w[:, 1])
+            t = math.cos(-angle), math.sin(-angle)
+            d = v[mine] - c
+            v[mine, 0] = c[0] + d[:, 0] * t[0] - d[:, 1] * t[1]
+            v[mine, 1] = c[1] + d[:, 0] * t[1] + d[:, 1] * t[0]
+            o.data.vertices.foreach_set("co", v.ravel())
+        o.data.update()
+    bpy.context.view_layer.update()
 
-MODEL3 = dict(
-    file="tm3c.glb",
-    turn=0,
-    trims=True,
-    wheels=("five", "mesh"),
-    length=4.694,
-    ceiling=1.27,
-    inside=cabin_views(eye=1.1),
-    one_piece_wheels="Object_(26|15|41|7|27)",
-    roles={
-        "Body": "paint",
-        "Plastique_noir|Interieur_noir_b": "plastic",
-        "Jante": "rim",
-        "Jante_noir": "gloss",
-        "Pneu_text": "tyre",
-        "Frein": "caliper",
-        "Disk": "disc",
-        "Interieur|Interieur_porte": "soft",
-        "Interieur_gris": "lining",
-        "Siege": "leather",
-        "Chrome|Body_noir|Feux_noir|Vitre_toit": "gloss",
-        "Metal_noir|Mecanique": "darkmetal",
-        "Vitre": "glass",
-        "Partie_noir|Dessous": "void",
-        "Phare_vitre|Feux_glass|Phare_feux_b": "lens",
-        "Interieur_sol": "carpet",
-        "Feux_chrome|Miroir": "chrome",
-        "Phare|Phare_alu|Metal_alu": "satin",
-        "Feux_rouge": "tail",
-        "Feux_rouge_b|Feux_stop|Plastique_rouge": "red",
-        "Feux_blanc": "white",
-        "Interieur_ceinture": "rubber",
-        "Phare_blanc": "lamp",
-        "Phare_orange": "orange",
-        "Interieur_display": "screen",
-        "Interieur_bois": "trim",
-    },
-    keep=".*",
-)
 
-CAMARO = dict(
-    file="cam16.glb",
+def mend_normals():
+    """Surfaces whose stored normals point into the car come out black. They get new ones."""
+    for o in D.objects:
+        if o.type != "MESH" or not o.data.polygons:
+            continue
+        me = o.data
+        n = len(me.loops)
+        corner = np.empty(n * 3, np.float32)
+        me.corner_normals.foreach_get("vector", corner)
+        flat = np.empty(len(me.polygons) * 3, np.float32)
+        me.polygon_normals.foreach_get("vector", flat)
+        first = np.empty(len(me.polygons), np.int64)
+        me.polygons.foreach_get("loop_start", first)
+        against = (corner.reshape(-1, 3)[first] * flat.reshape(-1, 3)).sum(1) < 0
+        if against.mean() < 0.02 and o.matrix_world.determinant() > 0:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        size = max(o.dimensions) / max(o.matrix_world.to_scale())
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=size * 1e-6)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me)
+        bm.free()
+        stored = me.attributes.get("custom_normal")
+        if stored:
+            me.attributes.remove(stored)
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.set_sharp_from_angle(angle=math.radians(35))
+
+
+CARRERA = dict(
+    file="c4s991.glb",
+    prepare=lambda: straighten(r"Cylinder\.00[01]_2", r"Cylinder\.001_\d"),
     turn=0,
     wheels=("five", "mesh"),
-    length=4.784,
-    ceiling=1.2,
-    inside=cabin_views(eye=1.05),
-    one_piece_wheels="Object_(29|9|43|31|7)",
-    roles={
-        "Body": "paint",
-        "Interieur_noir|Interieur_radio_noir": "soft",
-        "Jante": "rim",
-        "Plastique_noir": "plastic",
-        "Disk": "disc",
-        "Siege|Siege_color": "leather",
-        "Interieur_color": "trim",
-        "Metal_alu": "satin",
-        "Pneu": "tyre",
-        "Chrome|Metal|Feux_chrome|Phare|Miroir": "chrome",
-        "Dessous|Partie_noir": "void",
-        "Motor": "darkmetal",
-        "Vitre": "glass",
-        "Phare_vitre|Phare_optique|Interieur_glass": "lens",
-        "Phare_LED|Phare_LED_2": "lamp",
-        "Phare_clignotant|Feux_p_orange": "orange",
-        "Feux_rouge|Feux_stop|Feux_p_red|Reflec_red|Interieur_rouge": "red",
-        "Feux_blanc": "lampglass",
-        "Plaque": "gloss",
-        "Interieur_sol": "carpet",
-        "Interieur_Speed_.|Interieur_instruments|Interieur_radio": "screen",
-    },
-    keep=".*",
-)
-
-RANGE = dict(
-    file="rrs.glb",
-    turn=0,
-    wheels=("five", "mesh"),
-    length=4.879,
-    frame=5.35,
+    brake_discs=True,
+    length=4.491,
     interior=False,
     tint=DARK,
-    drop=r"K .*|hamna.*",
+    # A clear shell over the paint, which our paint brings itself, a shadow and the number plates.
+    drop=r"boot\.011_0.*|Plane_0|Plane\.00[56]_0",
+    one_piece_wheels=r"Cylinder\.00[01]_\d",
     roles={
-        "Car_Paint": "paint",
-        "Glossy_Black|Material.005|Material.016|Mat.001": "gloss",
-        "Custom_Rear_Bumper_Wheel_Arch_Vent|Diff_Plastic|Plastic": "plastic",
-        "Chrome|Mirror": "chrome",
-        "hamna|Material.0(04|07|08|15)|Light_Clear_Glass|Darker_Clear_Glass": "lens",
-        "Tire_No_Sidewall": "tyre",
-        "Brake_Hub": "darkmetal",
-        "Blurry_Chrome|X_Blurry_Chrome|Material.010|Material.009": "satin",
-        "TailLights|Mat.4|Brake_Light_Cover": "red",
-        "Brake_Disc": "disc",
-        "Windows": "glass",
-        "Blocker": "void",
-        "Rubber_-_Black": "rubber",
-        "Front_Bumper_DRLs|Front_LED|Front_Sig_Ligh": "lamp",
-        "TailLight_LEDs": "tail",
-        "Red_Taillights_Bump_Glass": "redlens",
+        "paint": "paint",
+        "window": "glass",
+        "plastic": "plastic",
+        "silver": "chrome",
+        "rubber": "tyre",
+        "Material.001": "caliper",
+        "full_black": "void",
+        "lights|glass": "lens",
     },
-    objects={"Custom_Rim_Black.*|Custom_Rim_Mec_Base.*": "rim", "Brake_Caliper_2.*": "caliper"},
+    objects={r"Cylinder\.00[01]_0.*": "rim", r"Cylinder\.00[01]_1.*": "darkmetal"},
+    keep="tex_shiny|logo|license|Material|coat",
+)
+
+TURBO930 = dict(
+    file="t930.glb",
+    prepare=lambda: straighten(r"Object_(9|12|89|118)", r"Object_(11|12|88|89|120)"),
+    turn=0,
+    wheels=("eight", "mesh"),
+    brake_discs=True,
+    length=4.291,
+    interior=False,
+    tint=DARK,
+    drop="Object_(32|140|122|4|5|6|78|79|80)",
+    roles={
+        "paint": "paint",
+        "glass": "glass",
+        "930_tire": "tyre",
+        "930_rim": "rim",
+        "black": "void",
+        "930_lights_refraction": "lens",
+    },
+    objects={"Object_130": "lens", "Object_51": "chrome"},
+    keep=".*",
+)
+
+GT3RS = dict(
+    file="gt3rs.glb",
+    prepare=lambda: free_wheels(r"Material2\.00[3-6]", "Material2"),
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.557,
+    trims=True,
+    trim=dict(metal=0, rough=0.7),
+    ceiling=1.2,
+    # Low enough to leave out the rear-view mirror, which has no glass in this file.
+    inside=cabin_views(eye=1.05, back=0.1, driver=dict(look=(0.24, -1.0, 0.6))),
+    # Every painted panel is in the file twice, once in grey. The rest are drawing lines.
+    drop=r"Material2\.0(09|10|11|16|17|18|19|20)|Material3\.0(05|06|20|22|23)|Material4.*",
+    one_piece_wheels=r"Material2\.00[1-8]|Material2\.012|Material3\.00[47]",
+    roles={
+        "auto_15": "paint",
+        "auto_2": "carbon",
+        "auto_12": "soft",
+        "auto_3|auto_11": "plastic",
+        "auto_9": "lining",
+        "auto_13": "trim",
+        "auto_1": "void",
+        "auto_14": "glass",
+        "auto_21": "lens",
+        "auto_22": "redlens",
+        "auto_17": "satin",
+        "Translucent_Glass_Gray_2": "chrome",
+        "material_8": "lamp",
+        "material_30": "tyre",
+        "Color_M07|material_5": "rim",
+        "Color_003|Matte_Black1": "satin",
+        "material_4": "darkmetal",
+        "Calipers1": "caliper",
+        "Brake_Discs1": "disc",
+    },
+    objects={"wheelbit.*": "rim"},
+    keep=".*",
+)
+
+def glaze_taycan():
+    """The windscreen, glass roof and rear window are saved as painted panels. Takes them out."""
+    mend_normals()
+    body = D.objects["Object_16"]
+    panes = {
+        "pane": [((-810, -1230, 860), (810, -290, 1310)), ((-560, 1200, 1030), (560, 1880, 1270))],
+        "roof glass": [((-610, -390, 1200), (610, 1225, 1400))],
+        "pillar": [((620, 150, 930), (815, 390, 1290)), ((-815, 150, 930), (-620, 390, 1290))]
+        + [((640, 1000, 990), (730, 1320, 1195)), ((-730, 1000, 990), (-640, 1320, 1195))]
+        + [((620, -780, 910), (820, 1320, 1295)), ((-820, -780, 910), (-620, 1320, 1295))],
+    }
+    for name, places in panes.items():
+        for lo, hi in places:
+            piece, boxes = loose_pieces(body)
+            inside = [i for i, (a, b) in boxes.items() if (a >= lo).all() and (b <= hi).all()]
+            chosen = np.isin(piece, inside)
+            if chosen.any():
+                separate(body, chosen, f"{name} {lo[1]} {lo[0]}")
+
+
+TAYCAN = dict(
+    file="taycan.glb",
+    prepare=glaze_taycan,
+    turn=0,
+    wheels=("five", "mesh"),
+    brake_discs=True,
+    length=4.963,
+    ceiling=1.24,
+    inside=cabin_views(eye=1.08),
+    one_piece_wheels=r"Object_(47|48|49|55|56|57)",
+    roles={
+        "wire_027177027|wire_135110008|wire_061135006|wire_225198087|wire_087225087": "paint",
+        "wire_057008136": "rim",
+        "WheelTire": "tyre",
+        "WheelCaliper": "caliper",
+        "WheelPlasticBlackBolt|wire_000000000": "darkmetal",
+        "Glass|GlassWinds": "glass",
+        "PlasticBlack|IntBurmesterGrid|IntGrid": "plastic",
+        "PlasticBlackGlossy|Carbon|BlueGlass|IntButtons|IntButtonsGlossy|intTexDevices|PlasticNumber": "gloss",
+        "PlasticGrey": "gloss",
+        "Aluminium|IntPorscheText|wire_145028177": "satin",
+        "ExtAluminium": "chrome",
+        "wire_135059008": "lamp",
+        "wire_135006006": "redlens",
+        "GlassMatRedLights": "tail",
+        "GlassRedLights|PlasticRed": "red",
+        "Rubber|IntSeatBelt": "rubber",
+        "Black": "void",
+        "intLeatherRed|intLeatherLtPerfRed|intLeatherSeatsTurbo|intSeamsRed|wire_088199225": "leather",
+        "intLeatherBlack|intLeatherSteeringWheel|wire_008110135|wire_008008136|IntStitches.*": "soft",
+        "IntAlcantaraBlack": "lining",
+        "IntCarpet": "carpet",
+    },
+    objects={"pane .*": "glass", "(roof glass|pillar) .*": "gloss"},
+)
+
+CAYMAN = dict(
+    file="cay987.glb",
+    prepare=lambda: free_wheels("Object_51", "Object_57"),
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.341,
+    ceiling=1.2,
+    inside=cabin_views(eye=1.05, back=0.12),
+    one_piece_wheels=r"Object_(4[4-9]|5[0-6]|58|59|6[0-3])",
+    roles={
+        "Body": "paint",
+        "Jante": "rim",
+        "Pneu": "tyre",
+        "Frein": "caliper",
+        "Disk": "disc",
+        "Vitre": "glass",
+        "Vitre_noir|Text": "gloss",
+        "Phare_vitre|Feux_blanc": "lens",
+        "Feux_rouge": "redlens",
+        "Feux_chrome|Chrome|Miroir": "chrome",
+        "Phare|Metal_alu|Metal": "satin",
+        "Clignotant|Phare_orange": "orange",
+        "Plastique_orange": "red",
+        "Plastique_noir": "plastic",
+        "Dessous|Partie_noir": "void",
+        "Interieur": "soft",
+        "Interieur_sol": "carpet",
+        "Siege": "leather",
+        "Compteur|Clock": "screen",
+    },
+    keep="Logo_Porsche",
+)
+
+CAYENNE = dict(
+    file="cayenne.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.939,
+    interior=False,
+    tint=DARK,
+    drop="Object_164",
+    one_piece_wheels=r"Object_(7[0-3]|98|99|14[6-9]|15[0-8])",
+    roles={
+        r".*_Mahogany_Metallic": "paint",
+        r".*_Windows": "glass",
+        r".*_Tires": "tyre",
+        r".*_Rims[12]": "rim",
+        r".*_Calipers": "caliper",
+        r".*_BrakeRotors1": "darkmetal",
+        r".*_BrakeRotors2": "disc",
+        r".*_BrakeRotorsScews|.*_HeadLightsBase|.*Logo.*|.*RimsBadges.*": "satin",
+        r".*_HeadLightsGlass": "lens",
+        r".*_BrakeLightsGlass|.*_Reflectors": "redlens",
+        r".*_RedMain1": "red",
+        r".*_DRLs": "lamp",
+        r".*_(Chrome1|Mirrors|Exhausts|Default_Material)": "chrome",
+        r".*_(BlackChrome|BlackBase1)": "gloss",
+        r".*_(BlackTrims2|Black1|Grille1|UnderCarrier)": "plastic",
+        r".*_Interior": "soft",
+        r".*_Defog": "void",
+    },
+    keep=".*Plate.*",
+)
+
+MACAN = dict(
+    file="macan.glb",
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.696,
+    interior=False,
+    tint=DARK,
+    drop="Object_59",
+    one_piece_wheels=r"Object_(19|2[0-2]|49|5[0-2])",
+    roles={
+        r".*_Mamba_Green_Metallic": "paint",
+        r".*_Windows": "glass",
+        r".*_Tires": "tyre",
+        r".*_Rims[12]": "rim",
+        r".*_Calipers": "caliper",
+        r".*_BrakeRotors1": "darkmetal",
+        r".*_BrakeRotors2": "disc",
+        r".*_(BrakeRotorsScrews|Icons)": "satin",
+        r".*_HeadLightsGlass": "lens",
+        r".*_BrakeLightsGlass|.*_Reflectors": "redlens",
+        r".*_(RedMain|DarkRed)": "red",
+        r".*_170_.*": "tail",
+        r".*_DRLs|.*_(069|091|151|187)_1_.*": "lamp",
+        r".*_(Chrome|Mirrors|Exhausts)|.*_(069|091|151|187)_0_.*": "chrome",
+        r".*_(BlackChrome|WindowsTrims|Black1)": "gloss",
+        r".*_(Grille[12]|UnderCarrier)|.*_077_.*": "plastic",
+        r".*_Interior": "soft",
+    },
+    keep=".*Badges.*|.*Plate.*",
+)
+
+# What the visible parts of the Panamera are made of. Its file only has a colour per layer, so parts
+# are found by the end of their layer's name and their number of faces.
+PANAMERA_PARTS = {
+    "paint": """087/11408 087/9846 087/1067 087/2486 087/2173 087/1515 087/1809 087/2741 087/1199 087/1882
+        087/527 087/368 087/198 087/242 087/204 006/2913 006/4142 006/1925 149/1801 149/2741 149/1805
+        149/368 b006/1523 b006/466 b006/854 177/1523 177/466 177/854""",
+    "glass": "b006/295 b006/60 b086/484 215/406 215/141 215/47 215/134 a087/141 a087/47",
+    "drop": "b006/293 b086/164 215/120 008/305 087/230 087/810",
+    "lens": "b006/431",
+    "redlens": "b006/982 b006/482",
+    "tyre": "006/964",
+    "rim": "215/7726 198/2442 215/275 215/30 a087/12",
+    "disc": "b086/648 087/48",
+    "caliper": "149/4829 149/806 198/4343",
+    "chrome": "215/1104 215/1447 215/394 215/355 215/605 215/703 087/45354 149/45330 087/616",
+    "satin": "a087/994 b006/208",
+    "lamp": "b006/292",
+    "gloss": "198/1115 198/1241 198/390 198/290 198/72 b086/243 a087/243 b086/93 a087/93 198/469 198/823 087/45",
+    "void": "b086/109 b086/106 b006/1044",
+}
+PANAMERA_LAYERS = {
+    "wire_006134006": "b006",
+    "wire_134006006": "006",
+    "wire_224198087": "087",
+    "wire_143224087": "a087",
+    "wire_087224198": "198",
+    "wire_177028149": "149",
+    "wire_028089177": "177",
+    "wire_224086086": "b086",
+    "wire_134110008": "008",
+    "wire_229166215": "215",
+}
+
+
+def sort_panamera():
+    """Puts every part of the Panamera into an object named after what it is made of."""
+    made_of = {part: r for r, parts in PANAMERA_PARTS.items() for part in parts.split()}
+    for o in [o for o in D.objects if o.type == "MESH"]:
+        in_world(o)
+    for name, short in PANAMERA_LAYERS.items():
+        layer = [o for o in D.objects if o.type == "MESH" and uses(o, {name})]
+        with bpy.context.temp_override(
+            active_object=layer[0], selected_editable_objects=layer, selected_objects=layer
+        ):
+            bpy.ops.object.join()
+        o = layer[0]
+        piece, boxes = loose_pieces(o)
+        ids, at, count = np.unique(piece, return_inverse=True, return_counts=True)
+        role = []
+        for i, n in zip(ids, count):
+            lo, hi = boxes[i]
+            r = made_of.get(f"{short}/{n}")
+            middle = lo[0] > -0.26 and hi[0] < 0.23
+            if (middle and lo[1] > 2.34 and lo[2] > 0.6 and hi[2] < 0.76) or (
+                middle and hi[1] < -2.53 and lo[2] > 0.46
+            ):
+                r = "drop"  # number plates
+            elif lo[0] > -0.12 and hi[0] < 0.17 and lo[1] > 2.2 and lo[2] > 0.2 and hi[2] < 0.48:
+                r = "drop"  # tow bar
+            elif middle and lo[1] > 2.3 and lo[2] > 0.82 and hi[2] < 0.915:
+                r = "satin"  # badge
+            elif r is None and lo[1] > 1.8 and lo[2] > 0.84 and hi[2] < 1:
+                r = "tail"
+            elif r is None and hi[1] < -1.7 and lo[2] > 0.68 and hi[2] < 0.95:
+                r = "satin" if n > 40 else "lamp"
+            role.append(r or ("soft" if lo[1] > -1.1 and hi[1] < 2 and lo[2] > 0.3 else "plastic"))
+        role = np.array(role)[at]
+        for r in np.unique(role):
+            part = separate(o, role == r, f"{r} {short}")
+            role = role[role != r]
+            part.data.materials.clear()
+            part.data.materials.append(D.materials.get(f"pan {r}") or D.materials.new(f"pan {r}"))
+        D.objects.remove(o)
+    bpy.context.view_layer.update()
+
+
+PANAMERA = dict(
+    file="pan971.glb",
+    prepare=sort_panamera,
+    turn=0,
+    wheels=("five", "mesh"),
+    length=5.049,
+    interior=False,
+    tint=DARK,
+    drop="drop .*",
+    one_piece_wheels="(tyre|rim|disc|caliper) .*",
+    roles={f"pan {r}": r for r in (*PANAMERA_PARTS, "tail", "soft", "plastic") if r != "drop"},
 )
 
 SPECS = {
-    "mclaren-720s": MC720,
+    "porsche-panamera-4s": PANAMERA,
+    "porsche-cayenne-gts-coupe": CAYENNE,
+    "porsche-macan-s": MACAN,
+    "porsche-911-carrera-4s": CARRERA,
+    "porsche-911-turbo-930": TURBO930,
+    "porsche-911-gt3-rs": GT3RS,
+    "porsche-taycan-turbo-s": TAYCAN,
+    "porsche-cayman-s": CAYMAN,
     "porsche-911-turbo-s": TURBO,
     "porsche-718-cayman-gt4": GT4,
-    "bmw-m3": M3,
-    "lamborghini-aventador": AVENTADOR,
-    "tesla-model-3": MODEL3,
-    "chevrolet-camaro-ss": CAMARO,
-    "range-rover-sport": RANGE,
-    "nissan-gt-r": GTR,
-    "pagani-zonda": ZONDA,
-    "audi-rs7": RS7,
-    "volvo-s90": S90,
-    "honda-e": HONDA,
-    "mercedes-e-class": ECLASS,
-    "mini-cooper-s": MINI,
 }
 
 
@@ -1002,8 +946,6 @@ def load_real(car_id, steer=0.0):
     front = car["hubs"]["front", "left"][0][1] + 0.25
     for o in meshes:
         clear_headlights(o, made["lens"], front)
-    if "dials" in spec:
-        add_dials(**spec["dials"])
     for name, values in spec.get("tune", {}).items():
         setp(bsdf(D.materials[name]), **values)
     car["glass"] = [o for o in meshes if uses(o, {"Glass"})]
@@ -1078,29 +1020,6 @@ def clear_headlights(o, lens, front):
         o.data.materials.append(lens)
         for f in ahead:
             f.material_index = len(o.data.materials) - 1
-
-
-def add_dials(picture, faces, up):
-    """Round pictures on the dashboard, facing the seats."""
-    m = newmat("Dials", rough=0.25)
-    N, L = nodes(m)
-    im = N.new("ShaderNodeTexImage")
-    im.image = D.images.load(TEXTURES + picture)
-    L.new(im.outputs[0], bsdf(m).inputs["Base Color"])
-    up = Vector(up).normalized()
-    across = Vector((1, 0, 0))
-    out = up.cross(across)
-    ring = [(math.sin(t), math.cos(t)) for t in (2 * math.pi * i / 48 for i in range(48))]
-    for i, (centre, width) in enumerate(faces):
-        c = Vector(centre) + out * 0.0015
-        me = D.meshes.new("dial")
-        # Seen from the seats, the picture's right-hand side is towards -x.
-        me.from_pydata([c + (up * v - across * u) * (width / 2) for u, v in ring], [], [range(48)])
-        uv = me.uv_layers.new().data
-        for k, (u, v) in enumerate(ring):
-            uv[k].uv = ((i + 0.5 + u / 2) / len(faces), 0.5 + v / 2)
-        me.materials.append(m)
-        bpy.context.scene.collection.objects.link(D.objects.new("dial", me))
 
 
 def carbon_mat():

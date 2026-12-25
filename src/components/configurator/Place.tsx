@@ -9,8 +9,6 @@ import { GroundShadow } from "./GroundShadow";
 
 export type PlaceId = keyof typeof places;
 
-export const isPlace = (scene: string): scene is PlaceId => scene in places;
-
 type Place = {
   /** Height of the camera that took the photo. */
   eye: number;

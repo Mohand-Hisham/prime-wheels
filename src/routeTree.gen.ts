@@ -15,6 +15,7 @@ import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ConfigureRouteImport } from './routes/configure'
+import { Route as ContactDealerRouteImport } from './routes/contact-dealer'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as CarsCarIdRouteImport } from './routes/cars.$carId'
@@ -49,6 +50,11 @@ const ConfigureRoute = ConfigureRouteImport.update({
   path: '/configure',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactDealerRoute = ContactDealerRouteImport.update({
+  id: '/contact-dealer',
+  path: '/contact-dealer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FavoritesRoute = FavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/compare': typeof CompareRoute
   '/configure': typeof ConfigureRoute
+  '/contact-dealer': typeof ContactDealerRoute
   '/favorites': typeof FavoritesRoute
   '/support': typeof SupportRoute
   '/cars/$carId': typeof CarsCarIdRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/compare': typeof CompareRoute
   '/configure': typeof ConfigureRoute
+  '/contact-dealer': typeof ContactDealerRoute
   '/favorites': typeof FavoritesRoute
   '/support': typeof SupportRoute
   '/cars/$carId': typeof CarsCarIdRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/compare': typeof CompareRoute
   '/configure': typeof ConfigureRoute
+  '/contact-dealer': typeof ContactDealerRoute
   '/favorites': typeof FavoritesRoute
   '/support': typeof SupportRoute
   '/cars/$carId': typeof CarsCarIdRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/compare'
     | '/configure'
+    | '/contact-dealer'
     | '/favorites'
     | '/support'
     | '/cars/$carId'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/compare'
     | '/configure'
+    | '/contact-dealer'
     | '/favorites'
     | '/support'
     | '/cars/$carId'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/compare'
     | '/configure'
+    | '/contact-dealer'
     | '/favorites'
     | '/support'
     | '/cars/$carId'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   CompareRoute: typeof CompareRoute
   ConfigureRoute: typeof ConfigureRoute
+  ContactDealerRoute: typeof ContactDealerRoute
   FavoritesRoute: typeof FavoritesRoute
   SupportRoute: typeof SupportRoute
   CarsCarIdRoute: typeof CarsCarIdRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfigureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact-dealer': {
+      id: '/contact-dealer'
+      path: '/contact-dealer'
+      fullPath: '/contact-dealer'
+      preLoaderRoute: typeof ContactDealerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/favorites': {
       id: '/favorites'
       path: '/favorites'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   CompareRoute: CompareRoute,
   ConfigureRoute: ConfigureRoute,
+  ContactDealerRoute: ContactDealerRoute,
   FavoritesRoute: FavoritesRoute,
   SupportRoute: SupportRoute,
   CarsCarIdRoute: CarsCarIdRoute,

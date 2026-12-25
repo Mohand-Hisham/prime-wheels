@@ -120,8 +120,8 @@ function coloursOf(build: Build, view: ViewId) {
   };
 }
 
-const folderOf = ({ carId, concept }: Catalog, scene: SceneId, view: ViewId) =>
-  concept ? `${scene}/${view}` : `cars/${carId}/${scene}/${view}`;
+const folderOf = ({ carId }: Catalog, scene: SceneId, view: ViewId) =>
+  `cars/${carId}/${scene}/${view}`;
 
 /** The places this car can be shown in, which is wherever it was rendered from every side. */
 export const scenesOf = (catalog: Catalog) => {
@@ -144,7 +144,7 @@ export function recipeFor(build: Build, scene: SceneId, view: ViewId, small = fa
   const entry = entries[folder];
   if (!entry) throw new Error(`No renders for ${folder}`);
   const names = Object.keys(entry.layers);
-  const hasMask = ["carbon", "white", "blade-silver", "std-black"].some((n) => n in entry.layers);
+  const hasMask = ["carbon", "white", "std-black"].some((n) => n in entry.layers);
   const layers: Recipe["layers"] = {};
 
   for (const [slot, name] of slotsFor(build, entry.layers)) {

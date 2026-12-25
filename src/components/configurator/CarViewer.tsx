@@ -16,16 +16,14 @@ import { catalogOf } from "@/lib/configurator/catalog";
 import { modelOf, type Model } from "@/lib/configurator/models";
 import type { SceneId } from "@/lib/configurator/views";
 import { CarModel } from "./CarModel";
-import { RealCarModel } from "./RealCarModel";
-import { isPlace, Place } from "./Place";
-import { Studio } from "./Studio";
+import { Place } from "./Place";
 
 const { ACTION } = CameraControlsImpl;
 
 type Vec3 = [number, number, number];
 type View = { position: Vec3; target: Vec3; fov: number };
 
-/** Set up on the PW One. Longer cars push the camera back. */
+/** Set up on a car of 4.6 metres. Longer cars push the camera back. */
 const outsideView = ({ length }: Model): View => {
   const k = length / 4.6;
   return { position: [4.2 * k, 1.3 * k, 5.6 * k], target: [0, 0.5 * k, 0.1], fov: 27 };
@@ -136,19 +134,9 @@ export type CarViewerProps = {
 };
 
 /** Keeps the old place until the photo of the next one is there. */
-function Surroundings({
-  scene,
-  reflective,
-  bake,
-}: {
-  scene: SceneId;
-  reflective: boolean;
-  bake: number;
-}) {
+function Surroundings({ scene, bake }: { scene: SceneId; bake: number }) {
   const shown = useDeferredValue(scene);
-  if (isPlace(shown)) return <Place key={shown} id={shown} shadowKey={`${shown}-${bake}`} />;
-  const mode = shown === "night" ? "night" : "day";
-  return <Studio mode={mode} reflective={reflective} shadowKey={`${mode}-${bake}`} />;
+  return <Place key={shown} id={shown} shadowKey={`${shown}-${bake}`} />;
 }
 
 export default function CarViewer({
@@ -161,17 +149,13 @@ export default function CarViewer({
 }: CarViewerProps) {
   const [ready, setReady] = useState(false);
   const [bake, setBake] = useState(0);
-  const [compact] = useState(() => window.matchMedia("(max-width: 767px)").matches);
   const onSettled = useCallback(() => {
     setReady(true);
     setBake((n) => n + 1);
   }, []);
 
-  const place = isPlace(scene) ? scene : null;
-  const mode = scene === "night" ? "night" : "day";
-  const { concept, name } = catalogOf(build.car);
+  const { name } = catalogOf(build.car);
   const model = modelOf(build.car);
-  const Car = concept ? CarModel : RealCarModel;
   const view = outsideView(model);
 
   const still = (
@@ -200,26 +184,14 @@ export default function CarViewer({
         role="img"
       >
         <Suspense fallback={null}>
-          <Car
+          <CarModel
             build={build}
             doorsOpen={doorsOpen}
             lightsOn={lightsOn}
             inside={inside}
-            reflection={!compact && !place}
             onSettled={onSettled}
           />
-          {/* The studio lights barely reach the cabin, so it gets its own soft light. */}
-          {inside && !place && (
-            <>
-              <ambientLight intensity={mode === "day" ? 1.6 : 0.5} />
-              <pointLight
-                position={[0, model.eye[1] + 0.12, model.eye[2] + 0.15]}
-                intensity={0.5}
-                decay={1.6}
-              />
-            </>
-          )}
-          <Surroundings scene={scene} reflective={!compact} bake={bake} />
+          <Surroundings scene={scene} bake={bake} />
         </Suspense>
         <CameraRig inside={inside} model={model} />
       </Canvas>

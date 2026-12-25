@@ -17,6 +17,8 @@ const files = import.meta.glob<string>("/src/assets/cars/*.jpg", {
 });
 
 const licences = {
+  "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
   "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
   "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
 };
@@ -27,75 +29,83 @@ const photos: Record<string, Entry[]> = {
     { file: "porsche-911-turbo-s-2", alt: "Red Porsche 911 Turbo S from the side" },
     { file: "porsche-911-turbo-s-3", alt: "Rear of a grey Porsche 911 Turbo S in the rain" },
   ],
-  "audi-rs7": [
-    { file: "audi-rs7", alt: "White Audi RS 7 on a mountain road at sunset" },
-    { file: "audi-rs7-2", alt: "White Audi RS 7 from behind, next to an RS 6" },
-    { file: "audi-rs7-3", alt: "Grey Audi RS 7 Sportback in a harbour" },
+  "porsche-911-gt3-rs": [
+    {
+      file: "porsche-911-gt3-rs",
+      alt: "Silver Porsche 911 GT3 RS with a carbon bonnet and gold wheels",
+      by: "Will12387",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_911_991.2_GT3_RS.jpg",
+    },
   ],
-  "mclaren-720s": [
-    { file: "mclaren-720s", alt: "White McLaren 720S in front of a wooden lodge" },
-    { file: "mclaren-720s-2", alt: "Orange McLaren 720S in front of a city skyline" },
-    { file: "mclaren-720s-3", alt: "Red McLaren 720S from the side" },
+  "porsche-911-carrera-4s": [
+    {
+      file: "porsche-911-carrera-4s",
+      alt: "Dark grey Porsche 911 Carrera 4S turning on a race track",
+      by: "David Villarreal Fernández",
+      licence: "CC BY-SA 2.0",
+      page: "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_(991)_(9626546987).jpg",
+    },
   ],
-  "range-rover-sport": [
-    { file: "range-rover-sport", alt: "Rear of a grey Range Rover Sport in a workshop" },
+  "porsche-911-turbo-930": [
+    {
+      file: "porsche-911-turbo-930",
+      alt: "Green 1976 Porsche 911 Turbo with its whale-tail spoiler",
+      by: "Mr.choppers",
+      licence: "CC BY-SA 3.0",
+      page: "https://commons.wikimedia.org/wiki/File:1976_Porsche_930_Turbo,_Emerald_Green_met,_front_left.jpg",
+    },
+  ],
+  "porsche-taycan-turbo-s": [
+    {
+      file: "porsche-taycan-turbo-s",
+      alt: "White Porsche Taycan Turbo S in a city street at night",
+      by: "Damian B Oh",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_Taycan_Turbo_S_White_(1).jpg",
+    },
+  ],
+  "porsche-718-spyder": [
+    {
+      file: "porsche-718-spyder",
+      alt: "Light grey Porsche 718 Spyder with the black roof up",
+      by: "Alexander Migl",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_718_Boxster_Spyder_DSC_7896.jpg",
+    },
+    {
+      file: "porsche-718-spyder-2",
+      alt: "Light grey Porsche 718 Spyder seen from the front",
+      by: "Alexander Migl",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_718_Boxster_Spyder_IMG_4277.jpg",
+    },
+  ],
+  "porsche-macan-s": [
+    {
+      file: "porsche-macan-s",
+      alt: "Light grey Porsche Macan S with black wheels",
+      by: "Vauxford",
+      licence: "CC BY-SA 4.0",
+      page: "https://commons.wikimedia.org/wiki/File:2019_Porsche_Macan_S_S-A_facelift_3.0_Front.jpg",
+    },
+  ],
+  "porsche-panamera-turbo": [
+    {
+      file: "porsche-panamera-turbo",
+      alt: "Black Porsche Panamera Turbo on a highway at dusk, seen from behind",
+    },
   ],
   "porsche-718-cayman-gt4": [
     { file: "porsche-718-cayman-gt4", alt: "Pink Porsche 718 Cayman GT4 on a rooftop car park" },
-  ],
-  "tesla-model-3": [
-    { file: "tesla-model-3", alt: "White Tesla Model 3 below green hills" },
-    { file: "tesla-model-3-2", alt: "Grey Tesla Model 3 on a hill at sunset" },
-    { file: "tesla-model-3-3", alt: "White Tesla Model 3 on the motorway" },
-  ],
-  "bmw-m3": [
-    { file: "bmw-m3", alt: "Grey BMW M3 in an autumn forest" },
-    { file: "bmw-m3-2", alt: "Blue BMW M3 from above" },
-    { file: "bmw-m3-3", alt: "Rear of a grey BMW M3" },
-  ],
-  "lamborghini-aventador": [
-    { file: "lamborghini-aventador", alt: "Blue Lamborghini Aventador at night" },
-    { file: "lamborghini-aventador-2", alt: "Black Lamborghini Aventador on a city street" },
     {
-      file: "lamborghini-aventador-3",
-      alt: "Rear of a black Lamborghini Aventador with its doors up",
-    },
-  ],
-  "chevrolet-camaro-ss": [
-    { file: "chevrolet-camaro-ss", alt: "Blue Chevrolet Camaro in the desert at sunset" },
-    { file: "chevrolet-camaro-ss-2", alt: "Blue Chevrolet Camaro on a steel bridge" },
-  ],
-  "pagani-zonda": [
-    {
-      file: "pagani-zonda",
-      alt: "Silver Pagani Zonda C12 on the grass at Chantilly",
-      by: "Y. Leclercq",
+      file: "porsche-718-cayman-gt4-2",
+      alt: "Red Porsche 718 Cayman GT4 with black stripes",
+      by: "Alexander-93",
       licence: "CC BY-SA 4.0",
-      page: "https://commons.wikimedia.org/wiki/File:Pagani_Zonda_C12.jpg",
+      page: "https://commons.wikimedia.org/wiki/File:Porsche_718_Cayman_GT4_Motorworld_Munich_1X7A0061.jpg",
     },
   ],
-  "mini-cooper-s": [
-    {
-      file: "mini-cooper-s",
-      alt: "1964 Austin Mini Cooper S on a race track",
-      by: "Dave Hamster",
-      licence: "CC BY 2.0",
-      page: "https://commons.wikimedia.org/wiki/File:1964_Austin_Mini_Cooper_S.jpg",
-    },
-  ],
-  "nissan-gt-r": [
-    { file: "nissan-gt-r", alt: "Red Nissan GT-R overlooking the coast" },
-    { file: "nissan-gt-r-2", alt: "Front of a red Nissan GT-R" },
-  ],
-  // No free photograph of this one yet: a road picture made with the build page.
-  "volvo-s90": [{ file: "volvo-s90", alt: "Black Volvo S90 on a coast road" }],
-  "mercedes-e-class": [
-    {
-      file: "mercedes-e-class",
-      alt: "Black Mercedes-Benz E-Class driving through a city at night",
-    },
-  ],
-  "honda-e": [{ file: "honda-e", alt: "Front of a yellow Honda e" }],
 };
 
 export const licenceUrl = (name: keyof typeof licences) => licences[name];
@@ -105,8 +115,11 @@ export const creditedPhotos = Object.values(photos)
   .flat()
   .filter((p) => p.by);
 
+/** Cars we have no free photo of are shown as the picture from their own build page. */
 export const photosOf = (carId: string): Photo[] =>
-  photos[carId].map(({ file, ...rest }) => ({
+  photos[carId]?.map(({ file, ...rest }) => ({
     ...rest,
     src: files[`/src/assets/cars/${file}.jpg`],
-  }));
+  })) ?? [
+    { src: `/renders/cars/${carId}/poster.jpg`, alt: "The car on a coast road, made by computer" },
+  ];

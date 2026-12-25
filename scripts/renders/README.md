@@ -10,9 +10,9 @@ out from the black and the grey version. That covers every build with about 20 f
 | File          | What it does                                                                 |
 | ------------- | ---------------------------------------------------------------------------- |
 | `geometry.ts` | Exports the wheel and tyre shapes from the app, so 3D view and renders match |
-| `car.py`      | Loads the PW One and sets up paint, glass, rubber and metal                  |
-| `real.py`     | Loads the fifteen real cars and gives them the same materials                |
-| `dials.py`    | Draws the gauge faces of the Mini, whose 3D model has blank ones             |
+| `car.py`      | Loads a base car and sets up paint, glass, rubber and metal                  |
+| `real.py`     | Loads the Porsches and gives them the same materials                         |
+| `film.py`     | Renders the home page film, the 911 Turbo S on the coast road                |
 | `export.py`   | Writes a real car as a glTF file for the live 3D view                        |
 | `slim.mjs`    | Makes that file small enough for the web                                     |
 | `env.py`      | Builds the courtyard (paving, brick fins), sun, sky, camera and film curve   |
@@ -39,14 +39,14 @@ out from the black and the grey version. That covers every build with about 20 f
 
 1. Download the models listed in `public/models/CREDITS.md` into `scripts/renders/work`, named as in
    the `file` entries of `real.py`.
-2. Render views with the car's id added: `python scripts/renders/passes.py day:front:audi-rs7`.
+2. Render views with the car's id added: `python scripts/renders/passes.py day:front:porsche-macan-s`.
    Two at a time fit in 15 GB of memory.
 3. `python scripts/renders/collect.py`. A place can be picked for a car once all of its
    outside pictures there are ready.
 4. The other wheel shapes are added to finished views, as extra layers:
-   `python scripts/renders/passes.py wheels:day:front:audi-rs7`, then `collect.py` again. The shapes
+   `python scripts/renders/passes.py wheels:day:front:porsche-macan-s`, then `collect.py` again. The shapes
    come from `src/components/configurator/wheels.ts`, so run the export in step 3 above after a change.
-5. For the live 3D view, run `python scripts/renders/export.py audi-rs7`, then `slim.mjs` on the
+5. For the live 3D view, run `python scripts/renders/export.py porsche-macan-s`, then `slim.mjs` on the
    result. The top of `slim.mjs` shows how.
 
 ## The places
@@ -58,7 +58,13 @@ around the car as background and road, and lights the car with the same photo, s
 reflections match.
 
 1. Put the photo and its light in `scripts/renders/work/places`. The top of `places.py` lists the files.
-2. Render as above with the place as scene: `python scripts/renders/passes.py coast:front:audi-rs7`.
+2. Render as above with the place as scene: `python scripts/renders/passes.py coast:front:porsche-macan-s`.
 3. For the live 3D view, run `python scripts/renders/live.py`. It writes `public/places` and `places.json`.
+
+## The film
+
+1. `python scripts/renders/film.py arrive 0 50`, then `beside 0 36` and `leave 0 56`. Finished frames
+   are kept, so several can run at once. A frame takes about two minutes on one processor core.
+2. Put the three shots together with ffmpeg as `public/film/911-turbo-s.mp4` (24 pictures a second).
 
 If you change the film curve in `env.py`, change `CURVE` and `TOE` in `compositor.ts` as well.
