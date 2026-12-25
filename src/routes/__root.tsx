@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Browse, compare and order modern cars from Porsche, BMW, Audi, Tesla and more, or build your own in 3D.",
+          "Browse and compare Porsche cars, from the 911 to the Taycan, build your own in 3D and contact a dealer.",
       },
       { name: "author", content: "Ardenne" },
       { property: "og:title", content: "Ardenne — Modern performance and luxury cars" },

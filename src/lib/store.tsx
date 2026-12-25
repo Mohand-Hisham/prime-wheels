@@ -1,34 +1,37 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getCar } from "@/lib/cars";
-import { namesCar, parseBuild, totalPrice, type Build } from "@/lib/configurator/build";
+import { namesCar, parseBuild, type Build } from "@/lib/configurator/build";
 
 type State = {
-  cart: string[]; // car ids
+  /** The cars to ask a dealer about, by id. */
+  selection: string[];
   favorites: string[];
-  /** Configured cars in the cart by car id, each with a picture of the build. */
+  /** Configured cars in the selection by car id, each with a picture of the build. */
   builds: Record<string, { build: Build; image: string | null }>;
 };
 
 type Ctx = State & {
-  addToCart: (id: string) => void;
-  addBuildToCart: (build: Build, image: string | null) => void;
-  removeFromCart: (id: string) => void;
+  /** False on the server and until the saved data has been read. */
+  loaded: boolean;
+  addToSelection: (id: string) => void;
+  addBuildToSelection: (build: Build, image: string | null) => void;
+  removeFromSelection: (id: string) => void;
   toggleFavorite: (id: string) => void;
-  clearCart: () => void;
   isFavorite: (id: string) => boolean;
-  inCart: (id: string) => boolean;
-  /** What this car costs in the cart, including any options chosen in the configurator. */
-  cartPrice: (id: string) => number;
+  isSelected: (id: string) => boolean;
 };
 
 const StoreCtx = createContext<Ctx | null>(null);
 // The old name of the shop: changing it would lose what visitors have saved.
 const KEY = "primewheels.store.v1";
-const empty: State = { cart: [], favorites: [], builds: {} };
+const empty: State = { selection: [], favorites: [], builds: {} };
+
+/** What is kept in the browser. The selection was a shopping cart once, and is still saved as one. */
+type Saved = Omit<State, "selection"> & { cart: string[] };
 
 /** Reads saved data defensively: cars can leave the catalog between visits. */
 function restore(raw: string): State {
-  const saved = JSON.parse(raw) as Partial<State> & { build?: unknown; buildImage?: unknown };
+  const saved = JSON.parse(raw) as Partial<Saved> & { build?: unknown; buildImage?: unknown };
   const known = (ids: unknown) =>
     Array.isArray(ids)
       ? ids.filter((id): id is string => typeof id === "string" && !!getCar(id))
@@ -42,7 +45,7 @@ function restore(raw: string): State {
     builds[build.car] = { build, image: typeof entry.image === "string" ? entry.image : null };
   }
   return {
-    cart: known(saved.cart),
+    selection: known(saved.cart),
     favorites: known(saved.favorites),
     builds,
   };
@@ -57,7 +60,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(KEY);
       if (raw) setState(restore(raw));
     } catch {
-      // Unreadable or blocked storage: start with an empty cart.
+      // Unreadable or blocked storage: start with nothing selected.
     }
     setHydrated(true);
   }, []);
@@ -65,27 +68,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const { selection, ...rest } = state;
+      const saved: Saved = { cart: selection, ...rest };
+      localStorage.setItem(KEY, JSON.stringify(saved));
     } catch {
-      // Storage full or blocked: the cart still works for this visit.
+      // Storage full or blocked: the selection still works for this visit.
     }
   }, [state, hydrated]);
 
-  const withCar = (cart: string[], id: string) => (cart.includes(id) ? cart : [...cart, id]);
+  const withCar = (ids: string[], id: string) => (ids.includes(id) ? ids : [...ids, id]);
 
   const value: Ctx = {
     ...state,
-    addToCart: (id) => setState((s) => ({ ...s, cart: withCar(s.cart, id) })),
-    addBuildToCart: (build, image) =>
+    loaded: hydrated,
+    addToSelection: (id) => setState((s) => ({ ...s, selection: withCar(s.selection, id) })),
+    addBuildToSelection: (build, image) =>
       setState((s) => ({
         ...s,
         builds: { ...s.builds, [build.car]: { build, image } },
-        cart: withCar(s.cart, build.car),
+        selection: withCar(s.selection, build.car),
       })),
-    removeFromCart: (id) =>
+    removeFromSelection: (id) =>
       setState((s) => {
         const { [id]: _removed, ...builds } = s.builds;
-        return { ...s, builds, cart: s.cart.filter((x) => x !== id) };
+        return { ...s, builds, selection: s.selection.filter((x) => x !== id) };
       }),
     toggleFavorite: (id) =>
       setState((s) => ({
@@ -94,11 +100,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ? s.favorites.filter((x) => x !== id)
           : [...s.favorites, id],
       })),
-    clearCart: () => setState((s) => ({ ...s, cart: [], builds: {} })),
     isFavorite: (id) => state.favorites.includes(id),
-    inCart: (id) => state.cart.includes(id),
-    cartPrice: (id) =>
-      state.builds[id] ? totalPrice(state.builds[id].build) : (getCar(id)?.price ?? 0),
+    isSelected: (id) => state.selection.includes(id),
   };
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;

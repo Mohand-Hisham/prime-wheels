@@ -73,10 +73,10 @@ export function OptionCards({ build, update }: Props) {
 }
 
 function ModelCard({ build, update }: Props) {
-  const { concept, drivetrains, batteries } = catalogOf(build.car);
+  const { drivetrains } = catalogOf(build.car);
   return (
-    <Card id="model" title={concept ? "Drivetrain and battery" : "Version and engine"}>
-      <Group title={concept ? "Model" : "Version"}>
+    <Card id="model" title="Version and engine">
+      <Group title="Version">
         <CardList
           name="drivetrain"
           options={drivetrains.map((d) => ({
@@ -87,19 +87,6 @@ function ModelCard({ build, update }: Props) {
           onSelect={(drivetrain) => update({ drivetrain }, "model")}
         />
       </Group>
-      {batteries.length > 0 && (
-        <Group title="Battery">
-          <CardList
-            name="battery"
-            options={batteries.map((b) => ({
-              ...b,
-              detail: `${b.detail}. 10 to 80% in ${b.chargeMinutes} min at up to ${b.chargeKw} kW`,
-            }))}
-            selected={build.battery}
-            onSelect={(battery) => update({ battery }, "model")}
-          />
-        </Group>
-      )}
     </Card>
   );
 }
@@ -191,7 +178,7 @@ function RoofCard({ build, update }: Props) {
   return (
     <Card id="roof" title={roof ? "Roof and glass" : "Glass"}>
       {roof && (
-        <Group title={catalog.concept ? "Roof and bonnet insert" : "Roof"}>
+        <Group title="Roof">
           <CardList
             name="roof"
             options={catalog.roofs}
@@ -217,12 +204,11 @@ function RoofCard({ build, update }: Props) {
 
 function InteriorCard({ build, update }: Props) {
   const { catalog, seat, trim } = resolveBuild(build);
-  const { concept } = catalog;
   if (!seat && !trim) return null;
   return (
     <Card id="interior" title="Interior colours and material">
       {seat && (
-        <Group title={concept ? "Leather" : "Upholstery"} price={seat.price} value={seat.name}>
+        <Group title="Upholstery" price={seat.price} value={seat.name}>
           <SwatchRow
             name="seat"
             kind="leather"
@@ -231,14 +217,12 @@ function InteriorCard({ build, update }: Props) {
             onSelect={(id) => update({ seat: id }, "interior")}
           />
           <p className="mt-3 text-sm text-muted-foreground">
-            {concept
-              ? "Seat sides, dashboard, door panels and steering wheel."
-              : "Seats and the parts of the cabin that match them."}
+            Seats and the parts of the cabin that match them.
           </p>
         </Group>
       )}
       {trim && (
-        <Group title={concept ? "Seat centres" : "Trim"} price={trim.price} value={trim.name}>
+        <Group title="Trim" price={trim.price} value={trim.name}>
           <SwatchRow
             name="trim"
             kind="trim"
@@ -310,8 +294,7 @@ function single(
 }
 
 const searchable = (c: Catalog): Entry[] => [
-  ...single("drivetrain", c.concept ? "Drivetrain" : "Version", "model", c.drivetrains),
-  ...single("battery", "Battery", "model", c.batteries),
+  ...single("drivetrain", "Version", "model", c.drivetrains),
   ...single(
     "paint",
     "Exterior colour",
@@ -323,8 +306,8 @@ const searchable = (c: Catalog): Entry[] => [
   ...single("caliper", "Brake calipers", "wheels", c.calipers),
   ...single("roof", "Roof", "roof", c.roofs),
   ...single("glass", "Glass", "roof", c.glass),
-  ...single("seat", c.concept ? "Leather" : "Upholstery", "interior", c.seats),
-  ...single("trim", c.concept ? "Seat centres" : "Trim", "interior", c.trims),
+  ...single("seat", "Upholstery", "interior", c.seats),
+  ...single("trim", "Trim", "interior", c.trims),
   ...c.extras.map((e): Entry => ({
     key: e.id,
     category: e.group,

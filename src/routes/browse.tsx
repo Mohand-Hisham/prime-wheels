@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { brands, cars, categories, fullName, maxCarPrice, powertrains } from "@/lib/cars";
+import { cars, categories, fullName, lines, maxCarPrice, powertrains } from "@/lib/cars";
 import { CarCard } from "@/components/CarCard";
 
 type Search = {
   q?: string;
-  brand?: string;
+  line?: string;
   category?: string;
   maxPrice?: number;
   power?: string;
@@ -14,7 +14,8 @@ type Search = {
 export const Route = createFileRoute("/browse")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     q: typeof s.q === "string" ? s.q : undefined,
-    brand: typeof s.brand === "string" ? s.brand : undefined,
+    // The router reads "911" in the address as a number.
+    line: s.line === undefined ? undefined : String(s.line),
     category: typeof s.category === "string" ? s.category : undefined,
     maxPrice: typeof s.maxPrice === "number" ? s.maxPrice : Number(s.maxPrice) || undefined,
     power: typeof s.power === "string" ? s.power : undefined,
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/browse")({
       {
         name: "description",
         content:
-          "Every car we sell, from the Mini Cooper S to the McLaren 720S. Filter by brand, body style and price.",
+          "Every Porsche we sell, from the 911 Turbo S to the Taycan and the Cayenne. Filter by model, body style and price.",
       },
     ],
   }),
@@ -43,7 +44,7 @@ function BrowsePage() {
       const q = search.q.trim().toLowerCase();
       list = list.filter((c) => `${fullName(c)} ${c.powertrain}`.toLowerCase().includes(q));
     }
-    if (search.brand) list = list.filter((c) => c.brand === search.brand);
+    if (search.line) list = list.filter((c) => c.line === search.line);
     if (search.category) list = list.filter((c) => c.category === search.category);
     if (search.power) list = list.filter((c) => c.powertrain === search.power);
     if (search.maxPrice) list = list.filter((c) => c.price <= (search.maxPrice as number));
@@ -63,7 +64,7 @@ function BrowsePage() {
           <h1 className="text-5xl font-semibold md:text-6xl">All cars</h1>
           <p className="mt-3 max-w-xl text-muted-foreground">
             {filtered.length} {filtered.length === 1 ? "car matches" : "cars match"}. Filter by
-            brand, body style, powertrain or price.
+            model, body style, powertrain or price.
           </p>
         </div>
         <select
@@ -81,13 +82,13 @@ function BrowsePage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[260px_1fr]">
         <aside className="space-y-8 rounded-lg bg-secondary p-6 lg:sticky lg:top-24 lg:self-start">
-          <FilterGroup title="Brand">
-            {brands.map((b) => (
+          <FilterGroup title="Model">
+            {lines.map((line) => (
               <Check
-                key={b}
-                label={b}
-                checked={search.brand === b}
-                onChange={(v) => setSearch({ brand: v ? b : undefined })}
+                key={line}
+                label={line}
+                checked={search.line === line}
+                onChange={(v) => setSearch({ line: v ? line : undefined })}
               />
             ))}
           </FilterGroup>
@@ -115,7 +116,7 @@ function BrowsePage() {
             <input
               type="range"
               aria-label="Highest price"
-              min={35000}
+              min={25000}
               max={maxCarPrice}
               step={5000}
               value={search.maxPrice ?? maxCarPrice}

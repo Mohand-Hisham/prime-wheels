@@ -1,26 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
-import {
-  brands,
-  cars,
-  categories,
-  formatPrice,
-  fullName,
-  getCar,
-  maxCarPrice,
-  type Category,
-} from "@/lib/cars";
+import { cars, formatPrice, fullName, getCar, lines, maxCarPrice } from "@/lib/cars";
 import { CarCard } from "@/components/CarCard";
+import { HeroVideo } from "@/components/HeroVideo";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ardenne — Modern performance and luxury cars" },
+      { title: "Ardenne — Porsche cars to browse and build" },
       {
         name: "description",
         content:
-          "Browse, compare and order cars from Porsche, Audi, BMW, McLaren, Volvo, Tesla and more.",
+          "Browse, compare and build Porsche cars: 911, 718, Taycan, Panamera, Cayenne and Macan.",
       },
     ],
   }),
@@ -29,30 +22,22 @@ export const Route = createFileRoute("/")({
 
 const pick = (...ids: string[]) => ids.map((id) => getCar(id)!);
 
-const hero = getCar("audi-rs7")!;
+const hero = getCar("porsche-911-turbo-s")!;
 const featured = pick(
-  "porsche-911-turbo-s",
-  "mclaren-720s",
-  "range-rover-sport",
+  "porsche-911-gt3-rs",
+  "porsche-taycan-turbo-s",
+  "porsche-panamera-turbo",
   "porsche-718-cayman-gt4",
-  "bmw-m3",
-  "chevrolet-camaro-ss",
+  "porsche-cayenne-turbo-coupe",
+  "porsche-911-turbo-930",
 );
-const electric = getCar("tesla-model-3")!;
-const compared = pick("bmw-m3", "chevrolet-camaro-ss");
+const electric = getCar("porsche-taycan-turbo-s")!;
+const compared = pick("porsche-911-carrera-4s", "porsche-718-cayman-gt4");
 
-/** The car that stands for each body style. */
-const bodyStyles: Record<Category, string> = {
-  Coupe: "lamborghini-aventador",
-  Sedan: "bmw-m3",
-  SUV: "range-rover-sport",
-  Hatchback: "mini-cooper-s",
-};
-
-const priceSteps = [50_000, 100_000, 150_000, 200_000, maxCarPrice];
+const priceSteps = [75_000, 100_000, 150_000, 200_000, maxCarPrice];
 
 function Index() {
-  const [brand, setBrand] = useState("");
+  const [line, setLine] = useState("");
   const [maxPrice, setMaxPrice] = useState(maxCarPrice);
   const [q, setQ] = useState("");
   const navigate = Route.useNavigate();
@@ -63,7 +48,7 @@ function Index() {
       to: "/browse",
       search: {
         q: q.trim() || undefined,
-        brand: brand || undefined,
+        line: line || undefined,
         maxPrice: maxPrice === maxCarPrice ? undefined : maxPrice,
       },
     });
@@ -73,14 +58,7 @@ function Index() {
     <div>
       {/* Hero */}
       <section className="relative">
-        <img
-          src={hero.image}
-          alt="White Audi RS 7 on a mountain road at sunset"
-          width={1800}
-          height={1200}
-          fetchPriority="high"
-          className="h-[82dvh] min-h-[34rem] w-full object-cover object-[50%_55%]"
-        />
+        <HeroVideo className="h-[82dvh] min-h-[34rem] w-full object-cover object-[50%_60%]" />
         {/* Shades the sky behind the headline, and the road behind the figures. */}
         <div className="absolute inset-0 bg-linear-to-b from-black/55 via-black/5 via-55% to-black/65" />
         <div className="absolute inset-x-0 top-0 mx-auto max-w-7xl px-6 pt-14 text-white md:pt-20">
@@ -126,18 +104,18 @@ function Index() {
         >
           <label className="flex items-center gap-3 rounded-md bg-secondary px-4">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="sr-only">Search by brand or model</span>
+            <span className="sr-only">Search by model</span>
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by brand or model"
+              placeholder="Search by model"
               className="h-14 w-full bg-transparent outline-none placeholder:text-muted-foreground"
             />
           </label>
-          <SelectField label="Brand" value={brand} onChange={setBrand}>
-            <option value="">All brands</option>
-            {brands.map((b) => (
-              <option key={b}>{b}</option>
+          <SelectField label="Model" value={line} onChange={setLine}>
+            <option value="">All models</option>
+            {lines.map((l) => (
+              <option key={l}>{l}</option>
             ))}
           </SelectField>
           <SelectField
@@ -170,54 +148,37 @@ function Index() {
         </div>
       </section>
 
-      {/* Body styles */}
+      {/* Model lines */}
       <section className="mx-auto max-w-7xl px-6 pt-28">
-        <h2 className="text-4xl font-semibold md:text-5xl">Shop by body style</h2>
-        <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
-          {categories.map((c, i) => {
-            const count = cars.filter((car) => car.category === c).length;
+        <h2 className="text-4xl font-semibold md:text-5xl">Shop by model</h2>
+        <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {lines.map((line, i) => {
+            const inLine = cars.filter((car) => car.line === line);
             return (
-              <li key={c} className={i % 3 === 0 ? "lg:col-span-3" : "lg:col-span-2"}>
+              // The 911 comes first and is twice as wide, which fills the rows.
+              <li key={line} className={cn(i === 0 && "col-span-2")}>
                 <Link
                   to="/browse"
-                  search={{ category: c }}
+                  search={{ line }}
                   className="group relative block h-52 overflow-hidden rounded-lg bg-muted md:h-72"
                 >
                   <img
-                    src={getCar(bodyStyles[c])!.image}
+                    src={inLine[0].image}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover object-[50%_65%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                   <span className="absolute inset-0 bg-linear-to-t from-black/75 to-transparent to-55%" />
                   <span className="absolute inset-x-4 bottom-4 flex items-baseline justify-between text-white md:inset-x-5">
-                    <span className="text-lg font-semibold md:text-2xl">{c}</span>
+                    <span className="text-lg font-semibold md:text-2xl">{line}</span>
                     <span className="text-sm">
-                      {count} {count === 1 ? "car" : "cars"}
+                      {inLine.length} {inLine.length === 1 ? "car" : "cars"}
                     </span>
                   </span>
                 </Link>
               </li>
             );
           })}
-        </ul>
-      </section>
-
-      {/* Brands */}
-      <section className="mx-auto max-w-7xl px-6 pt-20">
-        <h2 className="text-2xl font-semibold">Shop by brand</h2>
-        <ul className="mt-6 flex flex-wrap gap-2.5">
-          {brands.map((b) => (
-            <li key={b}>
-              <Link
-                to="/browse"
-                search={{ brand: b }}
-                className="inline-flex h-11 items-center rounded-md border border-input px-5 font-medium transition-colors hover:border-foreground"
-              >
-                {b}
-              </Link>
-            </li>
-          ))}
         </ul>
       </section>
 
@@ -233,23 +194,23 @@ function Index() {
           <div className="px-6 py-14 lg:px-16">
             <h2 className="text-4xl font-semibold md:text-5xl">Ready to plug in?</h2>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              The {fullName(electric)} goes {electric.range} miles on a charge. Prefer to keep an
-              engine for long trips? A plug-in hybrid does both.
+              The {fullName(electric)} goes {electric.range} miles on a charge and reaches 60 mph in{" "}
+              {electric.specs.zeroSixty} seconds, without a sound.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/browse"
-                search={{ power: "Electric" }}
+                to="/cars/$carId"
+                params={{ carId: electric.id }}
                 className="inline-flex h-12 items-center rounded-md bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
               >
-                Electric cars
+                See the Taycan
               </Link>
               <Link
-                to="/browse"
-                search={{ power: "Plug-in hybrid" }}
+                to="/configure"
+                search={{ car: electric.id }}
                 className="inline-flex h-12 items-center rounded-md border border-foreground px-6 text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
               >
-                Plug-in hybrids
+                Build yours
               </Link>
             </div>
           </div>
@@ -281,7 +242,7 @@ function Index() {
           <Tool
             to="/configure"
             title="Build your own"
-            text="Choose the paint, wheels and extras of any of our cars, and see the price as you go."
+            text="Choose the paint, wheels and extras, look at your car from every side and see the price as you go."
             action="Start a build"
           >
             <img

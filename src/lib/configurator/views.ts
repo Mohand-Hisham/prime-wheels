@@ -19,9 +19,6 @@ export type ViewId = (typeof views)[number]["id"];
 export const scenes = [
   { id: "coast", label: "Coast road", dark: false },
   { id: "harbour", label: "Harbour at dusk", dark: true },
-  { id: "day", label: "Courtyard", dark: false },
-  { id: "night", label: "Courtyard at night", dark: true },
-  { id: "studio", label: "Studio", dark: false },
 ] as const;
 
 export type SceneId = (typeof scenes)[number]["id"];

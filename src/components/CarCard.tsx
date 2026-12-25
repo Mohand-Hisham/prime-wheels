@@ -38,9 +38,6 @@ export function CarCard({ car }: { car: Car }) {
           </p>
         </div>
         <div className="shrink-0 text-right font-semibold tabular-nums">
-          {car.concept && (
-            <span className="mr-1 text-sm font-normal text-muted-foreground">from</span>
-          )}
           {formatPrice(car.price)}
         </div>
       </div>

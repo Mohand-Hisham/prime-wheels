@@ -658,7 +658,337 @@ RANGE = dict(
     objects={"Custom_Rim_Black.*|Custom_Rim_Mec_Base.*": "rim", "Brake_Caliper_2.*": "caliper"},
 )
 
+def in_world(o):
+    """Puts an object's points where they are, so parts can be moved without their parents."""
+    M = o.matrix_world.copy()
+    o.data = o.data.copy()
+    o.data.transform(M)
+    if M.determinant() < 0:
+        o.data.flip_normals()
+    o.parent = None
+    o.matrix_world = Matrix()
+
+
+def tyres_of(pattern):
+    """Middle, half width and radius of every tyre: {(right, rear): (centre, half width, radius)}."""
+    v = np.concatenate([world_verts(o) for o in D.objects if o.type == "MESH" and re.fullmatch(pattern, o.name)])
+    mid = (v.min(0) + v.max(0)) / 2
+    out = {}
+    for x in (False, True):
+        for y in (False, True):
+            w = v[((v[:, 0] > mid[0]) == x) & ((v[:, 1] > mid[1]) == y)]
+            c = (w.min(0) + w.max(0)) / 2
+            out[x, y] = (c, float(np.ptp(w[:, 0]) / 2), float(np.ptp(w[:, 2]) / 2), w)
+    return out
+
+
+def separate(o, faces, name):
+    """Moves some faces of an object into an object of their own."""
+    part = o.copy()
+    part.data = o.data.copy()
+    part.name = name
+    bpy.context.scene.collection.objects.link(part)
+    for ob, gone in ((part, ~faces), (o, faces)):
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.flatnonzero(gone)], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+    return part
+
+
+def loose_pieces(o):
+    """Numbers the faces of an object by the piece they belong to, and gives every piece's box."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.transform(o.matrix_world)
+    bm.faces.ensure_lookup_table()
+    # The same corner is often in the file once per face, so corners are matched by place.
+    at = {}
+    parent = list(range(len(bm.faces)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    size = max(o.dimensions) * 1e-6
+    for f in bm.faces:
+        for v in f.verts:
+            key = tuple(round(c / size) for c in v.co)
+            parent[root(f.index)] = root(at.setdefault(key, f.index))
+    piece = np.array([root(i) for i in range(len(bm.faces))])
+    boxes = {}
+    for f in bm.faces:
+        lo, hi = boxes.setdefault(piece[f.index], (np.full(3, np.inf), np.full(3, -np.inf)))
+        for v in f.verts:
+            np.minimum(lo, v.co, out=lo)
+            np.maximum(hi, v.co, out=hi)
+    bm.free()
+    return piece, boxes
+
+
+def middles(o):
+    return np.array([(o.matrix_world @ f.center)[:] for f in o.data.polygons], np.float32)
+
+
+def free_wheels(tyres, parts):
+    """Some files draw bits of the wheels as part of the body. Gives every wheel its own bits."""
+    wheels = tyres_of(tyres)
+    for o in [o for o in D.objects if o.type == "MESH" and re.fullmatch(parts, o.name)]:
+        for i, (c, half, radius, _) in enumerate(wheels.values()):
+            m = middles(o)
+            if not len(m):
+                break
+            near = (np.abs(m[:, 0] - c[0]) < half * 1.05) & (
+                np.hypot(m[:, 1] - c[1], m[:, 2] - c[2]) < radius * 0.97
+            )
+            if near.any():
+                separate(o, near, f"wheelbit {i} {o.name}")
+    bpy.context.view_layer.update()
+
+
+def straighten(tyres, parts):
+    """Turns front wheels that were saved mid-corner back to straight ahead."""
+    wheels = tyres_of(tyres)
+    for o in [o for o in D.objects if o.type == "MESH" and re.fullmatch(parts, o.name)]:
+        in_world(o)
+        for (_, rear), (c, _, _, w) in wheels.items():
+            if rear:
+                continue
+            flat = (w - w.mean(0))[:, :2]
+            axle = np.linalg.eigh(flat.T @ flat)[1][:, 0]
+            angle = math.atan2(axle[1], axle[0])
+            angle = (angle + math.pi / 2) % math.pi - math.pi / 2
+            v = np.empty(len(o.data.vertices) * 3, np.float32)
+            o.data.vertices.foreach_get("co", v)
+            v = v.reshape(-1, 3)
+            mine = (v[:, 0] > 0) == (c[0] > 0)
+            mine &= np.abs(v[:, 1] - c[1]) < np.ptp(w[:, 1])
+            t = math.cos(-angle), math.sin(-angle)
+            d = v[mine] - c
+            v[mine, 0] = c[0] + d[:, 0] * t[0] - d[:, 1] * t[1]
+            v[mine, 1] = c[1] + d[:, 0] * t[1] + d[:, 1] * t[0]
+            o.data.vertices.foreach_set("co", v.ravel())
+        o.data.update()
+    bpy.context.view_layer.update()
+
+
+def mend_normals():
+    """Surfaces whose stored normals point into the car come out black. They get new ones."""
+    for o in D.objects:
+        if o.type != "MESH" or not o.data.polygons:
+            continue
+        me = o.data
+        n = len(me.loops)
+        corner = np.empty(n * 3, np.float32)
+        me.corner_normals.foreach_get("vector", corner)
+        flat = np.empty(len(me.polygons) * 3, np.float32)
+        me.polygon_normals.foreach_get("vector", flat)
+        first = np.empty(len(me.polygons), np.int64)
+        me.polygons.foreach_get("loop_start", first)
+        against = (corner.reshape(-1, 3)[first] * flat.reshape(-1, 3)).sum(1) < 0
+        if against.mean() < 0.02 and o.matrix_world.determinant() > 0:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        size = max(o.dimensions) / max(o.matrix_world.to_scale())
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=size * 1e-6)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me)
+        bm.free()
+        stored = me.attributes.get("custom_normal")
+        if stored:
+            me.attributes.remove(stored)
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.set_sharp_from_angle(angle=math.radians(35))
+
+
+CARRERA = dict(
+    file="c4s991.glb",
+    prepare=lambda: straighten(r"Cylinder\.00[01]_2", r"Cylinder\.001_\d"),
+    turn=0,
+    wheels=("five", "mesh"),
+    brake_discs=True,
+    length=4.491,
+    interior=False,
+    tint=DARK,
+    # A clear shell over the paint, which our paint brings itself, a shadow and the number plates.
+    drop=r"boot\.011_0.*|Plane_0|Plane\.00[56]_0",
+    one_piece_wheels=r"Cylinder\.00[01]_\d",
+    roles={
+        "paint": "paint",
+        "window": "glass",
+        "plastic": "plastic",
+        "silver": "chrome",
+        "rubber": "tyre",
+        "Material.001": "caliper",
+        "full_black": "void",
+        "lights|glass": "lens",
+    },
+    objects={r"Cylinder\.00[01]_0.*": "rim", r"Cylinder\.00[01]_1.*": "darkmetal"},
+    keep="tex_shiny|logo|license|Material|coat",
+)
+
+TURBO930 = dict(
+    file="t930.glb",
+    prepare=lambda: straighten(r"Object_(9|12|89|118)", r"Object_(11|12|88|89|120)"),
+    turn=0,
+    wheels=("eight", "mesh"),
+    brake_discs=True,
+    length=4.291,
+    interior=False,
+    tint=DARK,
+    drop="Object_(32|140|122|4|5|6|78|79|80)",
+    roles={
+        "paint": "paint",
+        "glass": "glass",
+        "930_tire": "tyre",
+        "930_rim": "rim",
+        "black": "void",
+        "930_lights_refraction": "lens",
+    },
+    objects={"Object_130": "lens", "Object_51": "chrome"},
+    keep=".*",
+)
+
+GT3RS = dict(
+    file="gt3rs.glb",
+    prepare=lambda: free_wheels(r"Material2\.00[3-6]", "Material2"),
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.557,
+    trims=True,
+    trim=dict(metal=0, rough=0.7),
+    ceiling=1.2,
+    # Low enough to leave out the rear-view mirror, which has no glass in this file.
+    inside=cabin_views(eye=1.05, back=0.1, driver=dict(look=(0.24, -1.0, 0.6))),
+    # Every painted panel is in the file twice, once in grey. The rest are drawing lines.
+    drop=r"Material2\.0(09|10|11|16|17|18|19|20)|Material3\.0(05|06|20|22|23)|Material4.*",
+    one_piece_wheels=r"Material2\.00[1-8]|Material2\.012|Material3\.00[47]",
+    roles={
+        "auto_15": "paint",
+        "auto_2": "carbon",
+        "auto_12": "soft",
+        "auto_3|auto_11": "plastic",
+        "auto_9": "lining",
+        "auto_13": "trim",
+        "auto_1": "void",
+        "auto_14": "glass",
+        "auto_21": "lens",
+        "auto_22": "redlens",
+        "auto_17": "satin",
+        "Translucent_Glass_Gray_2": "chrome",
+        "material_8": "lamp",
+        "material_30": "tyre",
+        "Color_M07|material_5": "rim",
+        "Color_003|Matte_Black1": "satin",
+        "material_4": "darkmetal",
+        "Calipers1": "caliper",
+        "Brake_Discs1": "disc",
+    },
+    objects={"wheelbit.*": "rim"},
+    keep=".*",
+)
+
+def glaze_taycan():
+    """The windscreen, glass roof and rear window are saved as painted panels. Takes them out."""
+    mend_normals()
+    body = D.objects["Object_16"]
+    panes = {
+        "pane": [((-810, -1230, 860), (810, -290, 1310)), ((-560, 1200, 1030), (560, 1880, 1270))],
+        "roof glass": [((-610, -390, 1200), (610, 1225, 1400))],
+        "pillar": [((620, 150, 930), (815, 390, 1290)), ((-815, 150, 930), (-620, 390, 1290))]
+        + [((640, 1000, 990), (730, 1320, 1195)), ((-730, 1000, 990), (-640, 1320, 1195))]
+        + [((620, -780, 910), (820, 1320, 1295)), ((-820, -780, 910), (-620, 1320, 1295))],
+    }
+    for name, places in panes.items():
+        for lo, hi in places:
+            piece, boxes = loose_pieces(body)
+            inside = [i for i, (a, b) in boxes.items() if (a >= lo).all() and (b <= hi).all()]
+            chosen = np.isin(piece, inside)
+            if chosen.any():
+                separate(body, chosen, f"{name} {lo[1]} {lo[0]}")
+
+
+TAYCAN = dict(
+    file="taycan.glb",
+    prepare=glaze_taycan,
+    turn=0,
+    wheels=("five", "mesh"),
+    brake_discs=True,
+    length=4.963,
+    ceiling=1.24,
+    inside=cabin_views(eye=1.08),
+    one_piece_wheels=r"Object_(47|48|49|55|56|57)",
+    roles={
+        "wire_027177027|wire_135110008|wire_061135006|wire_225198087|wire_087225087": "paint",
+        "wire_057008136": "rim",
+        "WheelTire": "tyre",
+        "WheelCaliper": "caliper",
+        "WheelPlasticBlackBolt|wire_000000000": "darkmetal",
+        "Glass|GlassWinds": "glass",
+        "PlasticBlack|IntBurmesterGrid|IntGrid": "plastic",
+        "PlasticBlackGlossy|Carbon|BlueGlass|IntButtons|IntButtonsGlossy|intTexDevices|PlasticNumber": "gloss",
+        "PlasticGrey": "gloss",
+        "Aluminium|IntPorscheText|wire_145028177": "satin",
+        "ExtAluminium": "chrome",
+        "wire_135059008": "lamp",
+        "wire_135006006": "redlens",
+        "GlassMatRedLights": "tail",
+        "GlassRedLights|PlasticRed": "red",
+        "Rubber|IntSeatBelt": "rubber",
+        "Black": "void",
+        "intLeatherRed|intLeatherLtPerfRed|intLeatherSeatsTurbo|intSeamsRed|wire_088199225": "leather",
+        "intLeatherBlack|intLeatherSteeringWheel|wire_008110135|wire_008008136|IntStitches.*": "soft",
+        "IntAlcantaraBlack": "lining",
+        "IntCarpet": "carpet",
+    },
+    objects={"pane .*": "glass", "(roof glass|pillar) .*": "gloss"},
+)
+
+CAYMAN = dict(
+    file="cay987.glb",
+    prepare=lambda: free_wheels("Object_51", "Object_57"),
+    turn=0,
+    wheels=("five", "mesh"),
+    length=4.341,
+    ceiling=1.2,
+    inside=cabin_views(eye=1.05, back=0.12),
+    one_piece_wheels=r"Object_(4[4-9]|5[0-6]|58|59|6[0-3])",
+    roles={
+        "Body": "paint",
+        "Jante": "rim",
+        "Pneu": "tyre",
+        "Frein": "caliper",
+        "Disk": "disc",
+        "Vitre": "glass",
+        "Vitre_noir|Text": "gloss",
+        "Phare_vitre|Feux_blanc": "lens",
+        "Feux_rouge": "redlens",
+        "Feux_chrome|Chrome|Miroir": "chrome",
+        "Phare|Metal_alu|Metal": "satin",
+        "Clignotant|Phare_orange": "orange",
+        "Plastique_orange": "red",
+        "Plastique_noir": "plastic",
+        "Dessous|Partie_noir": "void",
+        "Interieur": "soft",
+        "Interieur_sol": "carpet",
+        "Siege": "leather",
+        "Compteur|Clock": "screen",
+    },
+    keep="Logo_Porsche",
+)
+
 SPECS = {
+    "porsche-911-carrera-4s": CARRERA,
+    "porsche-911-turbo-930": TURBO930,
+    "porsche-911-turbo-1975": TURBO930,
+    "porsche-911-gt3-rs": GT3RS,
+    "porsche-taycan-turbo-s": TAYCAN,
+    "porsche-cayman-s": CAYMAN,
     "mclaren-720s": MC720,
     "porsche-911-turbo-s": TURBO,
     "porsche-718-cayman-gt4": GT4,

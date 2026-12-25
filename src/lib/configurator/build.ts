@@ -1,11 +1,10 @@
-import { catalogOf, catalogs, type Catalog } from "./catalog";
-import { CONFIGURABLE_CAR_ID, finishLabels } from "./options";
+import { catalogOf, isBuildable, type Catalog } from "./catalog";
+import { finishLabels } from "./options";
 
 /** One choice from each list. Lists the car does not have are left empty. */
 export type Build = {
   car: string;
   drivetrain: string;
-  battery: string;
   paint: string;
   roof: string;
   glass: string;
@@ -21,7 +20,6 @@ type SingleKey = Exclude<keyof Build, "extras" | "car">;
 
 const lists = {
   drivetrain: "drivetrains",
-  battery: "batteries",
   paint: "paints",
   roof: "roofs",
   glass: "glass",
@@ -42,14 +40,10 @@ export function defaultBuild(car: string): Build {
   return build;
 }
 
-/**
- * Accepts anything (URL params, old localStorage) and always returns a valid build.
- * Builds without a car were saved when only the PW One could be built.
- */
+/** Accepts anything (URL params, old localStorage) and always returns a valid build. */
 export function parseBuild(input: unknown): Build {
   const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const car =
-    typeof raw.car === "string" && Object.hasOwn(catalogs, raw.car) ? raw.car : CONFIGURABLE_CAR_ID;
+  const { carId: car } = catalogOf(typeof raw.car === "string" ? raw.car : "");
   const catalog = catalogOf(car);
   const build = defaultBuild(car);
   for (const key of singleKeys) {
@@ -65,10 +59,9 @@ export function parseBuild(input: unknown): Build {
   return build;
 }
 
-/** Whether saved data or URL params name a car we know, or are an older PW One build. */
+/** Whether saved data or URL params name a car that can be built. */
 export const namesCar = (raw: Record<string, unknown>) =>
-  (typeof raw.car === "string" && Object.hasOwn(catalogs, raw.car)) ||
-  (raw.car === undefined && [...singleKeys, "extras"].some((k) => k in raw));
+  typeof raw.car === "string" && isBuildable(raw.car);
 
 /** The car and the choices that differ from its default, so share links stay short. */
 export function buildToParams(build: Build): Record<string, string> {
@@ -92,7 +85,6 @@ export function resolveBuild(build: Build) {
     paint: find(c.paints, build.paint)!,
     wheel: find(c.wheels, build.wheel)!,
     wheelFinish: find(c.wheelFinishes, build.wheelFinish)!,
-    battery: find(c.batteries, build.battery),
     roof: find(c.roofs, build.roof),
     glass: find(c.glass, build.glass),
     caliper: find(c.calipers, build.caliper),
@@ -102,11 +94,7 @@ export function resolveBuild(build: Build) {
   };
 }
 
-/** What to call the car: "PW One S", "BMW M5 Competition", "Porsche 911 GT3". */
-export function buildName(build: Build) {
-  const { catalog, drivetrain } = resolveBuild(build);
-  return catalog.concept ? drivetrain.name : catalog.name;
-}
+export const buildName = (build: Build) => catalogOf(build.car).name;
 
 export type PriceLine = {
   /** The card on the page where this can be changed. */
@@ -120,25 +108,13 @@ export type SectionId = "model" | "paint" | "roof" | "wheels" | "interior" | "ex
 
 export function priceLines(build: Build): PriceLine[] {
   const r = resolveBuild(build);
-  const { concept } = r.catalog;
-  const lines: (PriceLine | false | undefined)[] = [
+  const lines: (PriceLine | undefined)[] = [
+    { section: "model", label: "Model", value: r.catalog.name, price: r.catalog.basePrice },
     {
-      section: "model",
-      label: "Model",
-      value: concept ? r.drivetrain.name : r.catalog.name,
-      price: r.catalog.basePrice + (concept ? r.drivetrain.price : 0),
-    },
-    !concept && {
       section: "model",
       label: "Version",
       value: r.drivetrain.name,
       price: r.drivetrain.price,
-    },
-    r.battery && {
-      section: "model",
-      label: "Battery",
-      value: `${r.battery.name}, ${r.battery.detail}`,
-      price: r.battery.price,
     },
     {
       section: "paint",
@@ -163,13 +139,13 @@ export function priceLines(build: Build): PriceLine[] {
     },
     r.seat && {
       section: "interior",
-      label: concept ? "Leather" : "Upholstery",
+      label: "Upholstery",
       value: r.seat.name,
       price: r.seat.price,
     },
     r.trim && {
       section: "interior",
-      label: concept ? "Seat centres" : "Trim",
+      label: "Trim",
       value: r.trim.name,
       price: r.trim.price,
     },
@@ -214,15 +190,9 @@ export function technicalData(build: Build): TechnicalData {
     torque: r.drivetrain.torque,
     zeroSixty: Math.round((r.drivetrain.zeroSixty + sum((e) => e.zeroSixtyDelta)) * 10) / 10,
     topSpeed: r.drivetrain.topSpeed + sum((e) => e.topSpeedDelta),
-    weight:
-      r.drivetrain.weight +
-      (r.battery?.weight ?? 0) +
-      (r.roof?.weightDelta ?? 0) +
-      sum((e) => e.weightDelta),
-    range: r.battery
-      ? r.battery.range + r.drivetrain.rangeDelta + r.wheel.rangeDelta
-      : r.drivetrain.range,
-    chargeMinutes: r.battery?.chargeMinutes ?? r.drivetrain.chargeMinutes,
-    chargeKw: r.battery?.chargeKw ?? r.drivetrain.chargeKw,
+    weight: r.drivetrain.weight + (r.roof?.weightDelta ?? 0) + sum((e) => e.weightDelta),
+    range: r.drivetrain.range,
+    chargeMinutes: r.drivetrain.chargeMinutes,
+    chargeKw: r.drivetrain.chargeKw,
   };
 }

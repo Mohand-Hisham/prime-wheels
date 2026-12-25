@@ -4,20 +4,12 @@ import { creditedPhotos, licenceUrl } from "@/lib/photos";
 
 /** Who made the 3D cars, and the model each of them made. Details in public/models/CREDITS.md. */
 const modellers = [
-  ["Pisano Industries", "54001647c1084605aad7525370d93bb8"],
-  ["jpo1703", "de954b33bc8e4552903f98941ae41be2"],
-  ["lazercar", "9462b07c10244fd4a28d86846dc9e3a9"],
-  ["PolyTigr", "c8cd27c3c8cf4e2d86da031f1e98f8c8"],
-  ["Peter_D", "119c5e10733142b197aa53b86f6aeb04"],
-  ["Alex Murias", "814cf3f8cfd64594b1c4f96e873c3cef"],
-  ["kowalski_30", "f4eaecb588254bfabf295fedfdf01775"],
-  ["Andrew Deltoro", "ac20678eb5fc451a98de7ae6b42e66c7"],
   ["SeKali", "68d8ef218d7e42adbd4425dc43629705"],
-  ["SeKali (GT4)", "ed3df4f78ebf49f0a1dd3cf850beba4e"],
-  ["stefrolland", "981462d1149b48628fc3d8d993a3f959"],
-  ["Lambo_SC04", "df69d51ba10146f79c8c765810ca2132"],
-  ["David_Holiday", "bcecd9bf5ffe43d7bac744332fc12d82"],
-  ["David_Holiday (Camaro)", "52a8e833445142eebd6e0cae8b72cfc6"],
+  ["SeKali (718)", "ed3df4f78ebf49f0a1dd3cf850beba4e"],
+  ["890244234", "dbc39a3eb046493fbaedba80b06ba30d"],
+  ["Lionsharp Studios", "8568d9d14a994b9cae59499f0dbed21e"],
+  ["martin002", "875072396ef541e3b106152e6dea6978"],
+  ["David_Holiday", "37406df07eba477e898806606ccfeb5e"],
 ];
 
 export function SiteFooter() {
@@ -27,7 +19,7 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <Logo className="h-6 w-auto" />
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-            Performance and luxury cars worth looking forward to.
+            Porsche cars worth looking forward to.
           </p>
         </div>
         <FooterCol
@@ -42,16 +34,16 @@ export function SiteFooter() {
         <FooterCol
           title="Help"
           links={[
+            ["Contact a dealer", "/contact-dealer"],
             ["Support", "/support"],
             ["Account", "/account"],
-            ["Cart", "/checkout"],
           ]}
         />
       </div>
       <div className="mx-auto max-w-7xl border-t border-border px-6 py-6 text-xs leading-relaxed text-muted-foreground">
         <p>
-          © {new Date().getFullYear()} Ardenne. Portfolio project, not affiliated with any car
-          maker. 3D cars by{" "}
+          © {new Date().getFullYear()} Ardenne. Portfolio project, not affiliated with Porsche. 3D
+          cars by{" "}
           {modellers.map(([name, model], i) => (
             <span key={model}>
               {i > 0 && (i === modellers.length - 1 ? " and " : ", ")}
@@ -70,12 +62,12 @@ export function SiteFooter() {
           >
             CC BY 4.0
           </a>
-          , and the Range Rover Sport by{" "}
+          , and the 911 Carrera 4S by{" "}
           <a
-            href="https://sketchfab.com/3d-models/54b717eea6ab44f9820736cbbc4dd566"
+            href="https://sketchfab.com/3d-models/d01b254483794de3819786d93e0e1ebf"
             className="underline underline-offset-2 hover:text-foreground"
           >
-            K E N 3DModels
+            Lionsharp Studios
           </a>{" "}
           under{" "}
           <a
@@ -91,24 +83,25 @@ export function SiteFooter() {
           >
             Poly Haven
           </a>
-          . Car photos from Unsplash, except the{" "}
+          . Some car photos are from Unsplash. The others are by{" "}
           {creditedPhotos.map((p, i) => (
             <span key={p.file}>
-              {i > 0 && " and the "}
+              {i > 0 && (i === creditedPhotos.length - 1 ? " and " : ", ")}
               <a href={p.page} className="underline underline-offset-2 hover:text-foreground">
-                {p.file === "pagani-zonda" ? "Zonda" : "Mini"}
+                {p.by}
               </a>{" "}
-              by {p.by} (
+              (
               <a
                 href={licenceUrl(p.licence!)}
                 className="underline underline-offset-2 hover:text-foreground"
               >
                 {p.licence}
               </a>
-              , cropped)
+              )
             </span>
           ))}
-          . The Volvo S90 is a computer picture made with our build page.
+          , cropped, with number plates blurred. The film is computer-made, with the 3D 911 Turbo S
+          by SeKali.
         </p>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
-import { Bookmark, Camera, FolderOpen, Link2, Trash2 } from "lucide-react";
+import { Bookmark, Camera, FolderOpen, Link2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { getCompositor, type Crop } from "@/components/configurator/compositor";
 import { CarPicture } from "@/components/configurator/CarPicture";
@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cars, formatPrice } from "@/lib/cars";
+import { formatPrice } from "@/lib/cars";
 import {
   buildName,
   buildToParams,
@@ -28,11 +28,12 @@ import {
   type Build,
   type SectionId,
 } from "@/lib/configurator/build";
-import { catalogOf, posterOf } from "@/lib/configurator/catalog";
+import { catalogOf, catalogs, posterOf } from "@/lib/configurator/catalog";
 import { RENDER_HEIGHT, RENDER_WIDTH, recipeFor, scenesOf } from "@/lib/configurator/renders";
 import { useSavedBuilds } from "@/lib/configurator/saved";
 import type { SceneId, ViewId } from "@/lib/configurator/views";
 import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/configure")({
   // The whole build lives in the URL, so any configuration can be shared or bookmarked.
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/configure")({
           name: "description",
           content: catalog
             ? `Choose the paint, wheels, interior and extras of your ${catalog.name}, and see every change on the car.`
-            : `Pick one of ${cars.length} cars and choose its paint, wheels, interior and extras.`,
+            : `Pick one of ${Object.keys(catalogs).length} cars and choose its paint, wheels, interior and extras.`,
         },
         ...(catalog ? [{ property: "og:image", content: posterOf(catalog) }] : []),
       ],
@@ -58,7 +59,7 @@ export const Route = createFileRoute("/configure")({
 });
 
 /** A 3:2 cut-out of the front view with the whole car in it. */
-const CART_CROP: Crop = [0.02, 0, 0.84375, 1];
+const CAR_CROP: Crop = [0.02, 0, 0.84375, 1];
 
 /** A JPEG of the build, or null if the pictures are not available. */
 async function photograph(
@@ -96,10 +97,9 @@ function ChooseCar() {
         Pick one, then choose its paint, wheels, interior and extras.
       </p>
       <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-        {cars.map((car) => {
-          const catalog = catalogOf(car.id);
+        {Object.values(catalogs).map((catalog) => {
           return (
-            <li key={car.id} className="group relative">
+            <li key={catalog.carId} className="group relative">
               <div className="aspect-video overflow-hidden rounded-2xl bg-muted">
                 <img
                   src={posterOf(catalog)}
@@ -112,7 +112,7 @@ function ChooseCar() {
               </div>
               <div className="mt-4 flex items-baseline justify-between gap-4">
                 <h2 className="text-lg font-semibold">
-                  <Link to="/configure" search={{ car: car.id }}>
+                  <Link to="/configure" search={{ car: catalog.carId }}>
                     {/* Stretches the link over the whole card. */}
                     <span aria-hidden className="absolute inset-0 rounded-2xl" />
                     {catalog.name}
@@ -137,11 +137,11 @@ function ChooseCar() {
 
 function Builder({ build }: { build: Build }) {
   const navigate = useNavigate();
-  const { addBuildToCart } = useStore();
+  const { addBuildToSelection } = useStore();
   const [view, setView] = useState<ViewId>("front");
   const [scene, setScene] = useState<SceneId>(() => scenesOf(catalogOf(build.car))[0].id);
   const [dialog, setDialog] = useState<"data" | "load" | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
   const { saved, save, remove } = useSavedBuilds();
 
   const catalog = catalogOf(build.car);
@@ -170,14 +170,23 @@ function Builder({ build }: { build: Build }) {
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
 
-  const addToCart = async () => {
-    setAdding(true);
-    addBuildToCart(
+  const select = async () => {
+    setBusy(true);
+    addBuildToSelection(
       build,
-      await photograph(build, "front", scenesOf(catalog)[0].id, 780, CART_CROP),
+      await photograph(build, "front", scenesOf(catalog)[0].id, 780, CAR_CROP),
     );
-    toast.success(`Your ${catalog.name} is in the cart`);
-    void navigate({ to: "/checkout" });
+    setBusy(false);
+  };
+
+  const contactDealer = async () => {
+    await select();
+    void navigate({ to: "/contact-dealer", search: { car: build.car } });
+  };
+
+  const addToSelection = async () => {
+    await select();
+    toast.success(`Your ${catalog.name} is in your selection`);
   };
 
   const share = async () => {
@@ -229,22 +238,22 @@ function Builder({ build }: { build: Build }) {
             <div className="font-medium tabular-nums" aria-live="polite" data-testid="total">
               {formatPrice(total)}
             </div>
-            <div className="text-xs text-muted-foreground">Before delivery</div>
+            <div className="text-xs text-muted-foreground">Estimated price</div>
           </div>
           <button
             type="button"
             onClick={() => goTo("summary")}
-            className="h-12 rounded-lg bg-[#d8d9db] px-4 font-medium transition-colors hover:bg-[#c9cacd] sm:px-6"
+            className="h-12 rounded-lg bg-[#d8d9db] px-4 font-medium max-[359px]:px-2 max-[359px]:text-sm transition-colors hover:bg-[#c9cacd] sm:px-6"
           >
             Summary
           </button>
           <button
             type="button"
-            onClick={addToCart}
-            disabled={adding}
-            className="h-12 rounded-lg bg-black px-4 font-medium text-white transition-colors hover:bg-black/80 disabled:opacity-60 sm:px-6"
+            onClick={contactDealer}
+            disabled={busy}
+            className="h-12 whitespace-nowrap rounded-lg bg-black px-4 font-medium text-white max-[359px]:px-2 max-[359px]:text-sm transition-colors hover:bg-black/80 disabled:opacity-60 sm:px-6"
           >
-            Add to cart
+            Contact dealer
           </button>
         </div>
       </div>
@@ -288,6 +297,9 @@ function Builder({ build }: { build: Build }) {
             onEdit={goTo}
             onShare={share}
             onSavePicture={savePicture}
+            onSelect={addToSelection}
+            onContact={contactDealer}
+            busy={busy}
             onData={() => setDialog("data")}
           />
         </div>
@@ -331,7 +343,7 @@ function Builder({ build }: { build: Build }) {
                         <span className="block p-4">
                           <span className="block font-medium">{buildName(s.build)}</span>
                           <span className="block text-sm text-muted-foreground">
-                            {r.paint.name}, {r.catalog.concept ? r.wheel.name : r.drivetrain.name}
+                            {r.paint.name}, {r.drivetrain.name}
                           </span>
                           <span className="mt-1 block text-sm tabular-nums">
                             {formatPrice(totalPrice(s.build))}
@@ -412,12 +424,18 @@ function Summary({
   onEdit,
   onShare,
   onSavePicture,
+  onSelect,
+  onContact,
+  busy,
   onData,
 }: {
   build: Build;
   onEdit: (section: SectionId) => void;
   onShare: () => void;
   onSavePicture: () => void;
+  onSelect: () => void;
+  onContact: () => void;
+  busy: boolean;
   onData: () => void;
 }) {
   const lines = priceLines(build);
@@ -472,12 +490,28 @@ function Summary({
           <dd className="tabular-nums">{formatPrice(equipment)}</dd>
         </div>
         <div className="flex justify-between border-t border-input pt-3 text-lg font-semibold">
-          <dt>Total</dt>
+          <dt>Estimated price</dt>
           <dd className="tabular-nums">{formatPrice(total)}</dd>
         </div>
       </dl>
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        onClick={onContact}
+        disabled={busy}
+        className="mt-4 h-12 w-full rounded-lg bg-black font-medium text-white transition-colors hover:bg-black/80 disabled:opacity-60"
+      >
+        Contact dealer about this build
+      </button>
+      <button
+        type="button"
+        onClick={onSelect}
+        disabled={busy}
+        className={cn(button, "mt-2.5 w-full disabled:opacity-60")}
+      >
+        <Plus className="h-4 w-4" /> Add to selection
+      </button>
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <button type="button" onClick={onShare} className={button}>
           <Link2 className="h-4 w-4" /> Copy link
         </button>

@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Search, Heart, ShoppingCart, User } from "lucide-react";
+import { CarFront, Heart, Search, User } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useStore } from "@/lib/store";
 
 export function SiteHeader() {
-  const { cart, favorites } = useStore();
+  const { selection, favorites } = useStore();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[100rem] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
-        <Link to="/" className="shrink-0">
+        <Link to="/" className="flex h-11 shrink-0 items-center">
           <Logo className="h-[17px] w-auto max-[389px]:h-3.5 sm:h-5" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
@@ -20,7 +20,7 @@ export function SiteHeader() {
         <div className="flex items-center sm:gap-1">
           <Link
             to="/browse"
-            className="mr-1 rounded-md px-2.5 py-2 text-sm font-semibold transition-colors hover:bg-secondary max-[349px]:hidden md:hidden"
+            className="mr-1 rounded-md px-2.5 py-3 text-sm font-semibold transition-colors hover:bg-secondary max-[349px]:hidden md:hidden"
           >
             Cars
           </Link>
@@ -30,8 +30,8 @@ export function SiteHeader() {
           <IconLink to="/favorites" label="Favorites" badge={favorites.length}>
             <Heart className="h-[18px] w-[18px]" />
           </IconLink>
-          <IconLink to="/checkout" label="Cart" badge={cart.length}>
-            <ShoppingCart className="h-[18px] w-[18px]" />
+          <IconLink to="/contact-dealer" label="Your selection" badge={selection.length}>
+            <CarFront className="h-5 w-5" />
           </IconLink>
           <span className="hidden sm:block">
             <IconLink to="/account" label="Account">
@@ -72,7 +72,7 @@ function IconLink({
     <Link
       to={to}
       aria-label={badge ? `${label}, ${badge}` : label}
-      className="relative grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-secondary"
+      className="relative grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-secondary"
     >
       {children}
       {badge ? (

@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { Heart, Check, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Heart, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { getCar, formatPrice, cars, fullName, type Car } from "@/lib/cars";
-import { catalogOf, posterOf } from "@/lib/configurator/catalog";
+import { catalogOf, isBuildable, posterOf } from "@/lib/configurator/catalog";
 import { licenceUrl, photosOf, type Photo } from "@/lib/photos";
 import { useStore } from "@/lib/store";
 import { CarCard } from "@/components/CarCard";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/cars/$carId")({
   notFoundComponent: () => (
     <div className="mx-auto max-w-md px-6 py-32 text-center">
       <h1 className="text-3xl font-semibold">We could not find that car</h1>
-      <p className="mt-3 text-muted-foreground">It may have been sold or removed.</p>
+      <p className="mt-3 text-muted-foreground">It may have been removed from the site.</p>
       <Link
         to="/browse"
         className="mt-6 inline-block text-highlight underline-offset-4 hover:underline"
@@ -48,18 +48,18 @@ export const Route = createFileRoute("/cars/$carId")({
 
 function CarPage() {
   const { car } = Route.useLoaderData();
-  const { addToCart, inCart, isFavorite, toggleFavorite } = useStore();
+  const { addToSelection, isSelected, isFavorite, toggleFavorite } = useStore();
   const fav = isFavorite(car.id);
 
   const onAdd = () => {
-    addToCart(car.id);
-    toast.success(`${fullName(car)} is in your cart`);
+    addToSelection(car.id);
+    toast.success(`${fullName(car)} is in your selection`);
   };
 
   const others = cars.filter((c) => c.id !== car.id);
   const related = [
-    ...others.filter((c) => c.category === car.category),
-    ...others.filter((c) => c.category !== car.category),
+    ...others.filter((c) => c.line === car.line),
+    ...others.filter((c) => c.line !== car.line),
   ].slice(0, 3);
 
   const facts: [string, string][] = [
@@ -69,6 +69,9 @@ function CarPage() {
     ...(car.range ? ([["Electric range", `${car.range} mi`]] as [string, string][]) : []),
     ["Torque", `${car.specs.torque} lb-ft`],
   ];
+
+  const quiet =
+    "inline-flex h-12 grow items-center justify-center gap-2 whitespace-nowrap rounded-md border border-input px-3 text-sm font-semibold transition-colors hover:border-foreground";
 
   return (
     <div>
@@ -104,43 +107,52 @@ function CarPage() {
             ))}
           </ul>
 
-          <BuildTeaser car={car} />
+          {isBuildable(car.id) && <BuildTeaser car={car} />}
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-lg bg-secondary p-7">
-            <div className="text-sm text-muted-foreground">Price from</div>
+            <div className="text-sm text-muted-foreground">List price in {car.year}</div>
             <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
               {formatPrice(car.price)}
             </div>
-            {car.priceNote && <p className="mt-2 text-sm text-muted-foreground">{car.priceNote}</p>}
 
-            {!car.concept && (
+            <Link
+              to="/contact-dealer"
+              search={{ car: car.id }}
+              className="mt-6 flex h-12 w-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
+            >
+              Contact dealer
+            </Link>
+            {isBuildable(car.id) && (
+              <Link
+                to="/configure"
+                search={{ car: car.id }}
+                className="mt-2.5 flex h-12 w-full items-center justify-center rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
+              >
+                Build your own
+              </Link>
+            )}
+            <div className="mt-2.5 flex flex-wrap gap-2.5">
+              {isSelected(car.id) ? (
+                <Link to="/contact-dealer" className={quiet}>
+                  <Check className="h-4 w-4" /> In your selection
+                </Link>
+              ) : (
+                <button type="button" onClick={onAdd} className={quiet}>
+                  <Plus className="h-4 w-4" /> Add to selection
+                </button>
+              )}
               <button
                 type="button"
-                onClick={onAdd}
-                disabled={inCart(car.id)}
-                className="mt-6 h-12 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85 disabled:pointer-events-none disabled:opacity-55"
+                onClick={() => toggleFavorite(car.id)}
+                aria-pressed={fav}
+                className={quiet}
               >
-                {inCart(car.id) ? "In your cart" : "Add to cart"}
+                <Heart className={cn("h-4 w-4", fav && "fill-destructive text-destructive")} />
+                {fav ? "Saved" : "Save"}
               </button>
-            )}
-            <Link
-              to="/configure"
-              search={{ car: car.id }}
-              className="mt-2.5 flex h-12 w-full items-center justify-center rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
-            >
-              Build your own
-            </Link>
-            <button
-              type="button"
-              onClick={() => toggleFavorite(car.id)}
-              aria-pressed={fav}
-              className="mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-input text-sm font-semibold transition-colors hover:border-foreground"
-            >
-              <Heart className={cn("h-4 w-4", fav && "fill-destructive text-destructive")} />
-              {fav ? "Saved" : "Save"}
-            </button>
+            </div>
 
             <dl className="mt-7 space-y-3 border-t border-border pt-6 text-sm">
               {facts.map(([label, value]) => (
@@ -162,13 +174,28 @@ function CarPage() {
           ))}
         </div>
       </section>
+
+      {/* On phones the price box is far down the page, so its main action stays in reach here. */}
+      <div className="sticky bottom-0 z-30 mt-16 flex items-center justify-between gap-4 border-t border-border bg-background px-4 py-3 sm:px-6 lg:hidden">
+        <div>
+          <div className="font-medium tabular-nums">{formatPrice(car.price)}</div>
+          <div className="text-xs text-muted-foreground">List price in {car.year}</div>
+        </div>
+        <Link
+          to="/contact-dealer"
+          search={{ car: car.id }}
+          className="inline-flex h-12 items-center rounded-md bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
+        >
+          Contact dealer
+        </Link>
+      </div>
     </div>
   );
 }
 
 /** The photographs of a car: one large, the others underneath to pick from. */
 function Gallery({ car }: { car: Car }) {
-  const photos = car.concept ? [{ src: car.image, alt: fullName(car) }] : photosOf(car.id);
+  const photos = photosOf(car.id);
   const [current, setCurrent] = useState(0);
   const photo: Photo = photos[current];
   return (
