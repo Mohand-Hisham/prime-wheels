@@ -1,7 +1,7 @@
 import { photosOf } from "@/lib/photos";
 
 /** The model families, in the order the shop shows them. */
-export const lines = ["911", "718", "Taycan", "Panamera", "Cayenne", "Macan"] as const;
+export const lines = ["911", "718 & Cayman", "Taycan", "Panamera", "Cayenne", "Macan"] as const;
 export type Line = (typeof lines)[number];
 
 export const categories = ["Coupe", "Convertible", "Sedan", "SUV"] as const;
@@ -123,7 +123,7 @@ const list: Omit<Car, "image">[] = [
     id: "porsche-718-cayman-gt4",
     name: "718 Cayman GT4",
     tagline: "The engine in the middle, a manual in your hand",
-    line: "718",
+    line: "718 & Cayman",
     category: "Coupe",
     powertrain: "Petrol",
     year: 2020,
@@ -228,7 +228,7 @@ const list: Omit<Car, "image">[] = [
     id: "porsche-718-spyder",
     name: "718 Spyder",
     tagline: "Take the roof off, find a mountain",
-    line: "718",
+    line: "718 & Cayman",
     category: "Convertible",
     powertrain: "Petrol",
     year: 2020,
@@ -249,7 +249,7 @@ const list: Omit<Car, "image">[] = [
     id: "porsche-cayman-s",
     name: "Cayman S",
     tagline: "The first Cayman, and still one of the sweetest",
-    line: "718",
+    line: "718 & Cayman",
     category: "Coupe",
     powertrain: "Petrol",
     year: 2006,

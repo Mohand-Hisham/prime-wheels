@@ -152,11 +152,14 @@ function Index() {
       <section className="mx-auto max-w-7xl px-6 pt-28">
         <h2 className="text-4xl font-semibold md:text-5xl">Shop by model</h2>
         <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {lines.map((line, i) => {
+          {lines.map((line) => {
             const inLine = cars.filter((car) => car.line === line);
             return (
-              // The 911 comes first and is twice as wide, which fills the rows.
-              <li key={line} className={cn(i === 0 && "col-span-2")}>
+              // Two are twice as wide, which fills the rows.
+              <li
+                key={line}
+                className={cn((line === "911" || line === "Panamera") && "col-span-2")}
+              >
                 <Link
                   to="/browse"
                   search={{ line }}
