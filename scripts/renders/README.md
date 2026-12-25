@@ -12,7 +12,7 @@ out from the black and the grey version. That covers every build with about 20 f
 | `geometry.ts` | Exports the wheel and tyre shapes from the app, so 3D view and renders match |
 | `car.py`      | Loads a base car and sets up paint, glass, rubber and metal                  |
 | `real.py`     | Loads the Porsches and gives them the same materials                         |
-| `film.py`     | Renders the home page film, the 911 Turbo S on the coast road                |
+| `screens.py`  | Draws the dials and displays for the cabins                                  |
 | `export.py`   | Writes a real car as a glTF file for the live 3D view                        |
 | `slim.mjs`    | Makes that file small enough for the web                                     |
 | `env.py`      | Builds the courtyard (paving, brick fins), sun, sky, camera and film curve   |
@@ -61,10 +61,15 @@ reflections match.
 2. Render as above with the place as scene: `python scripts/renders/passes.py coast:front:porsche-macan-s`.
 3. For the live 3D view, run `python scripts/renders/live.py`. It writes `public/places` and `places.json`.
 
-## The film
+## The cabins
 
-1. `python scripts/renders/film.py arrive 0 50`, then `beside 0 36` and `leave 0 56`. Finished frames
-   are kept, so several can run at once. A frame takes about two minutes on one processor core.
-2. Put the three shots together with ffmpeg as `public/film/911-turbo-s.mp4` (24 pictures a second).
+The views from inside are `driver` and `seats`, and are only rendered on the coast road:
+`python scripts/renders/passes.py coast:seats:porsche-panamera-4s`. The 911 Turbo S and the
+911 Carrera 4S get their cabin from a second model (`CABIN_992` and `CABIN_991` in `real.py`).
+For sitting inside in live 3D they have a second file:
+`python scripts/renders/export.py porsche-911-turbo-s:cabin`, then `slim.mjs`.
+
+The Cayenne, Macan and 718 have no usable cabin. The app shows their colours in the cabin of
+another Porsche (`cabinFrom` in `real-cars.ts`) and says so.
 
 If you change the film curve in `env.py`, change `CURVE` and `TOE` in `compositor.ts` as well.

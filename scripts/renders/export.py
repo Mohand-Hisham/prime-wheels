@@ -185,8 +185,8 @@ def door_of(car, o, p):
     return np.zeros(n, int)
 
 
-def export(car_id):
-    car = load_real(car_id)
+def export(car_id, inside=False):
+    car = load_real(car_id, 0.0, inside)
     spec = car["spec"]
     w = Writer()
     screens = {n for n, r in car["role"].items() if r == "screen"}
@@ -248,9 +248,11 @@ def export(car_id):
             scale=[k, k, k],
         )
         w.j["scenes"][0]["nodes"].append(w.add("nodes", node))
-    w.save(S + f"{car_id}-full.glb")
+    w.save(S + f"{car_id}{'-cabin' if inside else ''}-full.glb")
 
 
 if __name__ == "__main__":
-    for car_id in sys.argv[1:]:
-        export(car_id)
+    # "porsche-911-turbo-s:cabin" writes the file for sitting inside.
+    for name in sys.argv[1:]:
+        car_id, _, part = name.partition(":")
+        export(car_id, part == "cabin")

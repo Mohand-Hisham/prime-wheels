@@ -101,14 +101,14 @@ const FULL: Box = [0, 0, 1, 1];
 const NONE: Rgb = [0, 0, 0];
 
 /**
- * The driver's view is exposed for a dark cabin, so upholstery comes out brighter there than in the
- * other pictures. This evens it out.
+ * The views from inside are exposed for a dark cabin, so upholstery comes out brighter there than
+ * in the other pictures. This evens it out.
  */
-const CABIN_LIGHT = 0.42;
+const CABIN_LIGHT: Partial<Record<ViewId, number>> = { driver: 0.42, seats: 0.42 };
 
 function coloursOf(build: Build, view: ViewId) {
   const r = resolveBuild(build);
-  const light = view === "driver" ? CABIN_LIGHT : 1;
+  const light = CABIN_LIGHT[view] ?? 1;
   const upholstery = (hex: string) => linear(hex).map((c) => c * light) as Rgb;
   return {
     paint: linear(r.paint.color),
@@ -120,8 +120,10 @@ function coloursOf(build: Build, view: ViewId) {
   };
 }
 
-const folderOf = ({ carId }: Catalog, scene: SceneId, view: ViewId) =>
-  `cars/${carId}/${scene}/${view}`;
+const isInside = (view: ViewId) => !!views.find((v) => v.id === view)?.inside;
+
+const folderOf = ({ carId, cabinFrom = carId }: Catalog, scene: SceneId, view: ViewId) =>
+  `cars/${isInside(view) ? cabinFrom : carId}/${scene}/${view}`;
 
 /** The places this car can be shown in, which is wherever it was rendered from every side. */
 export const scenesOf = (catalog: Catalog) => {

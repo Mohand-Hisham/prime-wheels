@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { resolveBuild, type Build } from "@/lib/configurator/build";
-import { modelOf } from "@/lib/configurator/models";
+import { fileFor } from "@/lib/configurator/models";
 import { applyFinish } from "./materials";
 import { wheelGeometry } from "./wheels";
 
@@ -106,10 +106,10 @@ function prepare(source: THREE.Group) {
     if (!seen.has(name)) {
       const copy = stock.clone();
       if (name.startsWith("dyed ")) dye(copy, colours);
-      if (name.startsWith("screen ")) {
+      if (name.includes("screen ")) {
         copy.emissive.set("#ffffff");
         copy.emissiveMap = copy.map;
-        copy.emissiveIntensity = 0.7;
+        copy.emissiveIntensity = 0.9;
         copy.roughness = 0.15;
       }
       seen.set(name, copy);
@@ -152,7 +152,7 @@ export function CarModel({
   reflection,
   onSettled,
 }: CarModelProps) {
-  const { scene } = useGLTF(modelOf(build.car).url, false, true);
+  const { scene } = useGLTF(fileFor(build.car, inside), false, true);
   const invalidate = useThree((s) => s.invalidate);
   const car = useMemo(() => prepare(scene), [scene]);
   const mirrorRef = useRef<THREE.Group>(null);

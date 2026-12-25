@@ -1,6 +1,6 @@
 from env import *
 from places import PLACES, place
-from real import SPECS, load_real
+from real import load_real, spec_of
 
 REF = math.atan2(-6.25, 4.55)
 # name: position, look-at, lens, wheel steer, extra backdrop turn (deg), wall distance
@@ -26,7 +26,7 @@ def view_of(car_id, view):
     v = VIEWS[view]
     if car_id == "pw-one":
         return v
-    spec = SPECS[car_id]
+    spec = spec_of(car_id, view in INSIDE)
     if view in INSIDE:
         return {"steer": 0, **spec["inside"][view]}
     k = spec.get("frame", spec["length"]) / PW_LENGTH
@@ -123,7 +123,7 @@ def inside_light(car, v):
 def build(scene, view, car_id="pw-one", size=(1600, 900)):
     v = view_of(car_id, view)
     real = car_id != "pw-one"
-    car = load_real(car_id, v["steer"]) if real else load_car(v["steer"])
+    car = load_real(car_id, v["steer"], view in INSIDE) if real else load_car(v["steer"])
     own = set(D.objects)
     car["scene"] = scene
     if scene in PLACES:

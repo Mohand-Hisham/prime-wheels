@@ -13,7 +13,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, CameraControlsImpl, useProgress } from "@react-three/drei";
 import type { Build } from "@/lib/configurator/build";
 import { catalogOf } from "@/lib/configurator/catalog";
-import { modelOf, type Model } from "@/lib/configurator/models";
+import { fileFor, modelOf, type Model } from "@/lib/configurator/models";
 import type { SceneId } from "@/lib/configurator/views";
 import { CarModel } from "./CarModel";
 import { Place } from "./Place";
@@ -134,9 +134,9 @@ export type CarViewerProps = {
 };
 
 /** Keeps the old place until the photo of the next one is there. */
-function Surroundings({ scene, bake }: { scene: SceneId; bake: number }) {
+function Surroundings({ scene, inside, bake }: { scene: SceneId; inside: boolean; bake: number }) {
   const shown = useDeferredValue(scene);
-  return <Place key={shown} id={shown} shadowKey={`${shown}-${bake}`} />;
+  return <Place key={shown} id={shown} inside={inside} shadowKey={`${shown}-${bake}`} />;
 }
 
 export default function CarViewer({
@@ -147,12 +147,14 @@ export default function CarViewer({
   scene,
   poster,
 }: CarViewerProps) {
-  const [ready, setReady] = useState(false);
+  const file = fileFor(build.car, inside);
+  const [shown, setShown] = useState("");
+  const ready = shown === file;
   const [bake, setBake] = useState(0);
   const onSettled = useCallback(() => {
-    setReady(true);
+    setShown(file);
     setBake((n) => n + 1);
-  }, []);
+  }, [file]);
 
   const { name } = catalogOf(build.car);
   const model = modelOf(build.car);
@@ -191,7 +193,7 @@ export default function CarViewer({
             inside={inside}
             onSettled={onSettled}
           />
-          <Surroundings scene={scene} bake={bake} />
+          <Surroundings scene={scene} inside={inside} bake={bake} />
         </Suspense>
         <CameraRig inside={inside} model={model} />
       </Canvas>

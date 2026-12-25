@@ -16,10 +16,10 @@ A responsive web storefront for Porsche cars. Visitors can browse and compare tw
 - **Contact a dealer:** from a car page, a finished build or the whole selection. Shows each car with its build and price, asks for a test drive, an offer or an answer, checks the form with clear messages, and ends with a summary and a link to Porsche's own dealer search. The old `/checkout` address leads here.
 - **Support and account pages:** contact page and a demo account summary.
 - **Car configurator:** ten cars can be built to order. Pick the paint, wheel shape and colour, brake calipers, roof, glass, interior, version and extras, and the picture, price and technical data follow every choice. Compare with the standard car, look closer, search the options, save builds, share them by link and take one or several to a dealer.
-  - Ten real cars, from a 1976 911 Turbo to a Taycan Turbo S. Each one is a full 3D model, rendered from up to eight angles.
+  - Ten real cars, from a 1976 911 Turbo to a Taycan Turbo S. Each one is a full 3D model, rendered from up to ten angles, two of them from inside.
   - Real places: the cars stand in 360° photos of a coast road and a harbour, and are lit by those same photos.
   - A live 3D view to walk around the car, sit in the driver's seat and switch on the lights.
-- **Film on the home page:** a 911 Turbo S on a coast road, rendered with the same 3D car and the same real place as the pictures (`scripts/renders/film.py`).
+- **Film on the home page:** real drone footage of two classic 911 Targas on a country road, by SE FPV ([details](public/models/CREDITS.md)).
 - **Responsive design** for mobile, tablet and desktop.
 
 ## How it is built
